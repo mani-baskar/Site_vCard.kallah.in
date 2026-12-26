@@ -55,6 +55,20 @@
       "matches": [
         "doctor"
       ]
+    },
+    {
+      "id": "t014",
+      "status": "reference",
+      "reference": "reference.png",
+      "size": [
+        724,
+        2172
+      ],
+      "source": "political_supporter",
+      "style": "Dusk Rockfort portrait and oversized marigold name, tabbed Trichy field notes anchored by a night bus photo, perforated meetup ticket and two street interviews on charcoal",
+      "matches": [
+        "political_supporter"
+      ]
     }
   ]
 }

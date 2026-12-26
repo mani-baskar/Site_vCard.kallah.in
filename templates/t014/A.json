@@ -1,0 +1,673 @@
+{
+  "schema_version": "2.2.0",
+  "template_id": "t014",
+  "card_id": "preview_t014",
+  "default_locale": "en",
+  "common": {
+    "name": "Kavin Velan",
+    "headline": "Political Supporter & Civic Influencer",
+    "location": "Trichy, Tamil Nadu",
+    "about": "I walk Trichy’s streets, talk to neighbours and share their everyday experiences of public transport, markets and water in Tamil.",
+    "languages": [
+      "Tamil",
+      "English"
+    ],
+    "phone": "+12025550143",
+    "whatsapp": "+12025550143",
+    "email": "hello@kavin.example",
+    "brand_color": "#FFCB24",
+    "profile_alt": "Kavin Velan in a white shirt at dusk.",
+    "banner_alt": "Trichy Rockfort and the lights of the bridge reflected in the river at dusk.",
+    "logo_alt": "An angular yellow KV monogram.",
+    "social_links": [
+      {
+        "id": "instagram",
+        "platform": "instagram",
+        "label": "Instagram",
+        "url": "https://instagram.example/kavin-velan",
+        "role_ids": [
+          "influencer"
+        ]
+      },
+      {
+        "id": "youtube",
+        "platform": "youtube",
+        "label": "YouTube",
+        "url": "https://youtube.example/kavin-velan",
+        "role_ids": [
+          "influencer"
+        ]
+      },
+      {
+        "id": "x",
+        "platform": "x",
+        "label": "X",
+        "url": "https://x.example/kavin-velan",
+        "role_ids": [
+          "main"
+        ]
+      },
+      {
+        "id": "facebook",
+        "platform": "facebook",
+        "label": "Facebook",
+        "url": "https://facebook.example/kavin-velan",
+        "role_ids": [
+          "main"
+        ]
+      }
+    ]
+  },
+  "roles": [
+    {
+      "title": "Political Supporter",
+      "id": "main",
+      "profile_type": "PUBLIC_PERSONALITY",
+      "profession_id": "political_supporter",
+      "field_ids": [
+        "activities",
+        "constituency",
+        "disclaimer",
+        "topics"
+      ],
+      "highlights": [
+        "activities",
+        "constituency"
+      ],
+      "actions": [
+        "save",
+        "call",
+        "whatsapp",
+        "collection",
+        "email",
+        "share"
+      ],
+      "collection_label": {
+        "en": "Field notes",
+        "ta": "களக் குறிப்புகள்"
+      }
+    },
+    {
+      "title": "Civic Influencer",
+      "id": "influencer",
+      "profile_type": "PUBLIC_PERSONALITY",
+      "profession_id": "influencer",
+      "field_ids": [
+        "topics",
+        "formats",
+        "activities"
+      ],
+      "highlights": [
+        "topics"
+      ],
+      "actions": [
+        "collection",
+        "social.instagram",
+        "social.youtube",
+        "email",
+        "share"
+      ],
+      "collection_label": {
+        "en": "Street reels",
+        "ta": "வீதியோரக் குறும்படங்கள்"
+      },
+      "overrides": {
+        "activities": [
+          "Interviews with local artisans and shopkeepers"
+        ],
+        "topics": [
+          "Craft traditions",
+          "Everyday life in Trichy"
+        ]
+      }
+    }
+  ],
+  "primary_role_id": "main",
+  "answers": {
+    "activities": [
+      "Neighbourhood walks",
+      "Field reporting"
+    ],
+    "constituency": "Tiruchirappalli",
+    "disclaimer": "Personal views only. Unofficial page.",
+    "topics": [
+      "Transit",
+      "Markets",
+      "Water"
+    ],
+    "formats": [
+      "Street interviews",
+      "Short videos"
+    ]
+  },
+  "field_meta": {
+    "activities": {
+      "input": "list",
+      "label": {
+        "en": "Activities",
+        "ta": "செயல்பாடுகள்"
+      }
+    },
+    "constituency": {
+      "input": "text",
+      "label": {
+        "en": "District or constituency",
+        "ta": "மாவட்டம் அல்லது தொகுதி"
+      }
+    },
+    "disclaimer": {
+      "input": "long",
+      "label": {
+        "en": "Personal or official page notice",
+        "ta": "தனிப்பட்ட அல்லது அதிகாரப்பூர்வ பக்கக் குறிப்பு"
+      }
+    },
+    "topics": {
+      "input": "list",
+      "label": {
+        "en": "Topics covered",
+        "ta": "உள்ளடக்கத் தலைப்புகள்"
+      }
+    },
+    "formats": {
+      "input": "list",
+      "label": {
+        "en": "Content formats",
+        "ta": "உள்ளடக்க வடிவங்கள்"
+      }
+    }
+  },
+  "categories": [
+    {
+      "id": "all",
+      "title": "All",
+      "role_ids": [
+        "main"
+      ],
+      "section": "highlights",
+      "layout": "list",
+      "item_ids": [
+        "last_bus",
+        "gandhi_market",
+        "cauvery"
+      ],
+      "featured_item_id": "last_bus"
+    },
+    {
+      "id": "transit",
+      "title": "Transit",
+      "role_ids": [
+        "main"
+      ],
+      "section": "highlights",
+      "layout": "list",
+      "item_ids": [
+        "last_bus"
+      ],
+      "featured_item_id": "last_bus"
+    },
+    {
+      "id": "markets",
+      "title": "Markets",
+      "role_ids": [
+        "main"
+      ],
+      "section": "highlights",
+      "layout": "list",
+      "item_ids": [
+        "gandhi_market"
+      ],
+      "featured_item_id": "gandhi_market"
+    },
+    {
+      "id": "water",
+      "title": "Water",
+      "role_ids": [
+        "main"
+      ],
+      "section": "highlights",
+      "layout": "list",
+      "item_ids": [
+        "cauvery"
+      ],
+      "featured_item_id": "cauvery"
+    },
+    {
+      "id": "meetup",
+      "title": "Next meetup",
+      "role_ids": [
+        "main"
+      ],
+      "section": "events",
+      "layout": "list",
+      "item_ids": [
+        "neighbourhood_walk"
+      ],
+      "featured_item_id": "neighbourhood_walk"
+    },
+    {
+      "id": "reels",
+      "title": "Street reels",
+      "role_ids": [
+        "influencer"
+      ],
+      "section": "media",
+      "layout": "grid",
+      "item_ids": [
+        "potter",
+        "tea_stall"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "last_bus",
+      "title": "After the last bus",
+      "kind": "article",
+      "display": "link",
+      "url": "https://kavin.example/notes/last-bus",
+      "description": "I met evening shift workers in Woraiyur to hear how they get home after the last bus leaves.",
+      "facts": [
+        {
+          "label": "Location",
+          "value": "Woraiyur"
+        }
+      ]
+    },
+    {
+      "id": "gandhi_market",
+      "title": "Dawn at Gandhi Market",
+      "kind": "article",
+      "display": "link",
+      "url": "https://kavin.example/notes/gandhi-market",
+      "description": "Before sunrise, flower sellers at Gandhi Market unpack marigolds and tell me how they get ready for the first customers.",
+      "facts": [
+        {
+          "label": "Location",
+          "value": "Gandhi Market"
+        }
+      ]
+    },
+    {
+      "id": "cauvery",
+      "title": "Along the Cauvery",
+      "kind": "article",
+      "display": "link",
+      "url": "https://kavin.example/notes/cauvery",
+      "description": "On a morning walk beside the Cauvery, I asked people who use the river steps how the water changes with the seasons.",
+      "facts": [
+        {
+          "label": "Location",
+          "value": "Cauvery riverbank"
+        }
+      ]
+    },
+    {
+      "id": "neighbourhood_walk",
+      "kind": "event",
+      "title": "Neighbourhood walk",
+      "display": "text",
+      "description": "A morning walk in Srirangam to hear what residents notice on their daily routes.",
+      "event": {
+        "starts_at": "2027-01-10T07:00:00+05:30",
+        "venue": "Srirangam"
+      },
+      "actions": [
+        {
+          "label": "View meetup details",
+          "url": "https://kavin.example/walks/srirangam"
+        }
+      ]
+    },
+    {
+      "id": "potter",
+      "kind": "reel",
+      "title": "Meet the potter",
+      "display": "auto",
+      "url": "https://instagram.example/reel/potter/",
+      "description": "A potter in Trichy shows me how he shapes a lump of clay on the wheel.",
+      "facts": [
+        {
+          "label": "Duration",
+          "value": "00:48"
+        },
+        {
+          "label": "Language",
+          "value": "Tamil"
+        }
+      ]
+    },
+    {
+      "id": "tea_stall",
+      "kind": "reel",
+      "title": "Tea stall stories",
+      "display": "auto",
+      "url": "https://instagram.example/reel/tea-stall/",
+      "description": "Over a cup of tea, a stall owner tells me about the regulars who stop by each morning.",
+      "facts": [
+        {
+          "label": "Duration",
+          "value": "01:12"
+        },
+        {
+          "label": "Language",
+          "value": "Tamil"
+        }
+      ]
+    }
+  ],
+  "custom_sections": [
+    {
+      "id": "story_contact",
+      "role_ids": [
+        "main",
+        "influencer"
+      ],
+      "heading": "Share a local story",
+      "text": "hello@kavin.example",
+      "layout": "article"
+    }
+  ],
+  "translations": [
+    {
+      "locale": "ta",
+      "path": "/common/name",
+      "text": "கவின் வேலன்"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/headline",
+      "text": "அரசியல் ஆதரவாளர் மற்றும் சமூக ஊடகப் படைப்பாளர்"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/location",
+      "text": "திருச்சி, தமிழ்நாடு"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/about",
+      "text": "திருச்சி வீதிகளில் நடந்து, அக்கம்பக்கத்தினருடன் பேசுகிறேன். பேருந்துப் பயணம், சந்தைகள், தண்ணீர் பற்றிய அவர்களின் அன்றாட அனுபவங்களைத் தமிழில் பகிர்கிறேன்."
+    },
+    {
+      "locale": "ta",
+      "path": "/common/languages/0",
+      "text": "தமிழ்"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/languages/1",
+      "text": "ஆங்கிலம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/profile_alt",
+      "text": "மாலை நேரத்தில் வெள்ளைச் சட்டை அணிந்த கவின் வேலன்."
+    },
+    {
+      "locale": "ta",
+      "path": "/common/banner_alt",
+      "text": "மாலை நேரத்தில் திருச்சி மலைக்கோட்டையும் ஆற்றில் பிரதிபலிக்கும் பாலத்தின் விளக்குகளும்."
+    },
+    {
+      "locale": "ta",
+      "path": "/common/logo_alt",
+      "text": "மஞ்சள் நிறத்தில் கே.வி. என்ற எழுத்துகளால் ஆன சின்னம்."
+    },
+    {
+      "locale": "ta",
+      "path": "/common/social_links/0/label",
+      "text": "இன்ஸ்டாகிராம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/social_links/1/label",
+      "text": "யூடியூப்"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/social_links/2/label",
+      "text": "எக்ஸ்"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/social_links/3/label",
+      "text": "ஃபேஸ்புக்"
+    },
+    {
+      "locale": "ta",
+      "path": "/roles/0/title",
+      "text": "அரசியல் ஆதரவாளர்"
+    },
+    {
+      "locale": "ta",
+      "path": "/roles/1/title",
+      "text": "சமூக ஊடகப் படைப்பாளர்"
+    },
+    {
+      "locale": "ta",
+      "path": "/roles/1/overrides/activities/0",
+      "text": "உள்ளூர் கைவினைஞர்கள் மற்றும் கடைக்காரர்களுடன் நேர்காணல்கள்"
+    },
+    {
+      "locale": "ta",
+      "path": "/roles/1/overrides/topics/0",
+      "text": "கைவினை மரபுகள்"
+    },
+    {
+      "locale": "ta",
+      "path": "/roles/1/overrides/topics/1",
+      "text": "திருச்சியின் அன்றாட வாழ்க்கை"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/activities/0",
+      "text": "பகுதி மக்களுடன் நடைப்பயணங்கள்"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/activities/1",
+      "text": "களச் செய்திகள்"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/constituency",
+      "text": "திருச்சிராப்பள்ளி"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/disclaimer",
+      "text": "இவை என் சொந்தக் கருத்துகள். இது அதிகாரப்பூர்வப் பக்கம் அல்ல."
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/formats/0",
+      "text": "வீதியோர நேர்காணல்கள்"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/formats/1",
+      "text": "குறும்படங்கள்"
+    },
+    {
+      "locale": "ta",
+      "path": "/categories/0/title",
+      "text": "அனைத்தும்"
+    },
+    {
+      "locale": "ta",
+      "path": "/categories/1/title",
+      "text": "போக்குவரத்து"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/topics/0",
+      "text": "போக்குவரத்து"
+    },
+    {
+      "locale": "ta",
+      "path": "/categories/2/title",
+      "text": "சந்தைகள்"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/topics/1",
+      "text": "சந்தைகள்"
+    },
+    {
+      "locale": "ta",
+      "path": "/categories/3/title",
+      "text": "தண்ணீர்"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/topics/2",
+      "text": "தண்ணீர்"
+    },
+    {
+      "locale": "ta",
+      "path": "/categories/4/title",
+      "text": "அடுத்த சந்திப்பு"
+    },
+    {
+      "locale": "ta",
+      "path": "/categories/5/title",
+      "text": "வீதியோரக் குறும்படங்கள்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/0/title",
+      "text": "கடைசிப் பேருந்துக்குப் பிறகு"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/0/description",
+      "text": "கடைசிப் பேருந்து சென்ற பிறகு எப்படி வீடு திரும்புகிறார்கள் என்பதை அறிய, உறையூரில் மாலைப் பணி முடித்துத் திரும்பும் தொழிலாளர்களைச் சந்தித்தேன்."
+    },
+    {
+      "locale": "ta",
+      "path": "/items/0/facts/0/label",
+      "text": "இடம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/0/facts/0/value",
+      "text": "உறையூர்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/1/title",
+      "text": "காந்தி சந்தையில் விடியற்காலை"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/1/description",
+      "text": "விடியும் முன்பே காந்தி சந்தையில் பூ வியாபாரிகள் சாமந்திப் பூக்களைப் பிரித்து வைக்கிறார்கள். முதல் வாடிக்கையாளர்களுக்காக எப்படித் தயாராகிறார்கள் என்று என்னிடம் பகிர்ந்துகொண்டார்கள்."
+    },
+    {
+      "locale": "ta",
+      "path": "/items/1/facts/0/label",
+      "text": "இடம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/1/facts/0/value",
+      "text": "காந்தி சந்தை"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/2/title",
+      "text": "காவிரிக் கரையோரம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/2/description",
+      "text": "காவிரிக் கரையோரம் காலையில் நடந்தபோது, பருவத்துக்கு ஏற்ப நீர்மட்டம் எப்படி மாறுகிறது என்று படித்துறைக்கு வருவோரிடம் கேட்டேன்."
+    },
+    {
+      "locale": "ta",
+      "path": "/items/2/facts/0/label",
+      "text": "இடம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/2/facts/0/value",
+      "text": "காவிரிக் கரை"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/3/title",
+      "text": "பகுதி மக்களுடன் நடைப்பயணம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/3/description",
+      "text": "ஸ்ரீரங்கம் மக்கள் தினமும் செல்லும் வழிகளில் என்னென்ன கவனிக்கிறார்கள் என்பதைக் கேட்டறிய ஒரு காலை நடைப்பயணம்."
+    },
+    {
+      "locale": "ta",
+      "path": "/items/3/event/venue",
+      "text": "ஸ்ரீரங்கம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/3/actions/0/label",
+      "text": "சந்திப்பு விவரங்கள்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/4/title",
+      "text": "மண்பாண்டக் கலைஞரைச் சந்திப்போம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/4/description",
+      "text": "சக்கரத்தில் களிமண்ணை வைத்து ஒரு பாத்திரத்தை உருவாக்குவது எப்படி என்று திருச்சியைச் சேர்ந்த மண்பாண்டக் கலைஞர் காட்டுகிறார்."
+    },
+    {
+      "locale": "ta",
+      "path": "/items/4/facts/0/label",
+      "text": "நேரம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/4/facts/1/label",
+      "text": "மொழி"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/4/facts/1/value",
+      "text": "தமிழ்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/5/title",
+      "text": "தேநீர்க் கடைக் கதைகள்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/5/description",
+      "text": "காலையில் தவறாமல் வரும் வாடிக்கையாளர்களைப் பற்றித் தேநீர்க் கடைக்காரர் என்னிடம் பகிர்ந்துகொள்கிறார்."
+    },
+    {
+      "locale": "ta",
+      "path": "/items/5/facts/0/label",
+      "text": "நேரம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/5/facts/1/label",
+      "text": "மொழி"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/5/facts/1/value",
+      "text": "தமிழ்"
+    },
+    {
+      "locale": "ta",
+      "path": "/custom_sections/0/heading",
+      "text": "உங்கள் பகுதியின் கதையைப் பகிருங்கள்"
+    }
+  ]
+}
