@@ -1,0 +1,420 @@
+{
+  "schema_version": "2.2.0",
+  "template_id": "t012",
+  "card_id": "preview_t012",
+  "default_locale": "en",
+  "common": {
+    "name": "Tara Ilan",
+    "headline": "Style Creator",
+    "location": "Trichy, India",
+    "about": "I share ways to style local fabrics, take you inside Trichy shops and film the small details behind each outfit.",
+    "email": "hello@tarailan.example",
+    "brand_color": "#A40624",
+    "languages": [
+      "Tamil",
+      "English"
+    ],
+    "social_links": [
+      {
+        "id": "instagram",
+        "platform": "instagram",
+        "label": "Instagram",
+        "url": "https://instagram.example/tarailan",
+        "role_ids": [
+          "main"
+        ]
+      },
+      {
+        "id": "youtube",
+        "platform": "youtube",
+        "label": "YouTube",
+        "url": "https://youtube.example/tarailan",
+        "role_ids": [
+          "main"
+        ]
+      },
+      {
+        "id": "pinterest",
+        "platform": "pinterest",
+        "label": "Pinterest",
+        "url": "https://pinterest.example/tarailan",
+        "role_ids": [
+          "main"
+        ]
+      },
+      {
+        "id": "facebook",
+        "platform": "facebook",
+        "label": "Facebook",
+        "url": "https://facebook.example/tarailan",
+        "role_ids": [
+          "main"
+        ]
+      }
+    ],
+    "phone": "+12025550143",
+    "whatsapp": "+12025550143"
+  },
+  "roles": [
+    {
+      "title": "Style Creator",
+      "id": "main",
+      "profile_type": "PUBLIC_PERSONALITY",
+      "profession_id": "influencer",
+      "field_ids": [
+        "topics",
+        "collaborations",
+        "formats",
+        "media_kit_url",
+        "collab_email"
+      ],
+      "highlights": [
+        "topics",
+        "collaborations"
+      ],
+      "actions": [
+        "save",
+        "call",
+        "whatsapp",
+        "collection",
+        "email",
+        "share",
+        "media_kit_url",
+        "collab_email"
+      ],
+      "collection_label": {
+        "en": "On my feed",
+        "ta": "என் பதிவுகள்"
+      }
+    }
+  ],
+  "primary_role_id": "main",
+  "answers": {
+    "topics": [
+      "Local fabrics",
+      "Accessories"
+    ],
+    "collaborations": [
+      "Brand stories",
+      "Styling"
+    ],
+    "formats": [
+      "Reels",
+      "Shorts",
+      "Photos"
+    ],
+    "media_kit_url": "https://tarailan.example/tarailan/kit",
+    "collab_email": "hello@tarailan.example"
+  },
+  "field_meta": {
+    "topics": {
+      "input": "list",
+      "label": {
+        "en": "Topics covered",
+        "ta": "உள்ளடக்கத் தலைப்புகள்"
+      }
+    },
+    "collaborations": {
+      "input": "list",
+      "label": {
+        "en": "Collaboration interests",
+        "ta": "இணைந்து பணியாற்றும் விருப்பங்கள்"
+      }
+    },
+    "formats": {
+      "input": "list",
+      "label": {
+        "en": "Content formats",
+        "ta": "உள்ளடக்க வடிவங்கள்"
+      }
+    },
+    "media_kit_url": {
+      "input": "url",
+      "label": {
+        "en": "Media kit",
+        "ta": "ஊடகத் தகவல் தொகுப்பு"
+      }
+    },
+    "collab_email": {
+      "input": "email",
+      "label": {
+        "en": "Collaboration enquiries",
+        "ta": "ஒத்துழைப்புக்கான மின்னஞ்சல்"
+      }
+    }
+  },
+  "categories": [
+    {
+      "id": "all",
+      "title": "All",
+      "item_ids": [
+        "sari",
+        "silver",
+        "market"
+      ],
+      "featured_item_id": "sari",
+      "section": "media",
+      "layout": "grid",
+      "role_ids": [
+        "main"
+      ]
+    },
+    {
+      "id": "filter_reels",
+      "title": "Reels",
+      "item_ids": [
+        "sari"
+      ],
+      "featured_item_id": "sari",
+      "section": "media",
+      "layout": "grid",
+      "role_ids": [
+        "main"
+      ]
+    },
+    {
+      "id": "filter_shorts",
+      "title": "Shorts",
+      "item_ids": [
+        "silver"
+      ],
+      "featured_item_id": "silver",
+      "section": "media",
+      "layout": "grid",
+      "role_ids": [
+        "main"
+      ]
+    },
+    {
+      "id": "filter_photos",
+      "title": "Photos",
+      "item_ids": [
+        "market"
+      ],
+      "featured_item_id": "market",
+      "section": "media",
+      "layout": "grid",
+      "role_ids": [
+        "main"
+      ]
+    },
+    {
+      "id": "more_kit",
+      "title": "Work with me",
+      "item_ids": [
+        "kit"
+      ],
+      "featured_item_id": "kit",
+      "section": "documents",
+      "layout": "list",
+      "role_ids": [
+        "main"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "sari",
+      "title": "One sari, three looks",
+      "kind": "reel",
+      "display": "auto",
+      "description": "I pair one handloom sari with three pieces already in my wardrobe, from a crisp shirt to a cropped jacket.",
+      "facts": [
+        {
+          "label": "Duration",
+          "value": "00:45"
+        }
+      ],
+      "actions": [
+        {
+          "label": "View reel",
+          "url": "https://instagram.example/tarailan/sari"
+        }
+      ],
+      "url": "https://instagram.example/tarailan/sari"
+    },
+    {
+      "id": "silver",
+      "title": "Silver details",
+      "kind": "video",
+      "display": "auto",
+      "description": "Silver earrings against blue fabric.",
+      "url": "https://youtube.example/tarailan/silver"
+    },
+    {
+      "id": "market",
+      "title": "Market colours",
+      "kind": "photo",
+      "display": "auto",
+      "description": "Printed cottons in pink and red.",
+      "url": "https://instagram.example/tarailan/market"
+    },
+    {
+      "id": "kit",
+      "title": "Work with me",
+      "kind": "document",
+      "display": "link",
+      "description": "Brand stories · Styling",
+      "actions": [
+        {
+          "label": "View media kit",
+          "url": "https://tarailan.example/tarailan/kit"
+        }
+      ],
+      "url": "https://tarailan.example/tarailan/kit"
+    }
+  ],
+  "custom_sections": [],
+  "translations": [
+    {
+      "locale": "ta",
+      "path": "/common/name",
+      "text": "தாரா இளன்"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/headline",
+      "text": "ஆடை அலங்காரப் படைப்பாளர்"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/location",
+      "text": "திருச்சி, இந்தியா"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/about",
+      "text": "உள்ளூர்த் துணிகளை அணியும் விதங்களைப் பகிர்ந்து, திருச்சிக் கடைகளுக்கு உங்களை அழைத்துச் சென்று, ஒவ்வோர் ஆடையின் நுணுக்கங்களையும் படமாக்குகிறேன்."
+    },
+    {
+      "locale": "ta",
+      "path": "/common/languages/0",
+      "text": "தமிழ்"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/languages/1",
+      "text": "ஆங்கிலம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/roles/0/title",
+      "text": "ஆடை அலங்காரப் படைப்பாளர்"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/topics/0",
+      "text": "உள்ளூர்த் துணிகள்"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/topics/1",
+      "text": "அணிகலன்கள்"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/collaborations/0",
+      "text": "பிராண்டுகளின் கதைகள்"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/collaborations/1",
+      "text": "ஆடை அலங்காரம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/formats/0",
+      "text": "ரீல்ஸ்"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/formats/1",
+      "text": "ஷார்ட்ஸ்"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/formats/2",
+      "text": "புகைப்படங்கள்"
+    },
+    {
+      "locale": "ta",
+      "path": "/categories/0/title",
+      "text": "அனைத்தும்"
+    },
+    {
+      "locale": "ta",
+      "path": "/categories/1/title",
+      "text": "ரீல்ஸ்"
+    },
+    {
+      "locale": "ta",
+      "path": "/categories/2/title",
+      "text": "ஷார்ட்ஸ்"
+    },
+    {
+      "locale": "ta",
+      "path": "/categories/3/title",
+      "text": "புகைப்படங்கள்"
+    },
+    {
+      "locale": "ta",
+      "path": "/categories/4/title",
+      "text": "என்னுடன் இணைந்து பணியாற்ற"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/0/title",
+      "text": "ஒரு சேலை, மூன்று தோற்றங்கள்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/0/description",
+      "text": "சட்டை முதல் குட்டை ஜாக்கெட் வரை என்னிடம் உள்ள மூன்று ஆடைகளுடன் ஒரே கைத்தறிச் சேலையை இணைத்து அணிகிறேன்."
+    },
+    {
+      "locale": "ta",
+      "path": "/items/0/facts/0/label",
+      "text": "நேரம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/0/actions/0/label",
+      "text": "ரீலைப் பார்க்க"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/1/title",
+      "text": "வெள்ளியின் நுணுக்கங்கள்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/1/description",
+      "text": "நீலத் துணியில் வெள்ளிக் காதணிகள்."
+    },
+    {
+      "locale": "ta",
+      "path": "/items/2/title",
+      "text": "சந்தை வண்ணங்கள்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/2/description",
+      "text": "இளஞ்சிவப்பு மற்றும் சிவப்பு அச்சிட்ட பருத்தித் துணிகள்."
+    },
+    {
+      "locale": "ta",
+      "path": "/items/3/title",
+      "text": "என்னுடன் இணைந்து பணியாற்ற"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/3/description",
+      "text": "பிராண்டுகளின் கதைகள் · ஆடை அலங்காரம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/3/actions/0/label",
+      "text": "ஊடகத் தொகுப்பைப் பார்க்க"
+    }
+  ]
+}

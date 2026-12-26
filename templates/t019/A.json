@@ -1,0 +1,414 @@
+{
+  "schema_version": "2.2.0",
+  "template_id": "t019",
+  "card_id": "preview_t019",
+  "default_locale": "en",
+  "common": {
+    "name": "Semmalar Temple",
+    "headline": "Temple",
+    "location": "Trichy, Tamil Nadu",
+    "about": "Our temple courtyard welcomes visitors for daily worship, seasonal festivals and quiet walks through the carved stone corridors.",
+    "email": "hello@semmalar.example",
+    "brand_color": "#6C121F",
+    "languages": [
+      "Tamil",
+      "English"
+    ],
+    "social_links": [
+      {
+        "id": "facebook",
+        "platform": "facebook",
+        "label": "Facebook",
+        "url": "https://facebook.example/semmalar",
+        "role_ids": [
+          "main"
+        ]
+      },
+      {
+        "id": "instagram",
+        "platform": "instagram",
+        "label": "Instagram",
+        "url": "https://instagram.example/semmalar",
+        "role_ids": [
+          "main"
+        ]
+      },
+      {
+        "id": "youtube",
+        "platform": "youtube",
+        "label": "YouTube",
+        "url": "https://youtube.example/semmalar",
+        "role_ids": [
+          "main"
+        ]
+      },
+      {
+        "id": "whatsapp_channel",
+        "platform": "whatsapp_channel",
+        "label": "WhatsApp",
+        "url": "https://whatsapp.example/semmalar",
+        "role_ids": [
+          "main"
+        ]
+      }
+    ],
+    "phone": "+12025550143",
+    "whatsapp": "+12025550143",
+    "address": "Srirangam, Trichy",
+    "map_url": "https://maps.example/semmalar/trichy"
+  },
+  "roles": [
+    {
+      "title": "Temple",
+      "id": "main",
+      "profile_type": "ORGANIZATION",
+      "profession_id": "religious_institution",
+      "field_ids": [
+        "visiting",
+        "events"
+      ],
+      "highlights": [
+        "visiting",
+        "events"
+      ],
+      "actions": [
+        "save",
+        "call",
+        "whatsapp",
+        "collection",
+        "email",
+        "directions",
+        "share"
+      ],
+      "collection_label": {
+        "en": "Temple calendar",
+        "ta": "கோயில் நிகழ்வுகள்"
+      }
+    }
+  ],
+  "primary_role_id": "main",
+  "answers": {
+    "visiting": [
+      {
+        "days": "Morning",
+        "time": "6:00 – 11:30 am",
+        "timezone": "Asia/Kolkata"
+      },
+      {
+        "days": "Evening",
+        "time": "4:30 – 8:30 pm",
+        "timezone": "Asia/Kolkata"
+      }
+    ],
+    "events": [
+      {
+        "label": "Evening of lamps",
+        "value": "22 Jan · 6:00 pm"
+      },
+      {
+        "label": "Veena recital",
+        "value": "29 Jan · 6:00 pm"
+      },
+      {
+        "label": "Pillar walk",
+        "value": "7 Feb · 8:00 am"
+      }
+    ]
+  },
+  "field_meta": {
+    "visiting": {
+      "input": "hours",
+      "label": {
+        "en": "Visiting hours",
+        "ta": "பார்வையாளர் நேரம்"
+      }
+    },
+    "events": {
+      "input": "rows",
+      "label": {
+        "en": "Public events and dates",
+        "ta": "பொது நிகழ்ச்சிகளும் தேதிகளும்"
+      }
+    }
+  },
+  "categories": [
+    {
+      "id": "all",
+      "title": "All",
+      "item_ids": [
+        "lamps",
+        "veena",
+        "walk"
+      ],
+      "featured_item_id": "lamps",
+      "section": "events",
+      "layout": "list",
+      "role_ids": [
+        "main"
+      ]
+    },
+    {
+      "id": "filter_worship",
+      "title": "Worship",
+      "item_ids": [
+        "lamps"
+      ],
+      "featured_item_id": "lamps",
+      "section": "events",
+      "layout": "list",
+      "role_ids": [
+        "main"
+      ]
+    },
+    {
+      "id": "filter_music",
+      "title": "Music",
+      "item_ids": [
+        "veena"
+      ],
+      "featured_item_id": "veena",
+      "section": "events",
+      "layout": "list",
+      "role_ids": [
+        "main"
+      ]
+    },
+    {
+      "id": "filter_heritage",
+      "title": "Heritage",
+      "item_ids": [
+        "walk"
+      ],
+      "featured_item_id": "walk",
+      "section": "events",
+      "layout": "list",
+      "role_ids": [
+        "main"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "lamps",
+      "title": "Evening of lamps",
+      "kind": "event",
+      "display": "text",
+      "description": "Families gather in the courtyard to light rows of clay lamps as the sun sets behind the tower.",
+      "event": {
+        "starts_at": "2027-01-22T18:00:00+05:30",
+        "venue": "Srirangam, Trichy"
+      },
+      "actions": [
+        {
+          "label": "Event details",
+          "url": "https://semmalar.example/lamps"
+        }
+      ]
+    },
+    {
+      "id": "veena",
+      "title": "Veena recital",
+      "kind": "event",
+      "display": "text",
+      "description": "An evening performance in the courtyard.",
+      "event": {
+        "starts_at": "2027-01-29T18:00:00+05:30",
+        "venue": "Srirangam, Trichy"
+      }
+    },
+    {
+      "id": "walk",
+      "title": "Pillar walk",
+      "kind": "event",
+      "display": "text",
+      "description": "See the carvings along the stone corridors.",
+      "event": {
+        "starts_at": "2027-02-07T08:00:00+05:30",
+        "venue": "Srirangam, Trichy"
+      }
+    }
+  ],
+  "custom_sections": [
+    {
+      "id": "visit",
+      "heading": "Plan your visit",
+      "text": "Srirangam, Trichy",
+      "layout": "article",
+      "role_ids": [
+        "main"
+      ]
+    }
+  ],
+  "translations": [
+    {
+      "locale": "ta",
+      "path": "/common/name",
+      "text": "செம்மலர் கோயில்"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/headline",
+      "text": "திருக்கோயில்"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/location",
+      "text": "திருச்சி, தமிழ்நாடு"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/about",
+      "text": "தினசரி வழிபாட்டுக்கும் திருவிழாக்களுக்கும் சிற்பங்கள் நிறைந்த கல் மண்டபங்களில் அமைதியாக வலம் வரவும் அனைவரையும் வரவேற்கிறோம்."
+    },
+    {
+      "locale": "ta",
+      "path": "/common/languages/0",
+      "text": "தமிழ்"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/languages/1",
+      "text": "ஆங்கிலம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/address",
+      "text": "ஸ்ரீரங்கம், திருச்சி"
+    },
+    {
+      "locale": "ta",
+      "path": "/roles/0/title",
+      "text": "திருக்கோயில்"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/visiting/0/days",
+      "text": "காலை"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/visiting/0/time",
+      "text": "காலை 6:00 – 11:30"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/visiting/1/days",
+      "text": "மாலை"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/visiting/1/time",
+      "text": "மாலை 4:30 – இரவு 8:30"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/events/0/label",
+      "text": "தீபத் திருநாள்"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/events/0/value",
+      "text": "ஜனவரி 22 · மாலை 6"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/events/1/label",
+      "text": "வீணைக் கச்சேரி"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/events/1/value",
+      "text": "ஜனவரி 29 · மாலை 6"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/events/2/label",
+      "text": "தூண் சிற்ப உலா"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/events/2/value",
+      "text": "பிப்ரவரி 7 · காலை 8"
+    },
+    {
+      "locale": "ta",
+      "path": "/categories/0/title",
+      "text": "அனைத்தும்"
+    },
+    {
+      "locale": "ta",
+      "path": "/categories/1/title",
+      "text": "வழிபாடு"
+    },
+    {
+      "locale": "ta",
+      "path": "/categories/2/title",
+      "text": "இசை"
+    },
+    {
+      "locale": "ta",
+      "path": "/categories/3/title",
+      "text": "மரபு"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/0/title",
+      "text": "தீபத் திருநாள்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/0/description",
+      "text": "கோபுரத்துக்குப் பின்னால் சூரியன் மறையும் வேளையில் குடும்பங்கள் முற்றத்தில் கூடி வரிசையாக அகல் விளக்குகளை ஏற்றுகின்றனர்."
+    },
+    {
+      "locale": "ta",
+      "path": "/items/0/event/venue",
+      "text": "ஸ்ரீரங்கம், திருச்சி"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/0/actions/0/label",
+      "text": "நிகழ்வு விவரங்கள்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/1/title",
+      "text": "வீணைக் கச்சேரி"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/1/description",
+      "text": "முற்றத்தில் மாலை நேர இசை நிகழ்ச்சி."
+    },
+    {
+      "locale": "ta",
+      "path": "/items/1/event/venue",
+      "text": "ஸ்ரீரங்கம், திருச்சி"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/2/title",
+      "text": "தூண் சிற்ப உலா"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/2/description",
+      "text": "கல் மண்டபத்தின் சிற்பங்களைக் காணலாம்."
+    },
+    {
+      "locale": "ta",
+      "path": "/items/2/event/venue",
+      "text": "ஸ்ரீரங்கம், திருச்சி"
+    },
+    {
+      "locale": "ta",
+      "path": "/custom_sections/0/heading",
+      "text": "வருகையைத் திட்டமிடுங்கள்"
+    },
+    {
+      "locale": "ta",
+      "path": "/custom_sections/0/text",
+      "text": "ஸ்ரீரங்கம், திருச்சி"
+    }
+  ]
+}

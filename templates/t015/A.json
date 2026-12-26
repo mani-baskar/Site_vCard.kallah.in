@@ -1,0 +1,412 @@
+{
+  "schema_version": "2.2.0",
+  "template_id": "t015",
+  "card_id": "preview_t015",
+  "default_locale": "en",
+  "common": {
+    "name": "Roam with Ravi",
+    "headline": "Travel Vlogger",
+    "location": "Trichy, India",
+    "about": "I film train journeys, hill walks and seaside towns across South India, sharing the route and the people I meet in Tamil.",
+    "email": "hello@roamravi.example",
+    "brand_color": "#0886DE",
+    "languages": [
+      "Tamil",
+      "English"
+    ],
+    "social_links": [
+      {
+        "id": "youtube",
+        "platform": "youtube",
+        "label": "YouTube",
+        "url": "https://youtube.example/roamravi",
+        "role_ids": [
+          "main"
+        ]
+      },
+      {
+        "id": "instagram",
+        "platform": "instagram",
+        "label": "Instagram",
+        "url": "https://instagram.example/roamravi",
+        "role_ids": [
+          "main"
+        ]
+      },
+      {
+        "id": "facebook",
+        "platform": "facebook",
+        "label": "Facebook",
+        "url": "https://facebook.example/roamravi",
+        "role_ids": [
+          "main"
+        ]
+      },
+      {
+        "id": "x",
+        "platform": "x",
+        "label": "X",
+        "url": "https://x.example/roamravi",
+        "role_ids": [
+          "main"
+        ]
+      }
+    ],
+    "phone": "+12025550143",
+    "whatsapp": "+12025550143"
+  },
+  "roles": [
+    {
+      "title": "Travel Vlogger",
+      "id": "main",
+      "profile_type": "PUBLIC_PERSONALITY",
+      "profession_id": "youtuber",
+      "field_ids": [
+        "channel_name",
+        "channel_url",
+        "topics",
+        "featured_url",
+        "posting_schedule"
+      ],
+      "highlights": [
+        "channel_name",
+        "channel_url"
+      ],
+      "actions": [
+        "save",
+        "call",
+        "whatsapp",
+        "collection",
+        "email",
+        "share",
+        "channel_url",
+        "featured_url"
+      ],
+      "collection_label": {
+        "en": "Playlists",
+        "ta": "காணொளித் தொகுப்புகள்"
+      }
+    }
+  ],
+  "primary_role_id": "main",
+  "answers": {
+    "channel_name": "Roam with Ravi",
+    "channel_url": "https://youtube.example/roamravi",
+    "featured_url": "https://youtube.example/roamravi/ooty",
+    "posting_schedule": "New on Sundays",
+    "topics": [
+      "Tamil videos",
+      "Rail",
+      "Coast",
+      "Hills"
+    ]
+  },
+  "field_meta": {
+    "channel_name": {
+      "input": "text",
+      "label": {
+        "en": "Channel or programme name",
+        "ta": "சேனல் அல்லது நிகழ்ச்சியின் பெயர்"
+      }
+    },
+    "channel_url": {
+      "input": "url",
+      "label": {
+        "en": "Main channel",
+        "ta": "முதன்மை சேனல்"
+      }
+    },
+    "featured_url": {
+      "input": "url",
+      "label": {
+        "en": "Featured work",
+        "ta": "சிறப்புப் பதிவு"
+      }
+    },
+    "posting_schedule": {
+      "input": "text",
+      "label": {
+        "en": "Publishing schedule",
+        "ta": "பதிவுகள் வெளியாகும் நேரம்"
+      }
+    },
+    "topics": {
+      "input": "list",
+      "label": {
+        "en": "Topics covered",
+        "ta": "உள்ளடக்கத் தலைப்புகள்"
+      }
+    }
+  },
+  "categories": [
+    {
+      "id": "more_ooty",
+      "title": "Latest episode",
+      "item_ids": [
+        "ooty"
+      ],
+      "featured_item_id": "ooty",
+      "section": "highlights",
+      "layout": "list",
+      "role_ids": [
+        "main"
+      ]
+    },
+    {
+      "id": "all",
+      "title": "All",
+      "item_ids": [
+        "ooty",
+        "coast",
+        "hills"
+      ],
+      "featured_item_id": "ooty",
+      "section": "media",
+      "layout": "carousel",
+      "role_ids": [
+        "main"
+      ]
+    },
+    {
+      "id": "filter_rail",
+      "title": "Rail",
+      "item_ids": [
+        "ooty"
+      ],
+      "featured_item_id": "ooty",
+      "section": "media",
+      "layout": "carousel",
+      "role_ids": [
+        "main"
+      ]
+    },
+    {
+      "id": "filter_coast",
+      "title": "Coast",
+      "item_ids": [
+        "coast"
+      ],
+      "featured_item_id": "coast",
+      "section": "media",
+      "layout": "carousel",
+      "role_ids": [
+        "main"
+      ]
+    },
+    {
+      "id": "filter_hills",
+      "title": "Hills",
+      "item_ids": [
+        "hills"
+      ],
+      "featured_item_id": "hills",
+      "section": "media",
+      "layout": "carousel",
+      "role_ids": [
+        "main"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "ooty",
+      "title": "Slow train to Ooty",
+      "kind": "video",
+      "display": "auto",
+      "description": "From the platform at Mettupalayam to the blue hills, I follow the mountain railway through tea country.",
+      "facts": [
+        {
+          "label": "Duration",
+          "value": "18:42"
+        },
+        {
+          "label": "00:00",
+          "value": "Station"
+        },
+        {
+          "label": "04:20",
+          "value": "Ascent"
+        },
+        {
+          "label": "12:10",
+          "value": "Ooty"
+        }
+      ],
+      "url": "https://youtube.example/roamravi/ooty"
+    },
+    {
+      "id": "coast",
+      "title": "Rameswaram",
+      "kind": "video",
+      "display": "auto",
+      "description": "Fishing boats on the coast at dawn.",
+      "url": "https://youtube.example/roamravi/coast"
+    },
+    {
+      "id": "hills",
+      "title": "Kolli Hills",
+      "kind": "video",
+      "display": "auto",
+      "description": "Follow the bends on a misty hill road.",
+      "url": "https://youtube.example/roamravi/hills"
+    }
+  ],
+  "custom_sections": [
+    {
+      "id": "collab",
+      "heading": "Travel collaborations",
+      "text": "hello@roamravi.example",
+      "layout": "article",
+      "role_ids": [
+        "main"
+      ]
+    }
+  ],
+  "translations": [
+    {
+      "locale": "ta",
+      "path": "/common/name",
+      "text": "ரவியுடன் பயணம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/headline",
+      "text": "பயணக் காணொளிப் படைப்பாளர்"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/location",
+      "text": "திருச்சி, இந்தியா"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/about",
+      "text": "தென்னிந்தியாவின் ரயில் பயணங்கள், மலைநடை, கடற்கரை ஊர்களைப் படமாக்கி, வழித்தடங்களையும் சந்திக்கும் மனிதர்களையும் தமிழில் அறிமுகப்படுத்துகிறேன்."
+    },
+    {
+      "locale": "ta",
+      "path": "/common/languages/0",
+      "text": "தமிழ்"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/languages/1",
+      "text": "ஆங்கிலம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/roles/0/title",
+      "text": "பயணக் காணொளிப் படைப்பாளர்"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/channel_name",
+      "text": "ரவியுடன் பயணம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/posting_schedule",
+      "text": "ஞாயிறுதோறும் புதிய காணொளி"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/topics/0",
+      "text": "தமிழ்க் காணொளிகள்"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/topics/1",
+      "text": "ரயில்"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/topics/2",
+      "text": "கடற்கரை"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/topics/3",
+      "text": "மலைகள்"
+    },
+    {
+      "locale": "ta",
+      "path": "/categories/0/title",
+      "text": "புதிய அத்தியாயம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/categories/1/title",
+      "text": "அனைத்தும்"
+    },
+    {
+      "locale": "ta",
+      "path": "/categories/2/title",
+      "text": "ரயில்"
+    },
+    {
+      "locale": "ta",
+      "path": "/categories/3/title",
+      "text": "கடற்கரை"
+    },
+    {
+      "locale": "ta",
+      "path": "/categories/4/title",
+      "text": "மலைகள்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/0/title",
+      "text": "ஊட்டிக்கு மலை ரயிலில்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/0/description",
+      "text": "மேட்டுப்பாளையம் ரயில் நிலையத்திலிருந்து தேயிலைத் தோட்டங்கள் வழியாக நீலகிரி செல்லும் மலை ரயில் பாதையில் பயணிக்கிறேன்."
+    },
+    {
+      "locale": "ta",
+      "path": "/items/0/facts/0/label",
+      "text": "நேரம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/0/facts/1/value",
+      "text": "ரயில் நிலையம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/0/facts/2/value",
+      "text": "மலையேற்றம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/0/facts/3/value",
+      "text": "ஊட்டி"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/1/title",
+      "text": "ராமேஸ்வரம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/1/description",
+      "text": "விடியலில் கரையோர மீன்பிடிப் படகுகள்."
+    },
+    {
+      "locale": "ta",
+      "path": "/items/2/title",
+      "text": "கொல்லி மலை"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/2/description",
+      "text": "பனி படர்ந்த மலைச் சாலையின் வளைவுகளில் பயணம்."
+    },
+    {
+      "locale": "ta",
+      "path": "/custom_sections/0/heading",
+      "text": "பயணக் கூட்டுப்பணிகள்"
+    }
+  ]
+}

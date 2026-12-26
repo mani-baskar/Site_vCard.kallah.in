@@ -1,0 +1,425 @@
+{
+  "schema_version": "2.2.0",
+  "template_id": "t010",
+  "card_id": "preview_t010",
+  "default_locale": "en",
+  "common": {
+    "name": "Aran Dev",
+    "headline": "Solutions Consultant",
+    "location": "Trichy, India",
+    "about": "I help local shops turn daily tasks like billing, stock checks and order tracking into software their teams can use.",
+    "email": "hello@dnatechy.example",
+    "brand_color": "#1249DC",
+    "languages": [
+      "Tamil",
+      "English"
+    ],
+    "social_links": [
+      {
+        "id": "linkedin",
+        "platform": "linkedin",
+        "label": "LinkedIn",
+        "url": "https://linkedin.example/dnatechy",
+        "role_ids": [
+          "main",
+          "software_company"
+        ]
+      },
+      {
+        "id": "instagram",
+        "platform": "instagram",
+        "label": "Instagram",
+        "url": "https://instagram.example/dnatechy",
+        "role_ids": [
+          "main",
+          "software_company"
+        ]
+      },
+      {
+        "id": "youtube",
+        "platform": "youtube",
+        "label": "YouTube",
+        "url": "https://youtube.example/dnatechy",
+        "role_ids": [
+          "main",
+          "software_company"
+        ]
+      },
+      {
+        "id": "facebook",
+        "platform": "facebook",
+        "label": "Facebook",
+        "url": "https://facebook.example/dnatechy",
+        "role_ids": [
+          "main",
+          "software_company"
+        ]
+      }
+    ],
+    "phone": "+12025550143",
+    "whatsapp": "+12025550143"
+  },
+  "roles": [
+    {
+      "title": "Solutions Consultant",
+      "id": "main",
+      "profile_type": "PROFESSIONAL",
+      "profession_id": "personal_brand",
+      "field_ids": [
+        "skills",
+        "projects"
+      ],
+      "highlights": [
+        "skills",
+        "projects"
+      ],
+      "actions": [
+        "save",
+        "call",
+        "whatsapp",
+        "collection",
+        "email",
+        "share"
+      ],
+      "collection_label": {
+        "en": "Solutions",
+        "ta": "தீர்வுகள்"
+      },
+      "company": "DnA Techy Solutions"
+    },
+    {
+      "title": "Software company",
+      "id": "software_company",
+      "profile_type": "BUSINESS",
+      "profession_id": "software_company",
+      "field_ids": [
+        "solutions",
+        "demo_url",
+        "projects"
+      ],
+      "highlights": [
+        "solutions",
+        "demo_url"
+      ],
+      "actions": [
+        "save",
+        "call",
+        "whatsapp",
+        "collection",
+        "email",
+        "share",
+        "demo_url"
+      ],
+      "collection_label": {
+        "en": "Solutions",
+        "ta": "தீர்வுகள்"
+      },
+      "company": "DnA Techy Solutions"
+    }
+  ],
+  "primary_role_id": "main",
+  "answers": {
+    "skills": [
+      "Retail software",
+      "Custom apps"
+    ],
+    "solutions": [
+      "KALLAH POS",
+      "Custom apps",
+      "Voice tools"
+    ],
+    "demo_url": "https://dnatechy.example/demo/enquire",
+    "projects": [
+      {
+        "label": "KALLAH POS",
+        "value": "Retail billing"
+      }
+    ]
+  },
+  "field_meta": {
+    "skills": {
+      "input": "list",
+      "label": {
+        "en": "Skills",
+        "ta": "திறன்கள்"
+      }
+    },
+    "solutions": {
+      "input": "list",
+      "label": {
+        "en": "Solutions",
+        "ta": "தீர்வுகள்"
+      }
+    },
+    "demo_url": {
+      "input": "url",
+      "label": {
+        "en": "Demo",
+        "ta": "செயல்விளக்கம்"
+      }
+    },
+    "projects": {
+      "input": "rows",
+      "label": {
+        "en": "Selected projects",
+        "ta": "தேர்ந்தெடுத்த திட்டங்கள்"
+      }
+    }
+  },
+  "categories": [
+    {
+      "id": "all",
+      "title": "All",
+      "item_ids": [
+        "pos",
+        "apps",
+        "voice"
+      ],
+      "featured_item_id": "pos",
+      "section": "showcase",
+      "layout": "grid",
+      "role_ids": [
+        "main",
+        "software_company"
+      ]
+    },
+    {
+      "id": "filter_pos",
+      "title": "POS",
+      "item_ids": [
+        "pos"
+      ],
+      "featured_item_id": "pos",
+      "section": "showcase",
+      "layout": "grid",
+      "role_ids": [
+        "main",
+        "software_company"
+      ]
+    },
+    {
+      "id": "filter_apps",
+      "title": "Apps",
+      "item_ids": [
+        "apps"
+      ],
+      "featured_item_id": "apps",
+      "section": "showcase",
+      "layout": "grid",
+      "role_ids": [
+        "main",
+        "software_company"
+      ]
+    },
+    {
+      "id": "filter_voice",
+      "title": "Voice",
+      "item_ids": [
+        "voice"
+      ],
+      "featured_item_id": "voice",
+      "section": "showcase",
+      "layout": "grid",
+      "role_ids": [
+        "main",
+        "software_company"
+      ]
+    },
+    {
+      "id": "more_demo",
+      "title": "See it in action",
+      "item_ids": [
+        "demo"
+      ],
+      "featured_item_id": "demo",
+      "section": "highlights",
+      "layout": "list",
+      "role_ids": [
+        "software_company"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "pos",
+      "title": "KALLAH POS",
+      "kind": "portfolio",
+      "display": "link",
+      "description": "A billing workspace for shop teams to find products, prepare receipts and review sales from one counter.",
+      "actions": [
+        {
+          "label": "View project",
+          "url": "https://dnatechy.example/dnatechy/pos"
+        }
+      ],
+      "url": "https://dnatechy.example/dnatechy/pos"
+    },
+    {
+      "id": "apps",
+      "title": "Custom apps",
+      "kind": "portfolio",
+      "display": "link",
+      "description": "Track orders and stock on a phone.",
+      "url": "https://dnatechy.example/dnatechy/apps"
+    },
+    {
+      "id": "voice",
+      "title": "Voice tools",
+      "kind": "portfolio",
+      "display": "link",
+      "description": "Use voice input for routine tasks.",
+      "url": "https://dnatechy.example/dnatechy/voice"
+    },
+    {
+      "id": "demo",
+      "title": "See it in action",
+      "kind": "service",
+      "display": "text",
+      "description": "Try a sale from product search to receipt.",
+      "actions": [
+        {
+          "label": "Book a demo",
+          "url": "https://dnatechy.example/demo/enquire"
+        }
+      ]
+    }
+  ],
+  "custom_sections": [],
+  "translations": [
+    {
+      "locale": "ta",
+      "path": "/common/name",
+      "text": "அரண் தேவ்"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/headline",
+      "text": "மென்பொருள் ஆலோசகர்"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/location",
+      "text": "திருச்சி, இந்தியா"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/about",
+      "text": "உள்ளூர்க் கடைகளில் பில் போடுவது, இருப்பைக் கணக்கிடுவது, ஆர்டர்களைக் கண்காணிப்பது போன்ற பணிகளுக்கு ஏற்ற மென்பொருளைத் தேர்வு செய்ய உதவுகிறேன்."
+    },
+    {
+      "locale": "ta",
+      "path": "/common/languages/0",
+      "text": "தமிழ்"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/languages/1",
+      "text": "ஆங்கிலம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/roles/0/title",
+      "text": "மென்பொருள் ஆலோசகர்"
+    },
+    {
+      "locale": "ta",
+      "path": "/roles/1/title",
+      "text": "மென்பொருள் நிறுவனம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/skills/0",
+      "text": "சில்லறை விற்பனை மென்பொருள்"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/skills/1",
+      "text": "தனிப்பயன் செயலிகள்"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/solutions/1",
+      "text": "தனிப்பயன் செயலிகள்"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/solutions/2",
+      "text": "குரல் கருவிகள்"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/projects/0/value",
+      "text": "கடை விற்பனை ரசீதுகள்"
+    },
+    {
+      "locale": "ta",
+      "path": "/categories/0/title",
+      "text": "அனைத்தும்"
+    },
+    {
+      "locale": "ta",
+      "path": "/categories/1/title",
+      "text": "விற்பனை"
+    },
+    {
+      "locale": "ta",
+      "path": "/categories/2/title",
+      "text": "செயலிகள்"
+    },
+    {
+      "locale": "ta",
+      "path": "/categories/3/title",
+      "text": "குரல்"
+    },
+    {
+      "locale": "ta",
+      "path": "/categories/4/title",
+      "text": "செயல்பாட்டைப் பாருங்கள்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/0/description",
+      "text": "ஒரே இடத்தில் பொருட்களைத் தேடவும் ரசீது வழங்கவும் விற்பனையைப் பார்க்கவும் கடை ஊழியர்களுக்கு உதவும் மென்பொருள்."
+    },
+    {
+      "locale": "ta",
+      "path": "/items/0/actions/0/label",
+      "text": "திட்டத்தைப் பார்க்க"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/1/title",
+      "text": "தனிப்பயன் செயலிகள்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/1/description",
+      "text": "கைப்பேசியில் ஆர்டர்களையும் இருப்பையும் கண்காணிக்கலாம்."
+    },
+    {
+      "locale": "ta",
+      "path": "/items/2/title",
+      "text": "குரல் கருவிகள்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/2/description",
+      "text": "அன்றாட வேலைகளுக்குக் குரல் உள்ளீட்டைப் பயன்படுத்தலாம்."
+    },
+    {
+      "locale": "ta",
+      "path": "/items/3/title",
+      "text": "செயல்பாட்டைப் பாருங்கள்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/3/description",
+      "text": "பொருளைத் தேடுவது முதல் ரசீது வழங்குவது வரை செய்து பாருங்கள்."
+    },
+    {
+      "locale": "ta",
+      "path": "/items/3/actions/0/label",
+      "text": "செயல்விளக்கத்திற்கு முன்பதிவு செய்க"
+    }
+  ]
+}

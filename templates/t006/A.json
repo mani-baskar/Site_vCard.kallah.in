@@ -1,0 +1,428 @@
+{
+  "schema_version": "2.2.0",
+  "template_id": "t006",
+  "card_id": "preview_t006",
+  "default_locale": "en",
+  "common": {
+    "name": "Leela Rajan",
+    "headline": "Auditor",
+    "location": "Trichy, India",
+    "about": "I help small business owners organise their books, check supporting records and prepare for the questions that come up during an audit.",
+    "email": "hello@leelarajan.example",
+    "brand_color": "#152541",
+    "languages": [
+      "Tamil",
+      "English"
+    ],
+    "social_links": [
+      {
+        "id": "linkedin",
+        "platform": "linkedin",
+        "label": "LinkedIn",
+        "url": "https://linkedin.example/leelarajan",
+        "role_ids": [
+          "main"
+        ]
+      },
+      {
+        "id": "facebook",
+        "platform": "facebook",
+        "label": "Facebook",
+        "url": "https://facebook.example/leelarajan",
+        "role_ids": [
+          "main"
+        ]
+      },
+      {
+        "id": "instagram",
+        "platform": "instagram",
+        "label": "Instagram",
+        "url": "https://instagram.example/leelarajan",
+        "role_ids": [
+          "main"
+        ]
+      },
+      {
+        "id": "youtube",
+        "platform": "youtube",
+        "label": "YouTube",
+        "url": "https://youtube.example/leelarajan",
+        "role_ids": [
+          "main"
+        ]
+      }
+    ],
+    "phone": "+12025550143",
+    "whatsapp": "+12025550143",
+    "address": "Thillai Nagar, Trichy",
+    "map_url": "https://maps.example/leelarajan/trichy"
+  },
+  "roles": [
+    {
+      "title": "Auditor",
+      "id": "main",
+      "profile_type": "PROFESSIONAL",
+      "profession_id": "auditor",
+      "field_ids": [
+        "services",
+        "industries",
+        "consult_modes",
+        "availability"
+      ],
+      "highlights": [
+        "services",
+        "industries"
+      ],
+      "actions": [
+        "save",
+        "call",
+        "whatsapp",
+        "collection",
+        "email",
+        "directions",
+        "share"
+      ],
+      "collection_label": {
+        "en": "Service index",
+        "ta": "சேவைகள்"
+      }
+    }
+  ],
+  "primary_role_id": "main",
+  "answers": {
+    "services": [
+      "Audit preparation",
+      "Bookkeeping review",
+      "Monthly reports"
+    ],
+    "industries": [
+      "Small businesses"
+    ],
+    "consult_modes": [
+      "Online & in person"
+    ],
+    "availability": [
+      {
+        "days": "Mon – Fri",
+        "time": "10 am – 5 pm",
+        "timezone": "Asia/Kolkata"
+      }
+    ]
+  },
+  "field_meta": {
+    "services": {
+      "input": "list",
+      "label": {
+        "en": "Services",
+        "ta": "சேவைகள்"
+      }
+    },
+    "industries": {
+      "input": "list",
+      "label": {
+        "en": "Industries served",
+        "ta": "வாடிக்கையாளர் துறைகள்"
+      }
+    },
+    "consult_modes": {
+      "input": "list",
+      "label": {
+        "en": "Consultation types",
+        "ta": "ஆலோசனை முறைகள்"
+      }
+    },
+    "availability": {
+      "input": "hours",
+      "label": {
+        "en": "Availability",
+        "ta": "சந்திக்கக்கூடிய நேரம்"
+      }
+    }
+  },
+  "categories": [
+    {
+      "id": "all",
+      "title": "All",
+      "item_ids": [
+        "audit",
+        "books",
+        "reports"
+      ],
+      "featured_item_id": "audit",
+      "section": "showcase",
+      "layout": "accordion",
+      "role_ids": [
+        "main"
+      ]
+    },
+    {
+      "id": "filter_audit",
+      "title": "Audit",
+      "item_ids": [
+        "audit"
+      ],
+      "featured_item_id": "audit",
+      "section": "showcase",
+      "layout": "accordion",
+      "role_ids": [
+        "main"
+      ]
+    },
+    {
+      "id": "filter_books",
+      "title": "Books",
+      "item_ids": [
+        "books"
+      ],
+      "featured_item_id": "books",
+      "section": "showcase",
+      "layout": "accordion",
+      "role_ids": [
+        "main"
+      ]
+    },
+    {
+      "id": "filter_reports",
+      "title": "Reports",
+      "item_ids": [
+        "reports"
+      ],
+      "featured_item_id": "reports",
+      "section": "showcase",
+      "layout": "accordion",
+      "role_ids": [
+        "main"
+      ]
+    },
+    {
+      "id": "more_schedule",
+      "title": "Consultation hours",
+      "item_ids": [
+        "schedule"
+      ],
+      "featured_item_id": "schedule",
+      "section": "highlights",
+      "layout": "list",
+      "role_ids": [
+        "main"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "audit",
+      "title": "Audit preparation",
+      "kind": "service",
+      "display": "text",
+      "description": "We review your records together and make a clear list of the documents to gather before your audit.",
+      "actions": [
+        {
+          "label": "Request a meeting",
+          "url": "https://leelarajan.example/audit/enquire"
+        }
+      ]
+    },
+    {
+      "id": "books",
+      "title": "Bookkeeping review",
+      "kind": "service",
+      "display": "text",
+      "description": "Check entries against bills and receipts.",
+      "actions": [
+        {
+          "label": "Enquire",
+          "url": "https://leelarajan.example/books/enquire"
+        }
+      ]
+    },
+    {
+      "id": "reports",
+      "title": "Monthly reports",
+      "kind": "service",
+      "display": "text",
+      "description": "Review monthly sales and expenses.",
+      "actions": [
+        {
+          "label": "Enquire",
+          "url": "https://leelarajan.example/reports/enquire"
+        }
+      ]
+    },
+    {
+      "id": "schedule",
+      "title": "By appointment",
+      "kind": "service",
+      "display": "text",
+      "description": "Mon – Fri · 10 am – 5 pm",
+      "actions": [
+        {
+          "label": "Schedule a call",
+          "url": "https://leelarajan.example/schedule/enquire"
+        }
+      ]
+    }
+  ],
+  "custom_sections": [],
+  "translations": [
+    {
+      "locale": "ta",
+      "path": "/common/name",
+      "text": "லீலா ராஜன்"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/headline",
+      "text": "தணிக்கையாளர்"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/location",
+      "text": "திருச்சி, இந்தியா"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/about",
+      "text": "சிறு தொழில் உரிமையாளர்கள் கணக்குகளை ஒழுங்குபடுத்தவும் ஆவணங்களைச் சரிபார்க்கவும் தணிக்கையின்போது எழும் கேள்விகளுக்குத் தயாராகவும் உதவுகிறேன்."
+    },
+    {
+      "locale": "ta",
+      "path": "/common/languages/0",
+      "text": "தமிழ்"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/languages/1",
+      "text": "ஆங்கிலம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/address",
+      "text": "தில்லை நகர், திருச்சி"
+    },
+    {
+      "locale": "ta",
+      "path": "/roles/0/title",
+      "text": "தணிக்கையாளர்"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/services/0",
+      "text": "தணிக்கைக்குத் தயாராதல்"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/services/1",
+      "text": "கணக்குப் பதிவுகள் சரிபார்ப்பு"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/services/2",
+      "text": "மாத அறிக்கைகள்"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/industries/0",
+      "text": "சிறு தொழில்கள்"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/consult_modes/0",
+      "text": "இணையவழியிலும் நேரிலும்"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/availability/0/days",
+      "text": "திங்கள் – வெள்ளி"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/availability/0/time",
+      "text": "காலை 10 – மாலை 5"
+    },
+    {
+      "locale": "ta",
+      "path": "/categories/0/title",
+      "text": "அனைத்தும்"
+    },
+    {
+      "locale": "ta",
+      "path": "/categories/1/title",
+      "text": "தணிக்கை"
+    },
+    {
+      "locale": "ta",
+      "path": "/categories/2/title",
+      "text": "கணக்குகள்"
+    },
+    {
+      "locale": "ta",
+      "path": "/categories/3/title",
+      "text": "அறிக்கைகள்"
+    },
+    {
+      "locale": "ta",
+      "path": "/categories/4/title",
+      "text": "ஆலோசனை நேரம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/0/title",
+      "text": "தணிக்கைக்குத் தயாராதல்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/0/description",
+      "text": "உங்கள் பதிவுகளை ஒன்றாகச் சரிபார்த்து தணிக்கைக்கு முன் சேகரிக்க வேண்டிய ஆவணங்களைப் பட்டியலிடுகிறோம்."
+    },
+    {
+      "locale": "ta",
+      "path": "/items/0/actions/0/label",
+      "text": "சந்திப்புக்கு விண்ணப்பிக்க"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/1/title",
+      "text": "கணக்குப் பதிவுகள் சரிபார்ப்பு"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/1/description",
+      "text": "பதிவுகளை ரசீதுகளுடன் ஒப்பிடுகிறோம்."
+    },
+    {
+      "locale": "ta",
+      "path": "/items/1/actions/0/label",
+      "text": "விசாரிக்க"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/2/title",
+      "text": "மாத அறிக்கைகள்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/2/description",
+      "text": "மாத விற்பனையையும் செலவுகளையும் பார்வையிடலாம்."
+    },
+    {
+      "locale": "ta",
+      "path": "/items/2/actions/0/label",
+      "text": "விசாரிக்க"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/3/title",
+      "text": "முன்பதிவுடன்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/3/description",
+      "text": "திங்கள் – வெள்ளி · காலை 10 – மாலை 5"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/3/actions/0/label",
+      "text": "அழைப்புக்கு நேரம் ஒதுக்குக"
+    }
+  ]
+}

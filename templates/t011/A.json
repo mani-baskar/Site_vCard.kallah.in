@@ -1,0 +1,424 @@
+{
+  "schema_version": "2.2.0",
+  "template_id": "t011",
+  "card_id": "preview_t011",
+  "default_locale": "en",
+  "common": {
+    "name": "YAZHINI",
+    "headline": "Singer & Songwriter",
+    "location": "Trichy, India",
+    "about": "I write songs in Tamil and perform with a small live band. My sessions bring together guitar, voice and the sounds of home.",
+    "email": "hello@yazhini.example",
+    "brand_color": "#A60F2D",
+    "languages": [
+      "Tamil",
+      "English"
+    ],
+    "social_links": [
+      {
+        "id": "instagram",
+        "platform": "instagram",
+        "label": "Instagram",
+        "url": "https://instagram.example/yazhini",
+        "role_ids": [
+          "main"
+        ]
+      },
+      {
+        "id": "youtube",
+        "platform": "youtube",
+        "label": "YouTube",
+        "url": "https://youtube.example/yazhini",
+        "role_ids": [
+          "main"
+        ]
+      },
+      {
+        "id": "spotify",
+        "platform": "spotify",
+        "label": "Spotify",
+        "url": "https://spotify.example/yazhini",
+        "role_ids": [
+          "main"
+        ]
+      },
+      {
+        "id": "facebook",
+        "platform": "facebook",
+        "label": "Facebook",
+        "url": "https://facebook.example/yazhini",
+        "role_ids": [
+          "main"
+        ]
+      }
+    ],
+    "phone": "+12025550143",
+    "whatsapp": "+12025550143"
+  },
+  "roles": [
+    {
+      "title": "Singer & Songwriter",
+      "id": "main",
+      "profile_type": "PUBLIC_PERSONALITY",
+      "profession_id": "artist",
+      "field_ids": [
+        "discipline",
+        "showreel_url",
+        "collab_email",
+        "activities"
+      ],
+      "highlights": [
+        "discipline",
+        "showreel_url"
+      ],
+      "actions": [
+        "save",
+        "call",
+        "whatsapp",
+        "collection",
+        "email",
+        "share",
+        "showreel_url",
+        "collab_email"
+      ],
+      "collection_label": {
+        "en": "Selected work",
+        "ta": "தேர்ந்தெடுத்த படைப்புகள்"
+      }
+    }
+  ],
+  "primary_role_id": "main",
+  "answers": {
+    "discipline": "Singer & Songwriter",
+    "showreel_url": "https://youtube.example/yazhini/showreel",
+    "collab_email": "hello@yazhini.example",
+    "activities": [
+      "Vocals",
+      "Lyrics",
+      "Live shows"
+    ]
+  },
+  "field_meta": {
+    "discipline": {
+      "input": "text",
+      "label": {
+        "en": "Art form or sport",
+        "ta": "கலை அல்லது விளையாட்டு"
+      }
+    },
+    "showreel_url": {
+      "input": "url",
+      "label": {
+        "en": "Highlights or showreel",
+        "ta": "சிறப்புக் காட்சிகள்"
+      }
+    },
+    "collab_email": {
+      "input": "email",
+      "label": {
+        "en": "Collaboration enquiries",
+        "ta": "ஒத்துழைப்புக்கான மின்னஞ்சல்"
+      }
+    },
+    "activities": {
+      "input": "list",
+      "label": {
+        "en": "Activities",
+        "ta": "செயல்பாடுகள்"
+      }
+    }
+  },
+  "categories": [
+    {
+      "id": "all",
+      "title": "All",
+      "item_ids": [
+        "mazhai",
+        "rooftop",
+        "studio"
+      ],
+      "featured_item_id": "mazhai",
+      "section": "media",
+      "layout": "grid",
+      "role_ids": [
+        "main"
+      ]
+    },
+    {
+      "id": "filter_singles",
+      "title": "Singles",
+      "item_ids": [
+        "mazhai"
+      ],
+      "featured_item_id": "mazhai",
+      "section": "media",
+      "layout": "grid",
+      "role_ids": [
+        "main"
+      ]
+    },
+    {
+      "id": "filter_live",
+      "title": "Live",
+      "item_ids": [
+        "rooftop"
+      ],
+      "featured_item_id": "rooftop",
+      "section": "media",
+      "layout": "grid",
+      "role_ids": [
+        "main"
+      ]
+    },
+    {
+      "id": "filter_sessions",
+      "title": "Sessions",
+      "item_ids": [
+        "studio"
+      ],
+      "featured_item_id": "studio",
+      "section": "media",
+      "layout": "grid",
+      "role_ids": [
+        "main"
+      ]
+    },
+    {
+      "id": "more_showreel",
+      "title": "Watch showreel",
+      "item_ids": [
+        "showreel"
+      ],
+      "featured_item_id": "showreel",
+      "section": "highlights",
+      "layout": "list",
+      "role_ids": [
+        "main"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "mazhai",
+      "title": "Mazhai",
+      "kind": "post",
+      "display": "link",
+      "description": "A song about a street after the rain, recorded with a single guitar and layers of soft vocals.",
+      "facts": [
+        {
+          "label": "Details",
+          "value": "Single"
+        },
+        {
+          "label": "Vocals & lyrics",
+          "value": "YAZHINI"
+        }
+      ],
+      "actions": [
+        {
+          "label": "View credits",
+          "url": "https://yazhini.example/yazhini/mazhai"
+        }
+      ],
+      "url": "https://yazhini.example/yazhini/mazhai"
+    },
+    {
+      "id": "rooftop",
+      "title": "Rooftop live",
+      "kind": "video",
+      "display": "auto",
+      "description": "An evening with the band.",
+      "url": "https://youtube.example/yazhini/rooftop"
+    },
+    {
+      "id": "studio",
+      "title": "Studio take",
+      "kind": "video",
+      "display": "auto",
+      "description": "A look inside a vocal session.",
+      "url": "https://youtube.example/yazhini/studio"
+    },
+    {
+      "id": "showreel",
+      "title": "Watch showreel",
+      "kind": "video",
+      "display": "auto",
+      "description": "Live and studio performances.",
+      "facts": [
+        {
+          "label": "Duration",
+          "value": "01:30"
+        }
+      ],
+      "url": "https://youtube.example/yazhini/showreel"
+    }
+  ],
+  "custom_sections": [
+    {
+      "id": "bookings",
+      "heading": "Bookings & collaborations",
+      "text": "hello@yazhini.example",
+      "layout": "article",
+      "role_ids": [
+        "main"
+      ]
+    }
+  ],
+  "translations": [
+    {
+      "locale": "ta",
+      "path": "/common/name",
+      "text": "யாழினி"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/headline",
+      "text": "பாடகி மற்றும் பாடலாசிரியர்"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/location",
+      "text": "திருச்சி, இந்தியா"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/about",
+      "text": "தமிழில் பாடல்கள் எழுதி ஒரு சிறிய இசைக்குழுவுடன் மேடையில் பாடுகிறேன். என் இசையில் கிட்டார், குரல், வீட்டின் பரிச்சயமான ஒலிகள் ஒன்றாகக் கலக்கின்றன."
+    },
+    {
+      "locale": "ta",
+      "path": "/common/languages/0",
+      "text": "தமிழ்"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/languages/1",
+      "text": "ஆங்கிலம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/roles/0/title",
+      "text": "பாடகி மற்றும் பாடலாசிரியர்"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/discipline",
+      "text": "பாடகி மற்றும் பாடலாசிரியர்"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/activities/0",
+      "text": "குரல்"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/activities/1",
+      "text": "பாடல் வரிகள்"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/activities/2",
+      "text": "மேடை நிகழ்ச்சிகள்"
+    },
+    {
+      "locale": "ta",
+      "path": "/categories/0/title",
+      "text": "அனைத்தும்"
+    },
+    {
+      "locale": "ta",
+      "path": "/categories/1/title",
+      "text": "தனிப்பாடல்கள்"
+    },
+    {
+      "locale": "ta",
+      "path": "/categories/2/title",
+      "text": "மேடை"
+    },
+    {
+      "locale": "ta",
+      "path": "/categories/3/title",
+      "text": "ஒலிப்பதிவுகள்"
+    },
+    {
+      "locale": "ta",
+      "path": "/categories/4/title",
+      "text": "நிகழ்ச்சித் தொகுப்பைப் பார்க்க"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/0/title",
+      "text": "மழை"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/0/description",
+      "text": "மழை ஓய்ந்த தெருவைப் பற்றிய பாடல். ஒரே கிட்டாருடன் பல அடுக்குகளில் மென்மையான குரலைப் பதிவு செய்தேன்."
+    },
+    {
+      "locale": "ta",
+      "path": "/items/0/facts/0/label",
+      "text": "விவரம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/0/facts/0/value",
+      "text": "தனிப்பாடல்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/0/facts/1/label",
+      "text": "குரலும் வரிகளும்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/0/facts/1/value",
+      "text": "யாழினி"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/0/actions/0/label",
+      "text": "பங்களிப்பாளர்கள்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/1/title",
+      "text": "மொட்டைமாடிக் கச்சேரி"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/1/description",
+      "text": "இசைக்குழுவுடன் ஒரு மாலை."
+    },
+    {
+      "locale": "ta",
+      "path": "/items/2/title",
+      "text": "ஒலிப்பதிவுக் கூடத்தில்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/2/description",
+      "text": "குரல் பதிவின் சில காட்சிகள்."
+    },
+    {
+      "locale": "ta",
+      "path": "/items/3/title",
+      "text": "நிகழ்ச்சித் தொகுப்பைப் பார்க்க"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/3/description",
+      "text": "மேடை மற்றும் ஒலிப்பதிவுக் காட்சிகள்."
+    },
+    {
+      "locale": "ta",
+      "path": "/items/3/facts/0/label",
+      "text": "நேரம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/custom_sections/0/heading",
+      "text": "நிகழ்ச்சி முன்பதிவும் கூட்டுப்பணிகளும்"
+    }
+  ]
+}

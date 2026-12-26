@@ -1,0 +1,444 @@
+{
+  "schema_version": "2.2.0",
+  "template_id": "t020",
+  "card_id": "preview_t020",
+  "default_locale": "en",
+  "common": {
+    "name": "Siragu Trust",
+    "headline": "Community learning",
+    "location": "Trichy, Tamil Nadu",
+    "about": "We bring books and hands-on activities to neighbourhoods in Trichy, working with families to make room for reading and play.",
+    "email": "hello@siragu.example",
+    "brand_color": "#762A43",
+    "languages": [
+      "Tamil",
+      "English"
+    ],
+    "social_links": [
+      {
+        "id": "instagram",
+        "platform": "instagram",
+        "label": "Instagram",
+        "url": "https://instagram.example/siragu",
+        "role_ids": [
+          "main"
+        ]
+      },
+      {
+        "id": "facebook",
+        "platform": "facebook",
+        "label": "Facebook",
+        "url": "https://facebook.example/siragu",
+        "role_ids": [
+          "main"
+        ]
+      },
+      {
+        "id": "youtube",
+        "platform": "youtube",
+        "label": "YouTube",
+        "url": "https://youtube.example/siragu",
+        "role_ids": [
+          "main"
+        ]
+      },
+      {
+        "id": "linkedin",
+        "platform": "linkedin",
+        "label": "LinkedIn",
+        "url": "https://linkedin.example/siragu",
+        "role_ids": [
+          "main"
+        ]
+      }
+    ],
+    "phone": "+12025550143",
+    "whatsapp": "+12025550143",
+    "address": "Woraiyur, Trichy",
+    "map_url": "https://maps.example/siragu/trichy"
+  },
+  "roles": [
+    {
+      "title": "Community learning",
+      "id": "main",
+      "profile_type": "ORGANIZATION",
+      "profession_id": "ngo",
+      "field_ids": [
+        "initiatives",
+        "areas",
+        "mission",
+        "programs"
+      ],
+      "highlights": [
+        "initiatives",
+        "areas"
+      ],
+      "actions": [
+        "save",
+        "call",
+        "whatsapp",
+        "collection",
+        "email",
+        "directions",
+        "share"
+      ],
+      "collection_label": {
+        "en": "Our projects",
+        "ta": "எங்கள் திட்டங்கள்"
+      }
+    }
+  ],
+  "primary_role_id": "main",
+  "answers": {
+    "areas": [
+      "Trichy"
+    ],
+    "initiatives": [
+      {
+        "label": "Books",
+        "value": "Books on wheels"
+      },
+      {
+        "label": "Art",
+        "value": "Colour club"
+      },
+      {
+        "label": "Nature",
+        "value": "Pocket gardens"
+      }
+    ],
+    "programs": [
+      {
+        "label": "Reading circles",
+        "value": "Saturdays"
+      },
+      {
+        "label": "Weekend workshops",
+        "value": "Art and gardening"
+      }
+    ],
+    "mission": "Make books and play accessible in local parks."
+  },
+  "field_meta": {
+    "areas": {
+      "input": "list",
+      "label": {
+        "en": "Areas served",
+        "ta": "சேவை வழங்கும் பகுதிகள்"
+      }
+    },
+    "initiatives": {
+      "input": "rows",
+      "label": {
+        "en": "Initiatives and outcomes",
+        "ta": "முயற்சிகளும் முடிவுகளும்"
+      }
+    },
+    "programs": {
+      "input": "rows",
+      "label": {
+        "en": "Programmes and activities",
+        "ta": "திட்டங்களும் செயல்பாடுகளும்"
+      }
+    },
+    "mission": {
+      "input": "long",
+      "label": {
+        "en": "Mission",
+        "ta": "நோக்கம்"
+      }
+    }
+  },
+  "categories": [
+    {
+      "id": "all",
+      "title": "All",
+      "item_ids": [
+        "cart",
+        "paint",
+        "garden"
+      ],
+      "featured_item_id": "cart",
+      "section": "showcase",
+      "layout": "grid",
+      "role_ids": [
+        "main"
+      ]
+    },
+    {
+      "id": "filter_books",
+      "title": "Books",
+      "item_ids": [
+        "cart"
+      ],
+      "featured_item_id": "cart",
+      "section": "showcase",
+      "layout": "grid",
+      "role_ids": [
+        "main"
+      ]
+    },
+    {
+      "id": "filter_art",
+      "title": "Art",
+      "item_ids": [
+        "paint"
+      ],
+      "featured_item_id": "paint",
+      "section": "showcase",
+      "layout": "grid",
+      "role_ids": [
+        "main"
+      ]
+    },
+    {
+      "id": "filter_nature",
+      "title": "Nature",
+      "item_ids": [
+        "garden"
+      ],
+      "featured_item_id": "garden",
+      "section": "showcase",
+      "layout": "grid",
+      "role_ids": [
+        "main"
+      ]
+    },
+    {
+      "id": "more_volunteer",
+      "title": "Volunteer with us",
+      "item_ids": [
+        "volunteer"
+      ],
+      "featured_item_id": "volunteer",
+      "section": "highlights",
+      "layout": "list",
+      "role_ids": [
+        "main"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "cart",
+      "title": "Books on wheels",
+      "kind": "portfolio",
+      "display": "link",
+      "description": "Our travelling book cart stops at local parks so children can borrow a story and read with a volunteer.",
+      "actions": [
+        {
+          "label": "Explore project",
+          "url": "https://siragu.example/siragu/cart"
+        }
+      ],
+      "url": "https://siragu.example/siragu/cart"
+    },
+    {
+      "id": "paint",
+      "title": "Colour club",
+      "kind": "portfolio",
+      "display": "link",
+      "description": "Children paint their neighbourhood.",
+      "url": "https://siragu.example/siragu/paint"
+    },
+    {
+      "id": "garden",
+      "title": "Pocket gardens",
+      "kind": "portfolio",
+      "display": "link",
+      "description": "Grow seedlings in small pots.",
+      "url": "https://siragu.example/siragu/garden"
+    },
+    {
+      "id": "volunteer",
+      "title": "Saturday reading circle",
+      "kind": "service",
+      "display": "text",
+      "description": "Read with children in Woraiyur.",
+      "actions": [
+        {
+          "label": "Register interest",
+          "url": "https://siragu.example/volunteer/enquire"
+        }
+      ]
+    }
+  ],
+  "custom_sections": [],
+  "translations": [
+    {
+      "locale": "ta",
+      "path": "/common/name",
+      "text": "சிறகு அறக்கட்டளை"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/headline",
+      "text": "சமூகக் கற்றல்"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/location",
+      "text": "திருச்சி, தமிழ்நாடு"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/about",
+      "text": "திருச்சியின் பல பகுதிகளுக்குப் புத்தகங்களையும் செயல்வழிக் கற்றலையும் கொண்டு செல்கிறோம். குடும்பங்களுடன் இணைந்து குழந்தைகள் படிக்கவும் விளையாடவும் இடம் அமைக்கிறோம்."
+    },
+    {
+      "locale": "ta",
+      "path": "/common/languages/0",
+      "text": "தமிழ்"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/languages/1",
+      "text": "ஆங்கிலம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/address",
+      "text": "உறையூர், திருச்சி"
+    },
+    {
+      "locale": "ta",
+      "path": "/roles/0/title",
+      "text": "சமூகக் கற்றல்"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/areas/0",
+      "text": "திருச்சி"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/initiatives/0/label",
+      "text": "புத்தகங்கள்"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/initiatives/0/value",
+      "text": "நடமாடும் நூலகம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/initiatives/1/label",
+      "text": "கலை"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/initiatives/1/value",
+      "text": "வண்ணக் குழு"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/initiatives/2/label",
+      "text": "இயற்கை"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/initiatives/2/value",
+      "text": "சிறு தோட்டங்கள்"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/programs/0/label",
+      "text": "வாசிப்பு வட்டங்கள்"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/programs/0/value",
+      "text": "சனிக்கிழமைகள்"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/programs/1/label",
+      "text": "வார இறுதிப் பயிலரங்குகள்"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/programs/1/value",
+      "text": "கலை மற்றும் தோட்டக்கலை"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/mission",
+      "text": "உள்ளூர்ப் பூங்காக்களில் புத்தகங்களும் விளையாட்டுகளும் அனைவருக்கும் கிடைக்கச் செய்வது."
+    },
+    {
+      "locale": "ta",
+      "path": "/categories/0/title",
+      "text": "அனைத்தும்"
+    },
+    {
+      "locale": "ta",
+      "path": "/categories/1/title",
+      "text": "புத்தகங்கள்"
+    },
+    {
+      "locale": "ta",
+      "path": "/categories/2/title",
+      "text": "கலை"
+    },
+    {
+      "locale": "ta",
+      "path": "/categories/3/title",
+      "text": "இயற்கை"
+    },
+    {
+      "locale": "ta",
+      "path": "/categories/4/title",
+      "text": "தன்னார்வலராக இணையுங்கள்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/0/title",
+      "text": "நடமாடும் நூலகம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/0/description",
+      "text": "பூங்காக்களுக்கு வரும் எங்கள் புத்தக வண்டியில் குழந்தைகள் கதைப்புத்தகங்களை இரவல் பெற்றுத் தன்னார்வலருடன் படிக்கலாம்."
+    },
+    {
+      "locale": "ta",
+      "path": "/items/0/actions/0/label",
+      "text": "திட்டத்தைப் பார்க்க"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/1/title",
+      "text": "வண்ணக் குழு"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/1/description",
+      "text": "குழந்தைகள் தங்கள் பகுதியை ஓவியமாக வரைகிறார்கள்."
+    },
+    {
+      "locale": "ta",
+      "path": "/items/2/title",
+      "text": "சிறு தோட்டங்கள்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/2/description",
+      "text": "சிறிய தொட்டிகளில் நாற்றுகளை வளர்ப்போம்."
+    },
+    {
+      "locale": "ta",
+      "path": "/items/3/title",
+      "text": "சனிக்கிழமை வாசிப்பு வட்டம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/3/description",
+      "text": "உறையூரில் குழந்தைகளுடன் படியுங்கள்."
+    },
+    {
+      "locale": "ta",
+      "path": "/items/3/actions/0/label",
+      "text": "விருப்பத்தைப் பதிவு செய்க"
+    }
+  ]
+}

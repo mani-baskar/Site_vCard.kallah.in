@@ -1,0 +1,511 @@
+{
+  "schema_version": "2.2.0",
+  "template_id": "t016",
+  "card_id": "preview_t016",
+  "default_locale": "en",
+  "common": {
+    "name": "Mullai College",
+    "headline": "Arts & Science",
+    "location": "Trichy, Tamil Nadu",
+    "about": "Our students combine classroom study with laboratory work, local field visits and projects mentored by faculty across three departments.",
+    "email": "hello@mullai.example",
+    "brand_color": "#053821",
+    "languages": [
+      "Tamil",
+      "English"
+    ],
+    "social_links": [
+      {
+        "id": "linkedin",
+        "platform": "linkedin",
+        "label": "LinkedIn",
+        "url": "https://linkedin.example/mullai",
+        "role_ids": [
+          "main"
+        ]
+      },
+      {
+        "id": "instagram",
+        "platform": "instagram",
+        "label": "Instagram",
+        "url": "https://instagram.example/mullai",
+        "role_ids": [
+          "main"
+        ]
+      },
+      {
+        "id": "facebook",
+        "platform": "facebook",
+        "label": "Facebook",
+        "url": "https://facebook.example/mullai",
+        "role_ids": [
+          "main"
+        ]
+      },
+      {
+        "id": "youtube",
+        "platform": "youtube",
+        "label": "YouTube",
+        "url": "https://youtube.example/mullai",
+        "role_ids": [
+          "main"
+        ]
+      }
+    ],
+    "phone": "+12025550143",
+    "whatsapp": "+12025550143",
+    "address": "Cantonment, Trichy",
+    "map_url": "https://maps.example/mullai/trichy"
+  },
+  "roles": [
+    {
+      "title": "Arts & Science",
+      "id": "main",
+      "profile_type": "ORGANIZATION",
+      "profession_id": "college",
+      "field_ids": [
+        "departments",
+        "courses",
+        "admissions",
+        "admissions_url",
+        "facilities"
+      ],
+      "highlights": [
+        "departments",
+        "courses"
+      ],
+      "actions": [
+        "save",
+        "call",
+        "whatsapp",
+        "collection",
+        "email",
+        "directions",
+        "share",
+        "admissions_url"
+      ],
+      "collection_label": {
+        "en": "Departments",
+        "ta": "துறைகள்"
+      }
+    }
+  ],
+  "primary_role_id": "main",
+  "answers": {
+    "departments": [
+      "Life Sciences",
+      "English",
+      "Commerce"
+    ],
+    "courses": [
+      {
+        "label": "Life Sciences",
+        "value": "BSc"
+      },
+      {
+        "label": "English",
+        "value": "BA"
+      },
+      {
+        "label": "Commerce",
+        "value": "BCom"
+      }
+    ],
+    "admissions": "Admissions 2027",
+    "admissions_url": "https://mullai.example/admissions",
+    "facilities": [
+      "Library",
+      "Laboratories",
+      "Sports"
+    ]
+  },
+  "field_meta": {
+    "departments": {
+      "input": "list",
+      "label": {
+        "en": "Departments",
+        "ta": "துறைகள்"
+      }
+    },
+    "courses": {
+      "input": "rows",
+      "label": {
+        "en": "Courses and duration",
+        "ta": "படிப்புகளும் கால அளவும்"
+      }
+    },
+    "admissions": {
+      "input": "text",
+      "label": {
+        "en": "Admission information",
+        "ta": "சேர்க்கை விவரம்"
+      }
+    },
+    "admissions_url": {
+      "input": "url",
+      "label": {
+        "en": "Admissions page",
+        "ta": "சேர்க்கைப் பக்கம்"
+      }
+    },
+    "facilities": {
+      "input": "list",
+      "label": {
+        "en": "Facilities",
+        "ta": "வசதிகள்"
+      }
+    }
+  },
+  "categories": [
+    {
+      "id": "all",
+      "title": "All",
+      "item_ids": [
+        "life",
+        "english",
+        "commerce"
+      ],
+      "featured_item_id": "life",
+      "section": "showcase",
+      "layout": "list",
+      "role_ids": [
+        "main"
+      ]
+    },
+    {
+      "id": "filter_science",
+      "title": "Science",
+      "item_ids": [
+        "life"
+      ],
+      "featured_item_id": "life",
+      "section": "showcase",
+      "layout": "list",
+      "role_ids": [
+        "main"
+      ]
+    },
+    {
+      "id": "filter_arts",
+      "title": "Arts",
+      "item_ids": [
+        "english"
+      ],
+      "featured_item_id": "english",
+      "section": "showcase",
+      "layout": "list",
+      "role_ids": [
+        "main"
+      ]
+    },
+    {
+      "id": "filter_commerce",
+      "title": "Commerce",
+      "item_ids": [
+        "commerce"
+      ],
+      "featured_item_id": "commerce",
+      "section": "showcase",
+      "layout": "list",
+      "role_ids": [
+        "main"
+      ]
+    },
+    {
+      "id": "more_prospectus",
+      "title": "Admissions 2027",
+      "item_ids": [
+        "prospectus"
+      ],
+      "featured_item_id": "prospectus",
+      "section": "documents",
+      "layout": "list",
+      "role_ids": [
+        "main"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "life",
+      "title": "Life Sciences",
+      "kind": "service",
+      "display": "text",
+      "description": "Students study plant life in the lab and document local species during field visits along the Cauvery.",
+      "actions": [
+        {
+          "label": "Explore course",
+          "url": "https://mullai.example/life"
+        }
+      ],
+      "facts": [
+        {
+          "label": "Degree",
+          "value": "BSc"
+        }
+      ]
+    },
+    {
+      "id": "english",
+      "title": "English",
+      "kind": "service",
+      "display": "text",
+      "description": "Read fiction and practise writing.",
+      "facts": [
+        {
+          "label": "Degree",
+          "value": "BA"
+        }
+      ]
+    },
+    {
+      "id": "commerce",
+      "title": "Commerce",
+      "kind": "service",
+      "display": "text",
+      "description": "Explore accounts and commerce.",
+      "facts": [
+        {
+          "label": "Degree",
+          "value": "BCom"
+        }
+      ]
+    },
+    {
+      "id": "prospectus",
+      "title": "Prospectus",
+      "kind": "document",
+      "display": "link",
+      "description": "Course details and application steps.",
+      "actions": [
+        {
+          "label": "Prospectus",
+          "url": "https://mullai.example/mullai/prospectus"
+        },
+        {
+          "label": "Enquire now",
+          "url": "https://mullai.example/admissions"
+        }
+      ],
+      "url": "https://mullai.example/mullai/prospectus"
+    }
+  ],
+  "custom_sections": [],
+  "translations": [
+    {
+      "locale": "ta",
+      "path": "/common/name",
+      "text": "முல்லை கல்லூரி"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/headline",
+      "text": "கலை மற்றும் அறிவியல்"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/location",
+      "text": "திருச்சி, தமிழ்நாடு"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/about",
+      "text": "மூன்று துறைகளிலும் மாணவர்கள் வகுப்பறைக் கற்றலுடன் ஆய்வகப் பயிற்சி, களப்பயணம் மற்றும் ஆசிரியர் வழிகாட்டும் திட்டப்பணிகளில் ஈடுபடுகிறார்கள்."
+    },
+    {
+      "locale": "ta",
+      "path": "/common/languages/0",
+      "text": "தமிழ்"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/languages/1",
+      "text": "ஆங்கிலம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/address",
+      "text": "கண்டோன்மென்ட், திருச்சி"
+    },
+    {
+      "locale": "ta",
+      "path": "/roles/0/title",
+      "text": "கலை மற்றும் அறிவியல்"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/departments/0",
+      "text": "உயிர் அறிவியல்"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/departments/1",
+      "text": "ஆங்கிலம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/departments/2",
+      "text": "வணிகவியல்"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/courses/0/label",
+      "text": "உயிர் அறிவியல்"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/courses/0/value",
+      "text": "பி.எஸ்சி."
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/courses/1/label",
+      "text": "ஆங்கிலம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/courses/1/value",
+      "text": "பி.ஏ."
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/courses/2/label",
+      "text": "வணிகவியல்"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/courses/2/value",
+      "text": "பி.காம்."
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/admissions",
+      "text": "மாணவர் சேர்க்கை 2027"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/facilities/0",
+      "text": "நூலகம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/facilities/1",
+      "text": "ஆய்வகங்கள்"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/facilities/2",
+      "text": "விளையாட்டு"
+    },
+    {
+      "locale": "ta",
+      "path": "/categories/0/title",
+      "text": "அனைத்தும்"
+    },
+    {
+      "locale": "ta",
+      "path": "/categories/1/title",
+      "text": "அறிவியல்"
+    },
+    {
+      "locale": "ta",
+      "path": "/categories/2/title",
+      "text": "கலை"
+    },
+    {
+      "locale": "ta",
+      "path": "/categories/3/title",
+      "text": "வணிகவியல்"
+    },
+    {
+      "locale": "ta",
+      "path": "/categories/4/title",
+      "text": "மாணவர் சேர்க்கை 2027"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/0/title",
+      "text": "உயிர் அறிவியல்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/0/description",
+      "text": "ஆய்வகத்தில் தாவரங்களை ஆராயும் மாணவர்கள் காவிரிக் கரையில் களப்பயணம் செய்து உள்ளூர் இனங்களைப் பதிவு செய்கிறார்கள்."
+    },
+    {
+      "locale": "ta",
+      "path": "/items/0/actions/0/label",
+      "text": "பாடத்தைப் பார்க்க"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/0/facts/0/label",
+      "text": "பட்டம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/0/facts/0/value",
+      "text": "பி.எஸ்சி."
+    },
+    {
+      "locale": "ta",
+      "path": "/items/1/title",
+      "text": "ஆங்கிலம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/1/description",
+      "text": "புனைவுகளைப் படித்து எழுதிப் பழகலாம்."
+    },
+    {
+      "locale": "ta",
+      "path": "/items/1/facts/0/label",
+      "text": "பட்டம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/1/facts/0/value",
+      "text": "பி.ஏ."
+    },
+    {
+      "locale": "ta",
+      "path": "/items/2/title",
+      "text": "வணிகவியல்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/2/description",
+      "text": "கணக்கியல் மற்றும் வணிகவியல் கற்கலாம்."
+    },
+    {
+      "locale": "ta",
+      "path": "/items/2/facts/0/label",
+      "text": "பட்டம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/2/facts/0/value",
+      "text": "பி.காம்."
+    },
+    {
+      "locale": "ta",
+      "path": "/items/3/title",
+      "text": "கல்லூரிக் கையேடு"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/3/description",
+      "text": "பாட விவரங்களும் விண்ணப்பிக்கும் முறையும்."
+    },
+    {
+      "locale": "ta",
+      "path": "/items/3/actions/0/label",
+      "text": "கையேடு"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/3/actions/1/label",
+      "text": "இப்போது விசாரிக்க"
+    }
+  ]
+}

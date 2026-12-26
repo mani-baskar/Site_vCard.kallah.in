@@ -1,0 +1,391 @@
+{
+  "schema_version": "2.2.0",
+  "template_id": "t008",
+  "card_id": "preview_t008",
+  "default_locale": "en",
+  "common": {
+    "name": "Mira Venn",
+    "headline": "Wedding Photographer",
+    "location": "Trichy, India",
+    "about": "I photograph weddings across Tamil Nadu, from the quiet minutes before the ceremony to the last dance with your friends.",
+    "email": "hello@miravenn.example",
+    "brand_color": "#873819",
+    "languages": [
+      "Tamil",
+      "English"
+    ],
+    "social_links": [
+      {
+        "id": "instagram",
+        "platform": "instagram",
+        "label": "Instagram",
+        "url": "https://instagram.example/miravenn",
+        "role_ids": [
+          "main"
+        ]
+      },
+      {
+        "id": "pinterest",
+        "platform": "pinterest",
+        "label": "Pinterest",
+        "url": "https://pinterest.example/miravenn",
+        "role_ids": [
+          "main"
+        ]
+      },
+      {
+        "id": "youtube",
+        "platform": "youtube",
+        "label": "YouTube",
+        "url": "https://youtube.example/miravenn",
+        "role_ids": [
+          "main"
+        ]
+      },
+      {
+        "id": "facebook",
+        "platform": "facebook",
+        "label": "Facebook",
+        "url": "https://facebook.example/miravenn",
+        "role_ids": [
+          "main"
+        ]
+      }
+    ],
+    "phone": "+12025550143",
+    "whatsapp": "+12025550143"
+  },
+  "roles": [
+    {
+      "title": "Wedding Photographer",
+      "id": "main",
+      "profile_type": "PROFESSIONAL",
+      "profession_id": "photographer",
+      "field_ids": [
+        "event_types",
+        "areas",
+        "specialties"
+      ],
+      "highlights": [
+        "event_types"
+      ],
+      "actions": [
+        "save",
+        "call",
+        "whatsapp",
+        "collection",
+        "email",
+        "share"
+      ],
+      "collection_label": {
+        "en": "Selected stories",
+        "ta": "தேர்ந்தெடுத்த கதைகள்"
+      }
+    }
+  ],
+  "primary_role_id": "main",
+  "answers": {
+    "event_types": [
+      "Weddings",
+      "Portraits"
+    ],
+    "areas": [
+      "Tamil Nadu"
+    ],
+    "specialties": [
+      "Film & digital",
+      "Travel available"
+    ]
+  },
+  "field_meta": {
+    "event_types": {
+      "input": "list",
+      "label": {
+        "en": "Types of events",
+        "ta": "நிகழ்ச்சி வகைகள்"
+      }
+    },
+    "areas": {
+      "input": "list",
+      "label": {
+        "en": "Areas served",
+        "ta": "சேவை வழங்கும் பகுதிகள்"
+      }
+    },
+    "specialties": {
+      "input": "list",
+      "label": {
+        "en": "Specialties",
+        "ta": "சிறப்புத் துறைகள்"
+      }
+    }
+  },
+  "categories": [
+    {
+      "id": "all",
+      "title": "All",
+      "item_ids": [
+        "courtyard",
+        "river",
+        "rituals"
+      ],
+      "featured_item_id": "courtyard",
+      "section": "gallery",
+      "layout": "carousel",
+      "role_ids": [
+        "main"
+      ]
+    },
+    {
+      "id": "filter_weddings",
+      "title": "Weddings",
+      "item_ids": [
+        "courtyard"
+      ],
+      "featured_item_id": "courtyard",
+      "section": "gallery",
+      "layout": "carousel",
+      "role_ids": [
+        "main"
+      ]
+    },
+    {
+      "id": "filter_portraits",
+      "title": "Portraits",
+      "item_ids": [
+        "river"
+      ],
+      "featured_item_id": "river",
+      "section": "gallery",
+      "layout": "carousel",
+      "role_ids": [
+        "main"
+      ]
+    },
+    {
+      "id": "filter_details",
+      "title": "Details",
+      "item_ids": [
+        "rituals"
+      ],
+      "featured_item_id": "rituals",
+      "section": "gallery",
+      "layout": "carousel",
+      "role_ids": [
+        "main"
+      ]
+    },
+    {
+      "id": "more_packages",
+      "title": "Plan your shoot",
+      "item_ids": [
+        "packages"
+      ],
+      "featured_item_id": "packages",
+      "section": "highlights",
+      "layout": "list",
+      "role_ids": [
+        "main"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "courtyard",
+      "title": "A courtyard wedding",
+      "kind": "portfolio",
+      "display": "link",
+      "description": "A quiet morning ceremony in a family home, framed by carved doors and the light falling across the courtyard.",
+      "actions": [
+        {
+          "label": "View story",
+          "url": "https://miravenn.example/miravenn/courtyard"
+        }
+      ],
+      "url": "https://miravenn.example/miravenn/courtyard",
+      "facts": [
+        {
+          "label": "Details",
+          "value": "Karaikudi"
+        }
+      ]
+    },
+    {
+      "id": "river",
+      "title": "By the river",
+      "kind": "portfolio",
+      "display": "link",
+      "description": "A portrait session by the river at sunset.",
+      "url": "https://miravenn.example/miravenn/river"
+    },
+    {
+      "id": "rituals",
+      "title": "Little rituals",
+      "kind": "portfolio",
+      "display": "link",
+      "description": "Henna, bangles and jasmine in close-up.",
+      "url": "https://miravenn.example/miravenn/rituals"
+    },
+    {
+      "id": "packages",
+      "title": "Plan your shoot",
+      "kind": "service",
+      "display": "text",
+      "description": "Wedding coverage · Portrait sessions",
+      "actions": [
+        {
+          "label": "Enquire about packages",
+          "url": "https://miravenn.example/packages/enquire"
+        }
+      ]
+    }
+  ],
+  "custom_sections": [],
+  "translations": [
+    {
+      "locale": "ta",
+      "path": "/common/name",
+      "text": "மீரா வென்"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/headline",
+      "text": "திருமணப் புகைப்படக் கலைஞர்"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/location",
+      "text": "திருச்சி, இந்தியா"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/about",
+      "text": "திருமணத்துக்கு முன்பான அமைதியான தருணங்கள் முதல் நண்பர்களுடன் ஆடும் கடைசி நடனம் வரை தமிழகம் முழுவதும் திருமணங்களைப் படமாக்குகிறேன்."
+    },
+    {
+      "locale": "ta",
+      "path": "/common/languages/0",
+      "text": "தமிழ்"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/languages/1",
+      "text": "ஆங்கிலம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/roles/0/title",
+      "text": "திருமணப் புகைப்படக் கலைஞர்"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/event_types/0",
+      "text": "திருமணங்கள்"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/event_types/1",
+      "text": "உருவப்படங்கள்"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/areas/0",
+      "text": "தமிழ்நாடு"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/specialties/0",
+      "text": "ஃபிலிம் மற்றும் டிஜிட்டல்"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/specialties/1",
+      "text": "வெளியூர் சேவை உண்டு"
+    },
+    {
+      "locale": "ta",
+      "path": "/categories/0/title",
+      "text": "அனைத்தும்"
+    },
+    {
+      "locale": "ta",
+      "path": "/categories/1/title",
+      "text": "திருமணங்கள்"
+    },
+    {
+      "locale": "ta",
+      "path": "/categories/2/title",
+      "text": "உருவப்படங்கள்"
+    },
+    {
+      "locale": "ta",
+      "path": "/categories/3/title",
+      "text": "நுணுக்கங்கள்"
+    },
+    {
+      "locale": "ta",
+      "path": "/categories/4/title",
+      "text": "படப்பிடிப்பைத் திட்டமிடுங்கள்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/0/title",
+      "text": "முற்றத்தில் ஒரு திருமணம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/0/description",
+      "text": "மரக்கதவுகளின் சிற்பங்களுக்கும் முற்றத்து வெளிச்சத்துக்கும் நடுவே வீட்டில் நடந்த அமைதியான காலைத்திருமணம்."
+    },
+    {
+      "locale": "ta",
+      "path": "/items/0/actions/0/label",
+      "text": "கதையைப் பார்க்க"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/0/facts/0/label",
+      "text": "விவரம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/0/facts/0/value",
+      "text": "காரைக்குடி"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/1/title",
+      "text": "ஆற்றங்கரையில்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/1/description",
+      "text": "சூரிய அஸ்தமனத்தில் ஆற்றங்கரைப் புகைப்படங்கள்."
+    },
+    {
+      "locale": "ta",
+      "path": "/items/2/title",
+      "text": "சின்னச் சடங்குகள்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/2/description",
+      "text": "மருதாணி, வளையல், மல்லிகைப் பூவின் நெருக்கக் காட்சிகள்."
+    },
+    {
+      "locale": "ta",
+      "path": "/items/3/title",
+      "text": "படப்பிடிப்பைத் திட்டமிடுங்கள்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/3/description",
+      "text": "திருமணப் படப்பிடிப்பு · உருவப்படங்கள்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/3/actions/0/label",
+      "text": "தொகுப்புகள் பற்றி விசாரிக்க"
+    }
+  ]
+}

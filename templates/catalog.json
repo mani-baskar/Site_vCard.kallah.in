@@ -69,6 +69,216 @@
       "matches": [
         "political_supporter"
       ]
+    },
+    {
+      "id": "t005",
+      "status": "reference",
+      "reference": "reference.png",
+      "size": [
+        861,
+        1827
+      ],
+      "source": "business_owner",
+      "style": "Plum velvet peacock necklace framing a lotus wordmark, lilac silk macro gallery with zoom controls and a bridal viewing banner",
+      "matches": [
+        "business_owner"
+      ]
+    },
+    {
+      "id": "t018",
+      "status": "reference",
+      "reference": "reference.png",
+      "size": [
+        724,
+        2172
+      ],
+      "source": "school",
+      "style": "Paper-cut foliage and sun framing a school panorama, illustrated facilities and a blue bus admissions strip",
+      "matches": [
+        "school"
+      ]
+    },
+    {
+      "id": "t008",
+      "status": "reference",
+      "reference": "reference.png",
+      "size": [
+        861,
+        1827
+      ],
+      "source": "photographer",
+      "style": "Torn-edge wedding album, monochrome camera portrait, courtyard photo essay and overlapping film prints",
+      "matches": [
+        "photographer"
+      ]
+    },
+    {
+      "id": "t004",
+      "status": "reference",
+      "reference": "reference.png",
+      "size": [
+        861,
+        1827
+      ],
+      "source": "restaurant",
+      "style": "Banana-leaf dosa masthead, searchable menu, comparable photo tiles and a vermilion breakfast box feature",
+      "matches": [
+        "restaurant"
+      ]
+    },
+    {
+      "id": "t010",
+      "status": "reference",
+      "reference": "reference.png",
+      "size": [
+        724,
+        2172
+      ],
+      "source": "personal_brand",
+      "style": "Cobalt bento profile pairing a consultant portrait and a sculpted helix with a receipt printer feature and a lime demo tile",
+      "matches": [
+        "personal_brand"
+      ]
+    },
+    {
+      "id": "t020",
+      "status": "reference",
+      "reference": "reference.png",
+      "size": [
+        861,
+        1827
+      ],
+      "source": "ngo",
+      "style": "Hand-stamped book and bird emblem, outdoor reading circle, travelling book cart photo essay and illustrated volunteer invitation",
+      "matches": [
+        "ngo"
+      ]
+    },
+    {
+      "id": "t015",
+      "status": "reference",
+      "reference": "reference.png",
+      "size": [
+        861,
+        1827
+      ],
+      "source": "youtuber",
+      "style": "Sunrise mountain cover, train episode with chapter markers, coastal and hill playlists and topographic footer",
+      "matches": [
+        "youtuber"
+      ]
+    },
+    {
+      "id": "t019",
+      "status": "reference",
+      "reference": "reference.png",
+      "size": [
+        724,
+        2172
+      ],
+      "source": "religious_institution",
+      "style": "Dawn gopuram framed by hanging lamps, arched visiting hours, lamp festival date tile and engraved maroon footer",
+      "matches": [
+        "religious_institution"
+      ]
+    },
+    {
+      "id": "t006",
+      "status": "reference",
+      "reference": "reference.png",
+      "size": [
+        724,
+        2172
+      ],
+      "source": "auditor",
+      "style": "Navy stationery with a monogram, numbered copper accordion and an engraved Rockfort consultation panel",
+      "matches": [
+        "auditor"
+      ]
+    },
+    {
+      "id": "t009",
+      "status": "reference",
+      "reference": "reference.png",
+      "size": [
+        724,
+        2172
+      ],
+      "source": "engineer",
+      "style": "Drafting paper and blueprint lines, orange milestones on a site timeline and a cobalt portfolio strip",
+      "matches": [
+        "engineer"
+      ]
+    },
+    {
+      "id": "t011",
+      "status": "reference",
+      "reference": "reference.png",
+      "size": [
+        861,
+        1827
+      ],
+      "source": "artist",
+      "style": "Vermilion stage cover, rain-glass album art beside credits and a cinematic showreel still",
+      "matches": [
+        "artist"
+      ]
+    },
+    {
+      "id": "t012",
+      "status": "reference",
+      "reference": "reference.png",
+      "size": [
+        724,
+        2172
+      ],
+      "source": "influencer",
+      "style": "Satin bow and circular portrait, scarlet sari reel with a split caption and a torn blue media kit panel",
+      "matches": [
+        "influencer"
+      ]
+    },
+    {
+      "id": "t013",
+      "status": "reference",
+      "reference": "reference.png",
+      "size": [
+        724,
+        2172
+      ],
+      "source": "journalist",
+      "style": "Newsprint masthead and monochrome byline, red-accent press feature, numbered interviews and an archive strip",
+      "matches": [
+        "journalist"
+      ]
+    },
+    {
+      "id": "t016",
+      "status": "reference",
+      "reference": "reference.png",
+      "size": [
+        724,
+        2172
+      ],
+      "source": "college",
+      "style": "Green torch crest and panoramic brick arcade, illustrated course index, campus facilities and brass prospectus panel",
+      "matches": [
+        "college"
+      ]
+    },
+    {
+      "id": "t017",
+      "status": "reference",
+      "reference": "reference.png",
+      "size": [
+        724,
+        2172
+      ],
+      "source": "association",
+      "style": "Illustrated river crossing above a cycling group, red calendar spine, committee portraits and a ride invitation",
+      "matches": [
+        "association"
+      ]
     }
   ]
 }

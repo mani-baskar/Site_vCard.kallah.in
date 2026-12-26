@@ -1,0 +1,457 @@
+{
+  "schema_version": "2.2.0",
+  "template_id": "t013",
+  "card_id": "preview_t013",
+  "default_locale": "en",
+  "common": {
+    "name": "Malini Das",
+    "headline": "Independent Journalist",
+    "location": "Trichy, India",
+    "about": "I report on the people who keep Trichy moving, from the bus crews at dawn to the traders packing up after dark.",
+    "email": "hello@riverdesk.example",
+    "brand_color": "#A9110C",
+    "languages": [
+      "Tamil",
+      "English"
+    ],
+    "social_links": [
+      {
+        "id": "x",
+        "platform": "x",
+        "label": "X",
+        "url": "https://x.example/riverdesk",
+        "role_ids": [
+          "main"
+        ]
+      },
+      {
+        "id": "instagram",
+        "platform": "instagram",
+        "label": "Instagram",
+        "url": "https://instagram.example/riverdesk",
+        "role_ids": [
+          "main"
+        ]
+      },
+      {
+        "id": "linkedin",
+        "platform": "linkedin",
+        "label": "LinkedIn",
+        "url": "https://linkedin.example/riverdesk",
+        "role_ids": [
+          "main"
+        ]
+      },
+      {
+        "id": "youtube",
+        "platform": "youtube",
+        "label": "YouTube",
+        "url": "https://youtube.example/riverdesk",
+        "role_ids": [
+          "main"
+        ]
+      }
+    ],
+    "phone": "+12025550143",
+    "whatsapp": "+12025550143"
+  },
+  "roles": [
+    {
+      "title": "Independent Journalist",
+      "id": "main",
+      "profile_type": "PUBLIC_PERSONALITY",
+      "profession_id": "journalist",
+      "field_ids": [
+        "beats",
+        "publications",
+        "featured_url",
+        "areas",
+        "formats"
+      ],
+      "highlights": [
+        "beats",
+        "publications"
+      ],
+      "actions": [
+        "save",
+        "call",
+        "whatsapp",
+        "collection",
+        "email",
+        "share",
+        "featured_url"
+      ],
+      "collection_label": {
+        "en": "Latest stories",
+        "ta": "புதிய கட்டுரைகள்"
+      },
+      "company": "The River Desk"
+    }
+  ],
+  "primary_role_id": "main",
+  "answers": {
+    "beats": [
+      "City",
+      "Work",
+      "Culture"
+    ],
+    "publications": [
+      {
+        "label": "The River Desk",
+        "value": "Digital magazine"
+      }
+    ],
+    "featured_url": "https://riverdesk.example/riverdesk/press",
+    "areas": [
+      "Trichy"
+    ],
+    "formats": [
+      "Articles",
+      "Interviews"
+    ]
+  },
+  "field_meta": {
+    "beats": {
+      "input": "list",
+      "label": {
+        "en": "Coverage areas",
+        "ta": "செய்தித் துறைகள்"
+      }
+    },
+    "publications": {
+      "input": "rows",
+      "label": {
+        "en": "Publications or interviews",
+        "ta": "வெளியீடுகள் அல்லது நேர்காணல்கள்"
+      }
+    },
+    "featured_url": {
+      "input": "url",
+      "label": {
+        "en": "Featured work",
+        "ta": "சிறப்புப் பதிவு"
+      }
+    },
+    "areas": {
+      "input": "list",
+      "label": {
+        "en": "Areas served",
+        "ta": "சேவை வழங்கும் பகுதிகள்"
+      }
+    },
+    "formats": {
+      "input": "list",
+      "label": {
+        "en": "Content formats",
+        "ta": "உள்ளடக்க வடிவங்கள்"
+      }
+    }
+  },
+  "categories": [
+    {
+      "id": "all",
+      "title": "All",
+      "item_ids": [
+        "press",
+        "signs",
+        "bus"
+      ],
+      "featured_item_id": "press",
+      "section": "media",
+      "layout": "list",
+      "role_ids": [
+        "main"
+      ]
+    },
+    {
+      "id": "filter_city",
+      "title": "City",
+      "item_ids": [
+        "press"
+      ],
+      "featured_item_id": "press",
+      "section": "media",
+      "layout": "list",
+      "role_ids": [
+        "main"
+      ]
+    },
+    {
+      "id": "filter_work",
+      "title": "Work",
+      "item_ids": [
+        "bus"
+      ],
+      "featured_item_id": "bus",
+      "section": "media",
+      "layout": "list",
+      "role_ids": [
+        "main"
+      ]
+    },
+    {
+      "id": "filter_culture",
+      "title": "Culture",
+      "item_ids": [
+        "signs"
+      ],
+      "featured_item_id": "signs",
+      "section": "media",
+      "layout": "list",
+      "role_ids": [
+        "main"
+      ]
+    },
+    {
+      "id": "interviews",
+      "title": "Interviews",
+      "item_ids": [
+        "signs",
+        "bus"
+      ],
+      "featured_item_id": "signs",
+      "section": "media",
+      "layout": "list",
+      "role_ids": [
+        "main"
+      ]
+    },
+    {
+      "id": "more_archive",
+      "title": "From the archive",
+      "item_ids": [
+        "archive"
+      ],
+      "featured_item_id": "archive",
+      "section": "highlights",
+      "layout": "list",
+      "role_ids": [
+        "main"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "press",
+      "title": "Before the city wakes",
+      "kind": "article",
+      "display": "link",
+      "description": "Inside a printing press at midnight, I follow the people who put tomorrow’s newspaper together before the first delivery van arrives.",
+      "actions": [
+        {
+          "label": "Read story",
+          "url": "https://riverdesk.example/riverdesk/press"
+        }
+      ],
+      "url": "https://riverdesk.example/riverdesk/press"
+    },
+    {
+      "id": "signs",
+      "title": "The last sign painter",
+      "kind": "article",
+      "display": "link",
+      "description": "A conversation about painting shop signs by hand.",
+      "url": "https://riverdesk.example/riverdesk/signs"
+    },
+    {
+      "id": "bus",
+      "title": "A conductor’s day",
+      "kind": "article",
+      "display": "link",
+      "description": "A day on a city bus with its conductor.",
+      "url": "https://riverdesk.example/riverdesk/bus"
+    },
+    {
+      "id": "archive",
+      "title": "From the archive",
+      "kind": "article",
+      "display": "link",
+      "description": "Earlier reporting from Trichy.",
+      "actions": [
+        {
+          "label": "Browse articles",
+          "url": "https://riverdesk.example/riverdesk/archive"
+        }
+      ],
+      "url": "https://riverdesk.example/riverdesk/archive"
+    }
+  ],
+  "custom_sections": [
+    {
+      "id": "tips",
+      "heading": "Send a story tip",
+      "text": "hello@riverdesk.example",
+      "layout": "article",
+      "role_ids": [
+        "main"
+      ]
+    }
+  ],
+  "translations": [
+    {
+      "locale": "ta",
+      "path": "/common/name",
+      "text": "மாலினி தாஸ்"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/headline",
+      "text": "சுயாதீனப் பத்திரிகையாளர்"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/location",
+      "text": "திருச்சி, இந்தியா"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/about",
+      "text": "விடியலில் பணியைத் தொடங்கும் பேருந்து ஊழியர்கள் முதல் இரவில் கடையை மூடும் வியாபாரிகள் வரை திருச்சியை இயக்கும் மக்களைப் பற்றி எழுதுகிறேன்."
+    },
+    {
+      "locale": "ta",
+      "path": "/common/languages/0",
+      "text": "தமிழ்"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/languages/1",
+      "text": "ஆங்கிலம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/roles/0/title",
+      "text": "சுயாதீனப் பத்திரிகையாளர்"
+    },
+    {
+      "locale": "ta",
+      "path": "/roles/0/company",
+      "text": "தி ரிவர் டெஸ்க்"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/beats/0",
+      "text": "நகரம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/beats/1",
+      "text": "தொழில்"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/beats/2",
+      "text": "பண்பாடு"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/publications/0/label",
+      "text": "தி ரிவர் டெஸ்க்"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/publications/0/value",
+      "text": "மின்னிதழ்"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/areas/0",
+      "text": "திருச்சி"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/formats/0",
+      "text": "கட்டுரைகள்"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/formats/1",
+      "text": "நேர்காணல்கள்"
+    },
+    {
+      "locale": "ta",
+      "path": "/categories/0/title",
+      "text": "அனைத்தும்"
+    },
+    {
+      "locale": "ta",
+      "path": "/categories/1/title",
+      "text": "நகரம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/categories/2/title",
+      "text": "தொழில்"
+    },
+    {
+      "locale": "ta",
+      "path": "/categories/3/title",
+      "text": "பண்பாடு"
+    },
+    {
+      "locale": "ta",
+      "path": "/categories/4/title",
+      "text": "நேர்காணல்கள்"
+    },
+    {
+      "locale": "ta",
+      "path": "/categories/5/title",
+      "text": "காப்பகத்திலிருந்து"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/0/title",
+      "text": "நகரம் விழிக்கும் முன்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/0/description",
+      "text": "முதல் விநியோக வண்டி வருவதற்குள் நாளைய செய்தித்தாளைத் தயாரிக்கும் ஊழியர்களுடன் நள்ளிரவில் அச்சகத்தில் இருந்தேன்."
+    },
+    {
+      "locale": "ta",
+      "path": "/items/0/actions/0/label",
+      "text": "கட்டுரையைப் படிக்க"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/1/title",
+      "text": "கடைசிப் பெயர்ப்பலகை ஓவியர்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/1/description",
+      "text": "கையால் கடைப் பலகைகளை எழுதும் கலை பற்றிய உரையாடல்."
+    },
+    {
+      "locale": "ta",
+      "path": "/items/2/title",
+      "text": "நடத்துநரின் ஒரு நாள்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/2/description",
+      "text": "நகரப் பேருந்தில் நடத்துநருடன் ஒரு நாள்."
+    },
+    {
+      "locale": "ta",
+      "path": "/items/3/title",
+      "text": "காப்பகத்திலிருந்து"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/3/description",
+      "text": "திருச்சி பற்றிய முந்தைய கட்டுரைகள்."
+    },
+    {
+      "locale": "ta",
+      "path": "/items/3/actions/0/label",
+      "text": "கட்டுரைகளைப் பார்க்க"
+    },
+    {
+      "locale": "ta",
+      "path": "/custom_sections/0/heading",
+      "text": "செய்தித் தகவல் அனுப்ப"
+    }
+  ]
+}

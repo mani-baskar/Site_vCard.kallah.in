@@ -1,0 +1,413 @@
+{
+  "schema_version": "2.2.0",
+  "template_id": "t009",
+  "card_id": "preview_t009",
+  "default_locale": "en",
+  "common": {
+    "name": "Hari Muthu",
+    "headline": "Civil Engineer",
+    "location": "Trichy, India",
+    "about": "I work with builders in Trichy to take residential projects from early site drawings through material planning and construction reviews.",
+    "email": "hello@harimuthu.example",
+    "brand_color": "#1645B7",
+    "languages": [
+      "Tamil",
+      "English"
+    ],
+    "social_links": [
+      {
+        "id": "linkedin",
+        "platform": "linkedin",
+        "label": "LinkedIn",
+        "url": "https://linkedin.example/harimuthu",
+        "role_ids": [
+          "main"
+        ]
+      },
+      {
+        "id": "instagram",
+        "platform": "instagram",
+        "label": "Instagram",
+        "url": "https://instagram.example/harimuthu",
+        "role_ids": [
+          "main"
+        ]
+      },
+      {
+        "id": "youtube",
+        "platform": "youtube",
+        "label": "YouTube",
+        "url": "https://youtube.example/harimuthu",
+        "role_ids": [
+          "main"
+        ]
+      },
+      {
+        "id": "facebook",
+        "platform": "facebook",
+        "label": "Facebook",
+        "url": "https://facebook.example/harimuthu",
+        "role_ids": [
+          "main"
+        ]
+      }
+    ],
+    "phone": "+12025550143",
+    "whatsapp": "+12025550143"
+  },
+  "roles": [
+    {
+      "title": "Civil Engineer",
+      "id": "main",
+      "profile_type": "PROFESSIONAL",
+      "profession_id": "engineer",
+      "field_ids": [
+        "project_types",
+        "skills",
+        "portfolio_url"
+      ],
+      "highlights": [
+        "project_types",
+        "skills"
+      ],
+      "actions": [
+        "save",
+        "call",
+        "whatsapp",
+        "collection",
+        "email",
+        "share",
+        "portfolio_url"
+      ],
+      "collection_label": {
+        "en": "My journey",
+        "ta": "என் பயணம்"
+      }
+    }
+  ],
+  "primary_role_id": "main",
+  "answers": {
+    "project_types": [
+      "Residential"
+    ],
+    "skills": [
+      "Site planning",
+      "Project coordination"
+    ],
+    "portfolio_url": "https://harimuthu.example/harimuthu/portfolio"
+  },
+  "field_meta": {
+    "project_types": {
+      "input": "list",
+      "label": {
+        "en": "Project types",
+        "ta": "திட்ட வகைகள்"
+      }
+    },
+    "skills": {
+      "input": "list",
+      "label": {
+        "en": "Skills",
+        "ta": "திறன்கள்"
+      }
+    },
+    "portfolio_url": {
+      "input": "url",
+      "label": {
+        "en": "Portfolio",
+        "ta": "படைப்புத் தொகுப்பு"
+      }
+    }
+  },
+  "categories": [
+    {
+      "id": "all",
+      "title": "All",
+      "item_ids": [
+        "courtyard",
+        "site",
+        "plans"
+      ],
+      "featured_item_id": "courtyard",
+      "section": "showcase",
+      "layout": "list",
+      "role_ids": [
+        "main"
+      ]
+    },
+    {
+      "id": "filter_homes",
+      "title": "Homes",
+      "item_ids": [
+        "courtyard"
+      ],
+      "featured_item_id": "courtyard",
+      "section": "showcase",
+      "layout": "list",
+      "role_ids": [
+        "main"
+      ]
+    },
+    {
+      "id": "filter_sites",
+      "title": "Sites",
+      "item_ids": [
+        "site"
+      ],
+      "featured_item_id": "site",
+      "section": "showcase",
+      "layout": "list",
+      "role_ids": [
+        "main"
+      ]
+    },
+    {
+      "id": "filter_planning",
+      "title": "Planning",
+      "item_ids": [
+        "plans"
+      ],
+      "featured_item_id": "plans",
+      "section": "showcase",
+      "layout": "list",
+      "role_ids": [
+        "main"
+      ]
+    },
+    {
+      "id": "more_portfolio",
+      "title": "Project portfolio",
+      "item_ids": [
+        "portfolio"
+      ],
+      "featured_item_id": "portfolio",
+      "section": "documents",
+      "layout": "list",
+      "role_ids": [
+        "main"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "courtyard",
+      "title": "Courtyard house",
+      "kind": "portfolio",
+      "display": "link",
+      "description": "I coordinated the site layout and worked with the construction team to keep the central courtyard open to daylight.",
+      "actions": [
+        {
+          "label": "View project",
+          "url": "https://harimuthu.example/harimuthu/courtyard"
+        }
+      ],
+      "url": "https://harimuthu.example/harimuthu/courtyard",
+      "facts": [
+        {
+          "label": "Year",
+          "value": "2026"
+        }
+      ]
+    },
+    {
+      "id": "site",
+      "title": "Site coordination",
+      "kind": "portfolio",
+      "display": "link",
+      "description": "Coordinating materials and teams on site.",
+      "url": "https://harimuthu.example/harimuthu/site",
+      "facts": [
+        {
+          "label": "Year",
+          "value": "2023"
+        }
+      ]
+    },
+    {
+      "id": "plans",
+      "title": "First drawings",
+      "kind": "portfolio",
+      "display": "link",
+      "description": "Early plans for a family home.",
+      "url": "https://harimuthu.example/harimuthu/plans",
+      "facts": [
+        {
+          "label": "Year",
+          "value": "2020"
+        }
+      ]
+    },
+    {
+      "id": "portfolio",
+      "title": "Project portfolio",
+      "kind": "document",
+      "display": "link",
+      "description": "Drawings and site photographs.",
+      "actions": [
+        {
+          "label": "Open portfolio",
+          "url": "https://harimuthu.example/harimuthu/portfolio"
+        }
+      ],
+      "url": "https://harimuthu.example/harimuthu/portfolio"
+    }
+  ],
+  "custom_sections": [
+    {
+      "id": "discuss",
+      "heading": "Discuss a project",
+      "text": "hello@harimuthu.example",
+      "layout": "article",
+      "role_ids": [
+        "main"
+      ]
+    }
+  ],
+  "translations": [
+    {
+      "locale": "ta",
+      "path": "/common/name",
+      "text": "ஹரி முத்து"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/headline",
+      "text": "கட்டடப் பொறியாளர்"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/location",
+      "text": "திருச்சி, இந்தியா"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/about",
+      "text": "திருச்சியில் வீட்டு வரைபடங்கள் தயாரிப்பது முதல் பொருட்களைத் திட்டமிடுவது, கட்டுமானத்தை ஆய்வு செய்வது வரை கட்டுநர்களுடன் இணைந்து பணியாற்றுகிறேன்."
+    },
+    {
+      "locale": "ta",
+      "path": "/common/languages/0",
+      "text": "தமிழ்"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/languages/1",
+      "text": "ஆங்கிலம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/roles/0/title",
+      "text": "கட்டடப் பொறியாளர்"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/project_types/0",
+      "text": "குடியிருப்பு"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/skills/0",
+      "text": "தளத் திட்டமிடல்"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/skills/1",
+      "text": "திட்ட ஒருங்கிணைப்பு"
+    },
+    {
+      "locale": "ta",
+      "path": "/categories/0/title",
+      "text": "அனைத்தும்"
+    },
+    {
+      "locale": "ta",
+      "path": "/categories/1/title",
+      "text": "வீடுகள்"
+    },
+    {
+      "locale": "ta",
+      "path": "/categories/2/title",
+      "text": "கட்டுமானத் தளங்கள்"
+    },
+    {
+      "locale": "ta",
+      "path": "/categories/3/title",
+      "text": "திட்டமிடல்"
+    },
+    {
+      "locale": "ta",
+      "path": "/categories/4/title",
+      "text": "திட்டத் தொகுப்பு"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/0/title",
+      "text": "முற்றம் கொண்ட வீடு"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/0/description",
+      "text": "நடுமுற்றத்தில் பகலொளி விழும்படி கட்டுமானக் குழுவுடன் இணைந்து தள அமைப்பைத் திட்டமிட்டேன்."
+    },
+    {
+      "locale": "ta",
+      "path": "/items/0/actions/0/label",
+      "text": "திட்டத்தைப் பார்க்க"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/0/facts/0/label",
+      "text": "ஆண்டு"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/1/title",
+      "text": "தள ஒருங்கிணைப்பு"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/1/description",
+      "text": "பொருட்களையும் பணிக்குழுக்களையும் ஒருங்கிணைத்தல்."
+    },
+    {
+      "locale": "ta",
+      "path": "/items/1/facts/0/label",
+      "text": "ஆண்டு"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/2/title",
+      "text": "முதல் வரைபடங்கள்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/2/description",
+      "text": "குடும்ப வீட்டுக்கான ஆரம்ப வரைபடங்கள்."
+    },
+    {
+      "locale": "ta",
+      "path": "/items/2/facts/0/label",
+      "text": "ஆண்டு"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/3/title",
+      "text": "திட்டத் தொகுப்பு"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/3/description",
+      "text": "வரைபடங்களும் கட்டுமானப் படங்களும்."
+    },
+    {
+      "locale": "ta",
+      "path": "/items/3/actions/0/label",
+      "text": "தொகுப்பைத் திறக்க"
+    },
+    {
+      "locale": "ta",
+      "path": "/custom_sections/0/heading",
+      "text": "ஒரு திட்டம் குறித்துப் பேச"
+    }
+  ]
+}

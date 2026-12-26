@@ -1,0 +1,458 @@
+{
+  "schema_version": "2.2.0",
+  "template_id": "t005",
+  "card_id": "preview_t005",
+  "default_locale": "en",
+  "common": {
+    "name": "Aaram Fine Jewels",
+    "headline": "Jewellery showroom",
+    "location": "Trichy, Tamil Nadu",
+    "about": "In our Trichy atelier, we pair traditional Tamil goldwork with coloured stones, from everyday studs to bridal pieces made to order.",
+    "email": "hello@aaram.example",
+    "brand_color": "#500C32",
+    "languages": [
+      "Tamil",
+      "English"
+    ],
+    "social_links": [
+      {
+        "id": "instagram",
+        "platform": "instagram",
+        "label": "Instagram",
+        "url": "https://instagram.example/aaram",
+        "role_ids": [
+          "main"
+        ]
+      },
+      {
+        "id": "youtube",
+        "platform": "youtube",
+        "label": "YouTube",
+        "url": "https://youtube.example/aaram",
+        "role_ids": [
+          "main"
+        ]
+      },
+      {
+        "id": "facebook",
+        "platform": "facebook",
+        "label": "Facebook",
+        "url": "https://facebook.example/aaram",
+        "role_ids": [
+          "main"
+        ]
+      },
+      {
+        "id": "pinterest",
+        "platform": "pinterest",
+        "label": "Pinterest",
+        "url": "https://pinterest.example/aaram",
+        "role_ids": [
+          "main"
+        ]
+      }
+    ],
+    "phone": "+12025550143",
+    "whatsapp": "+12025550143",
+    "address": "Thillai Nagar, Trichy",
+    "map_url": "https://maps.example/aaram/trichy",
+    "hours": [
+      {
+        "days": "Mon – Sat",
+        "time": "10 am – 8 pm",
+        "timezone": "Asia/Kolkata"
+      }
+    ]
+  },
+  "roles": [
+    {
+      "title": "Jewellery showroom",
+      "id": "main",
+      "profile_type": "BUSINESS",
+      "profession_id": "business_owner",
+      "field_ids": [
+        "offerings",
+        "services"
+      ],
+      "highlights": [
+        "offerings",
+        "services"
+      ],
+      "actions": [
+        "save",
+        "call",
+        "whatsapp",
+        "collection",
+        "email",
+        "directions",
+        "share"
+      ],
+      "collection_label": {
+        "en": "The collection",
+        "ta": "நகைத் தொகுப்பு"
+      }
+    }
+  ],
+  "primary_role_id": "main",
+  "answers": {
+    "offerings": [
+      "Earrings",
+      "Bangles",
+      "Rings"
+    ],
+    "services": [
+      "Custom designs",
+      "Private fittings"
+    ]
+  },
+  "field_meta": {
+    "offerings": {
+      "input": "list",
+      "label": {
+        "en": "Main offerings",
+        "ta": "முக்கிய தயாரிப்புகள் அல்லது சேவைகள்"
+      }
+    },
+    "services": {
+      "input": "list",
+      "label": {
+        "en": "Services",
+        "ta": "சேவைகள்"
+      }
+    }
+  },
+  "categories": [
+    {
+      "id": "all",
+      "title": "All",
+      "item_ids": [
+        "malligai",
+        "kodi",
+        "thamarai"
+      ],
+      "featured_item_id": "malligai",
+      "section": "gallery",
+      "layout": "carousel",
+      "role_ids": [
+        "main"
+      ]
+    },
+    {
+      "id": "filter_earrings",
+      "title": "Earrings",
+      "item_ids": [
+        "malligai"
+      ],
+      "featured_item_id": "malligai",
+      "section": "gallery",
+      "layout": "carousel",
+      "role_ids": [
+        "main"
+      ]
+    },
+    {
+      "id": "filter_bangles",
+      "title": "Bangles",
+      "item_ids": [
+        "kodi"
+      ],
+      "featured_item_id": "kodi",
+      "section": "gallery",
+      "layout": "carousel",
+      "role_ids": [
+        "main"
+      ]
+    },
+    {
+      "id": "filter_rings",
+      "title": "Rings",
+      "item_ids": [
+        "thamarai"
+      ],
+      "featured_item_id": "thamarai",
+      "section": "gallery",
+      "layout": "carousel",
+      "role_ids": [
+        "main"
+      ]
+    },
+    {
+      "id": "more_bridal",
+      "title": "Bridal styling",
+      "item_ids": [
+        "bridal"
+      ],
+      "featured_item_id": "bridal",
+      "section": "highlights",
+      "layout": "list",
+      "role_ids": [
+        "main"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "malligai",
+      "title": "Malligai Jhumkas",
+      "kind": "product",
+      "display": "text",
+      "description": "Tiny jasmine buds circle a gold dome, with a fringe of seed pearls that moves with you.",
+      "facts": [
+        {
+          "label": "Details",
+          "value": "22K gold · Pearls"
+        }
+      ],
+      "actions": [
+        {
+          "label": "Enquire",
+          "url": "https://aaram.example/malligai/enquire"
+        }
+      ]
+    },
+    {
+      "id": "kodi",
+      "title": "Kodi Bangles",
+      "kind": "product",
+      "display": "text",
+      "description": "Carved gold vines with red accents.",
+      "facts": [
+        {
+          "label": "Details",
+          "value": "22K gold"
+        }
+      ],
+      "actions": [
+        {
+          "label": "Enquire",
+          "url": "https://aaram.example/kodi/enquire"
+        }
+      ]
+    },
+    {
+      "id": "thamarai",
+      "title": "Thamarai Ring",
+      "kind": "product",
+      "display": "text",
+      "description": "Ruby petals surround a lotus centre.",
+      "facts": [
+        {
+          "label": "Details",
+          "value": "18K gold · Ruby"
+        }
+      ],
+      "actions": [
+        {
+          "label": "Enquire",
+          "url": "https://aaram.example/thamarai/enquire"
+        }
+      ]
+    },
+    {
+      "id": "bridal",
+      "title": "Bridal styling",
+      "kind": "service",
+      "display": "text",
+      "description": "Try coordinated bridal pieces in a private fitting.",
+      "actions": [
+        {
+          "label": "Book a private viewing",
+          "url": "https://aaram.example/bridal/enquire"
+        }
+      ]
+    }
+  ],
+  "custom_sections": [],
+  "translations": [
+    {
+      "locale": "ta",
+      "path": "/common/name",
+      "text": "ஆரம் ஃபைன் ஜுவல்ஸ்"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/headline",
+      "text": "நகை மாளிகை"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/location",
+      "text": "திருச்சி, தமிழ்நாடு"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/about",
+      "text": "திருச்சியில் எங்களது பட்டறையில் பாரம்பரியத் தங்க வேலைப்பாடுகளுடன் வண்ணக் கற்களை இணைத்து, தோடு முதல் மணப்பெண் நகைகள் வரை விருப்பப்படி வடிவமைக்கிறோம்."
+    },
+    {
+      "locale": "ta",
+      "path": "/common/languages/0",
+      "text": "தமிழ்"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/languages/1",
+      "text": "ஆங்கிலம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/address",
+      "text": "தில்லை நகர், திருச்சி"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/hours/0/days",
+      "text": "திங்கள் – சனி"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/hours/0/time",
+      "text": "காலை 10 – இரவு 8"
+    },
+    {
+      "locale": "ta",
+      "path": "/roles/0/title",
+      "text": "நகை மாளிகை"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/offerings/0",
+      "text": "காதணிகள்"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/offerings/1",
+      "text": "வளையல்கள்"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/offerings/2",
+      "text": "மோதிரங்கள்"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/services/0",
+      "text": "விருப்ப வடிவமைப்புகள்"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/services/1",
+      "text": "தனிப்பட்ட சந்திப்புகள்"
+    },
+    {
+      "locale": "ta",
+      "path": "/categories/0/title",
+      "text": "அனைத்தும்"
+    },
+    {
+      "locale": "ta",
+      "path": "/categories/1/title",
+      "text": "காதணிகள்"
+    },
+    {
+      "locale": "ta",
+      "path": "/categories/2/title",
+      "text": "வளையல்கள்"
+    },
+    {
+      "locale": "ta",
+      "path": "/categories/3/title",
+      "text": "மோதிரங்கள்"
+    },
+    {
+      "locale": "ta",
+      "path": "/categories/4/title",
+      "text": "மணப்பெண் அலங்காரம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/0/title",
+      "text": "மல்லிகை ஜிமிக்கி"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/0/description",
+      "text": "தங்கக் குடையைச் சுற்றி மல்லிகை மொட்டுகளும் மென்மையாக அசையும் சிறு முத்துச் சரமும் அமைந்துள்ளன."
+    },
+    {
+      "locale": "ta",
+      "path": "/items/0/facts/0/label",
+      "text": "விவரம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/0/facts/0/value",
+      "text": "22 கேரட் தங்கம் · முத்துகள்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/0/actions/0/label",
+      "text": "விசாரிக்க"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/1/title",
+      "text": "கொடி வளையல்கள்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/1/description",
+      "text": "சிவப்புக் கற்களுடன் கொடி வேலைப்பாடு."
+    },
+    {
+      "locale": "ta",
+      "path": "/items/1/facts/0/label",
+      "text": "விவரம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/1/facts/0/value",
+      "text": "22 கேரட் தங்கம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/1/actions/0/label",
+      "text": "விசாரிக்க"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/2/title",
+      "text": "தாமரை மோதிரம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/2/description",
+      "text": "தாமரை வடிவில் மாணிக்க இதழ்கள்."
+    },
+    {
+      "locale": "ta",
+      "path": "/items/2/facts/0/label",
+      "text": "விவரம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/2/facts/0/value",
+      "text": "18 கேரட் தங்கம் · மாணிக்கம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/2/actions/0/label",
+      "text": "விசாரிக்க"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/3/title",
+      "text": "மணப்பெண் அலங்காரம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/3/description",
+      "text": "மணப்பெண் நகைகளைத் தனிப்பட்ட சந்திப்பில் அணிந்து பார்க்கலாம்."
+    },
+    {
+      "locale": "ta",
+      "path": "/items/3/actions/0/label",
+      "text": "தனிப்பட்ட சந்திப்பை முன்பதிவு செய்க"
+    }
+  ]
+}

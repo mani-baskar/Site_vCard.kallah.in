@@ -1,0 +1,454 @@
+{
+  "schema_version": "2.2.0",
+  "template_id": "t017",
+  "card_id": "preview_t017",
+  "default_locale": "en",
+  "common": {
+    "name": "Trichy Pedals",
+    "headline": "Cycling Association",
+    "location": "Trichy, India",
+    "about": "We bring neighbours together for easy weekend rides, practical repair workshops and conversations about cycling through our city.",
+    "email": "hello@trichypedals.example",
+    "brand_color": "#E31B22",
+    "languages": [
+      "Tamil",
+      "English"
+    ],
+    "social_links": [
+      {
+        "id": "instagram",
+        "platform": "instagram",
+        "label": "Instagram",
+        "url": "https://instagram.example/trichypedals",
+        "role_ids": [
+          "main"
+        ]
+      },
+      {
+        "id": "whatsapp_channel",
+        "platform": "whatsapp_channel",
+        "label": "WhatsApp",
+        "url": "https://whatsapp.example/trichypedals",
+        "role_ids": [
+          "main"
+        ]
+      },
+      {
+        "id": "facebook",
+        "platform": "facebook",
+        "label": "Facebook",
+        "url": "https://facebook.example/trichypedals",
+        "role_ids": [
+          "main"
+        ]
+      },
+      {
+        "id": "youtube",
+        "platform": "youtube",
+        "label": "YouTube",
+        "url": "https://youtube.example/trichypedals",
+        "role_ids": [
+          "main"
+        ]
+      }
+    ],
+    "phone": "+12025550143",
+    "whatsapp": "+12025550143"
+  },
+  "roles": [
+    {
+      "title": "Cycling Association",
+      "id": "main",
+      "profile_type": "ORGANIZATION",
+      "profession_id": "association",
+      "field_ids": [
+        "membership",
+        "events",
+        "team",
+        "membership_url"
+      ],
+      "highlights": [
+        "membership",
+        "events"
+      ],
+      "actions": [
+        "save",
+        "call",
+        "whatsapp",
+        "collection",
+        "email",
+        "share",
+        "membership_url"
+      ],
+      "collection_label": {
+        "en": "Community bulletin",
+        "ta": "சங்கச் செய்திகள்"
+      }
+    }
+  ],
+  "primary_role_id": "main",
+  "answers": {
+    "membership": "Ride with us",
+    "membership_url": "https://trichypedals.example/join/enquire",
+    "team": [
+      {
+        "label": "Vani Raj",
+        "value": "Coordinator"
+      },
+      {
+        "label": "Dev Mani",
+        "value": "Ride lead"
+      }
+    ],
+    "events": [
+      {
+        "label": "River loop",
+        "value": "10 Jan · 6:30 am"
+      },
+      {
+        "label": "Puncture workshop",
+        "value": "24 Jan"
+      },
+      {
+        "label": "Breakfast meetup",
+        "value": "7 Feb"
+      }
+    ]
+  },
+  "field_meta": {
+    "membership": {
+      "input": "long",
+      "label": {
+        "en": "Membership details",
+        "ta": "உறுப்பினர் விவரம்"
+      }
+    },
+    "membership_url": {
+      "input": "url",
+      "label": {
+        "en": "Membership page",
+        "ta": "உறுப்பினர் பக்கம்"
+      }
+    },
+    "team": {
+      "input": "rows",
+      "label": {
+        "en": "Team members and roles",
+        "ta": "குழுவினரும் பொறுப்புகளும்"
+      }
+    },
+    "events": {
+      "input": "rows",
+      "label": {
+        "en": "Public events and dates",
+        "ta": "பொது நிகழ்ச்சிகளும் தேதிகளும்"
+      }
+    }
+  },
+  "categories": [
+    {
+      "id": "all",
+      "title": "All",
+      "item_ids": [
+        "loop",
+        "repair",
+        "breakfast"
+      ],
+      "featured_item_id": "loop",
+      "section": "events",
+      "layout": "list",
+      "role_ids": [
+        "main"
+      ]
+    },
+    {
+      "id": "filter_rides",
+      "title": "Rides",
+      "item_ids": [
+        "loop"
+      ],
+      "featured_item_id": "loop",
+      "section": "events",
+      "layout": "list",
+      "role_ids": [
+        "main"
+      ]
+    },
+    {
+      "id": "filter_skills",
+      "title": "Skills",
+      "item_ids": [
+        "repair"
+      ],
+      "featured_item_id": "repair",
+      "section": "events",
+      "layout": "list",
+      "role_ids": [
+        "main"
+      ]
+    },
+    {
+      "id": "filter_social",
+      "title": "Social",
+      "item_ids": [
+        "breakfast"
+      ],
+      "featured_item_id": "breakfast",
+      "section": "events",
+      "layout": "list",
+      "role_ids": [
+        "main"
+      ]
+    },
+    {
+      "id": "more_join",
+      "title": "Ride with us",
+      "item_ids": [
+        "join"
+      ],
+      "featured_item_id": "join",
+      "section": "highlights",
+      "layout": "list",
+      "role_ids": [
+        "main"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "loop",
+      "title": "River loop",
+      "kind": "event",
+      "display": "text",
+      "description": "Meet at the bridge for a gentle group ride along the river, with a tea stop on the way back.",
+      "event": {
+        "starts_at": "2027-01-10T06:30:00+05:30",
+        "venue": "River bridge, Trichy"
+      },
+      "actions": [
+        {
+          "label": "View route",
+          "url": "https://trichypedals.example/loop"
+        }
+      ]
+    },
+    {
+      "id": "repair",
+      "title": "Puncture workshop",
+      "kind": "event",
+      "display": "text",
+      "description": "Practise repairing a bicycle tube.",
+      "event": {
+        "starts_at": "2027-01-24T08:00:00+05:30",
+        "venue": "Trichy"
+      }
+    },
+    {
+      "id": "breakfast",
+      "title": "Breakfast meetup",
+      "kind": "event",
+      "display": "text",
+      "description": "Meet other cyclists over breakfast.",
+      "event": {
+        "starts_at": "2027-02-07T08:30:00+05:30",
+        "venue": "Trichy"
+      }
+    },
+    {
+      "id": "join",
+      "title": "Ride with us",
+      "kind": "service",
+      "display": "text",
+      "description": "Ask about joining our weekend rides.",
+      "actions": [
+        {
+          "label": "Membership enquiry",
+          "url": "https://trichypedals.example/join/enquire"
+        }
+      ]
+    }
+  ],
+  "custom_sections": [],
+  "translations": [
+    {
+      "locale": "ta",
+      "path": "/common/name",
+      "text": "திருச்சி பெடல்ஸ்"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/headline",
+      "text": "மிதிவண்டிச் சங்கம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/location",
+      "text": "திருச்சி, இந்தியா"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/about",
+      "text": "வார இறுதிப் பயணங்கள், பழுதுபார்க்கும் பயிற்சிகள், நகரில் மிதிவண்டி ஓட்டுவது குறித்த உரையாடல்கள் மூலம் அக்கம்பக்கத்தினரை ஒன்றிணைக்கிறோம்."
+    },
+    {
+      "locale": "ta",
+      "path": "/common/languages/0",
+      "text": "தமிழ்"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/languages/1",
+      "text": "ஆங்கிலம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/roles/0/title",
+      "text": "மிதிவண்டிச் சங்கம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/membership",
+      "text": "எங்களுடன் பயணிக்க"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/team/0/label",
+      "text": "வாணி ராஜ்"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/team/0/value",
+      "text": "ஒருங்கிணைப்பாளர்"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/team/1/label",
+      "text": "தேவ் மணி"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/team/1/value",
+      "text": "பயணத் தலைவர்"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/events/0/label",
+      "text": "ஆற்றங்கரைச் சுற்றுப்பயணம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/events/0/value",
+      "text": "ஜனவரி 10 · காலை 6:30"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/events/1/label",
+      "text": "பஞ்சர் ஒட்டும் பயிற்சி"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/events/1/value",
+      "text": "ஜனவரி 24"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/events/2/label",
+      "text": "காலை உணவுச் சந்திப்பு"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/events/2/value",
+      "text": "பிப்ரவரி 7"
+    },
+    {
+      "locale": "ta",
+      "path": "/categories/0/title",
+      "text": "அனைத்தும்"
+    },
+    {
+      "locale": "ta",
+      "path": "/categories/1/title",
+      "text": "பயணங்கள்"
+    },
+    {
+      "locale": "ta",
+      "path": "/categories/2/title",
+      "text": "பயிற்சி"
+    },
+    {
+      "locale": "ta",
+      "path": "/categories/3/title",
+      "text": "சந்திப்புகள்"
+    },
+    {
+      "locale": "ta",
+      "path": "/categories/4/title",
+      "text": "எங்களுடன் பயணிக்க"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/0/title",
+      "text": "ஆற்றங்கரைச் சுற்றுப்பயணம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/0/description",
+      "text": "பாலத்தில் சந்தித்து ஆற்றங்கரையோரம் மெதுவாக மிதிவண்டியில் செல்வோம். திரும்பும்போது தேநீர் அருந்துவோம்."
+    },
+    {
+      "locale": "ta",
+      "path": "/items/0/event/venue",
+      "text": "ஆற்றுப்பாலம், திருச்சி"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/0/actions/0/label",
+      "text": "வழித்தடத்தைப் பார்க்க"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/1/title",
+      "text": "பஞ்சர் ஒட்டும் பயிற்சி"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/1/description",
+      "text": "மிதிவண்டிக் குழாயில் பஞ்சர் ஒட்டிப் பழகலாம்."
+    },
+    {
+      "locale": "ta",
+      "path": "/items/1/event/venue",
+      "text": "திருச்சி"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/2/title",
+      "text": "காலை உணவுச் சந்திப்பு"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/2/description",
+      "text": "காலை உணவுடன் சக மிதிவண்டி ஓட்டுநர்களைச் சந்தியுங்கள்."
+    },
+    {
+      "locale": "ta",
+      "path": "/items/2/event/venue",
+      "text": "திருச்சி"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/3/title",
+      "text": "எங்களுடன் பயணிக்க"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/3/description",
+      "text": "வார இறுதிப் பயணங்களில் சேர விசாரிக்கலாம்."
+    },
+    {
+      "locale": "ta",
+      "path": "/items/3/actions/0/label",
+      "text": "உறுப்பினர் சேர்க்கை விவரம்"
+    }
+  ]
+}

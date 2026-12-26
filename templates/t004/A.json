@@ -1,0 +1,441 @@
+{
+  "schema_version": "2.2.0",
+  "template_id": "t004",
+  "card_id": "preview_t004",
+  "default_locale": "en",
+  "common": {
+    "name": "Ilai Tiffin House",
+    "headline": "South Indian restaurant",
+    "location": "Trichy, Tamil Nadu",
+    "about": "Our kitchen serves crisp dosas, soft idlis and strong filter coffee from the first breakfast rush to the last evening order.",
+    "email": "hello@ilai.example",
+    "brand_color": "#16551F",
+    "languages": [
+      "Tamil",
+      "English"
+    ],
+    "social_links": [
+      {
+        "id": "instagram",
+        "platform": "instagram",
+        "label": "Instagram",
+        "url": "https://instagram.example/ilai",
+        "role_ids": [
+          "main"
+        ]
+      },
+      {
+        "id": "facebook",
+        "platform": "facebook",
+        "label": "Facebook",
+        "url": "https://facebook.example/ilai",
+        "role_ids": [
+          "main"
+        ]
+      },
+      {
+        "id": "youtube",
+        "platform": "youtube",
+        "label": "YouTube",
+        "url": "https://youtube.example/ilai",
+        "role_ids": [
+          "main"
+        ]
+      },
+      {
+        "id": "whatsapp_channel",
+        "platform": "whatsapp_channel",
+        "label": "WhatsApp",
+        "url": "https://whatsapp.example/ilai",
+        "role_ids": [
+          "main"
+        ]
+      }
+    ],
+    "phone": "+12025550143",
+    "whatsapp": "+12025550143",
+    "address": "Cantonment, Trichy",
+    "map_url": "https://maps.example/ilai/trichy",
+    "hours": [
+      {
+        "days": "Daily",
+        "time": "7 am – 9 pm",
+        "timezone": "Asia/Kolkata"
+      }
+    ]
+  },
+  "roles": [
+    {
+      "title": "South Indian restaurant",
+      "id": "main",
+      "profile_type": "BUSINESS",
+      "profession_id": "restaurant",
+      "field_ids": [
+        "cuisine",
+        "facilities",
+        "offerings"
+      ],
+      "highlights": [
+        "cuisine"
+      ],
+      "actions": [
+        "save",
+        "call",
+        "whatsapp",
+        "collection",
+        "email",
+        "directions",
+        "share"
+      ],
+      "collection_label": {
+        "en": "Our menu",
+        "ta": "உணவுப் பட்டியல்"
+      }
+    }
+  ],
+  "primary_role_id": "main",
+  "answers": {
+    "offerings": [
+      "Dosa",
+      "Idli",
+      "Drinks"
+    ],
+    "cuisine": [
+      "South Indian"
+    ],
+    "facilities": [
+      "Dine in",
+      "Takeaway"
+    ]
+  },
+  "field_meta": {
+    "offerings": {
+      "input": "list",
+      "label": {
+        "en": "Main offerings",
+        "ta": "முக்கிய தயாரிப்புகள் அல்லது சேவைகள்"
+      }
+    },
+    "cuisine": {
+      "input": "list",
+      "label": {
+        "en": "Cuisine and food styles",
+        "ta": "உணவு வகைகள்"
+      }
+    },
+    "facilities": {
+      "input": "list",
+      "label": {
+        "en": "Facilities",
+        "ta": "வசதிகள்"
+      }
+    }
+  },
+  "categories": [
+    {
+      "id": "all",
+      "title": "All",
+      "item_ids": [
+        "masala",
+        "idli",
+        "coffee"
+      ],
+      "featured_item_id": "masala",
+      "section": "showcase",
+      "layout": "grid",
+      "role_ids": [
+        "main"
+      ]
+    },
+    {
+      "id": "filter_dosa",
+      "title": "Dosa",
+      "item_ids": [
+        "masala"
+      ],
+      "featured_item_id": "masala",
+      "section": "showcase",
+      "layout": "grid",
+      "role_ids": [
+        "main"
+      ]
+    },
+    {
+      "id": "filter_idli",
+      "title": "Idli",
+      "item_ids": [
+        "idli"
+      ],
+      "featured_item_id": "idli",
+      "section": "showcase",
+      "layout": "grid",
+      "role_ids": [
+        "main"
+      ]
+    },
+    {
+      "id": "filter_drinks",
+      "title": "Drinks",
+      "item_ids": [
+        "coffee"
+      ],
+      "featured_item_id": "coffee",
+      "section": "showcase",
+      "layout": "grid",
+      "role_ids": [
+        "main"
+      ]
+    },
+    {
+      "id": "more_box",
+      "title": "Breakfast box",
+      "item_ids": [
+        "box"
+      ],
+      "featured_item_id": "box",
+      "section": "highlights",
+      "layout": "list",
+      "role_ids": [
+        "main"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "masala",
+      "title": "Masala Dosa",
+      "kind": "product",
+      "display": "text",
+      "description": "A crisp rice and lentil dosa folded around turmeric potatoes, served with sambar and two house chutneys.",
+      "price": {
+        "amount": 95,
+        "currency": "INR"
+      },
+      "actions": [
+        {
+          "label": "Enquire",
+          "url": "https://ilai.example/masala/enquire"
+        }
+      ]
+    },
+    {
+      "id": "idli",
+      "title": "Idli duo",
+      "kind": "product",
+      "display": "text",
+      "description": "Two steamed idlis with chutney and sambar.",
+      "price": {
+        "amount": 45,
+        "currency": "INR"
+      },
+      "actions": [
+        {
+          "label": "Enquire",
+          "url": "https://ilai.example/idli/enquire"
+        }
+      ]
+    },
+    {
+      "id": "coffee",
+      "title": "Filter coffee",
+      "kind": "product",
+      "display": "text",
+      "description": "Served in a brass tumbler.",
+      "price": {
+        "amount": 35,
+        "currency": "INR"
+      },
+      "actions": [
+        {
+          "label": "Enquire",
+          "url": "https://ilai.example/coffee/enquire"
+        }
+      ]
+    },
+    {
+      "id": "box",
+      "title": "Breakfast box",
+      "kind": "product",
+      "display": "text",
+      "description": "Mini dosa, idli & vada",
+      "price": {
+        "amount": 120,
+        "currency": "INR"
+      },
+      "actions": [
+        {
+          "label": "Order on WhatsApp",
+          "url": "https://ilai.example/box/enquire"
+        }
+      ]
+    }
+  ],
+  "custom_sections": [],
+  "translations": [
+    {
+      "locale": "ta",
+      "path": "/common/name",
+      "text": "இலை டிபன் ஹவுஸ்"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/headline",
+      "text": "தென்னிந்திய உணவகம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/location",
+      "text": "திருச்சி, தமிழ்நாடு"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/about",
+      "text": "காலைச் சிற்றுண்டி முதல் மாலை வரை மொறுமொறு தோசை, மென்மையான இட்லி, மணக்கும் ஃபில்டர் காபி வழங்குகிறோம்."
+    },
+    {
+      "locale": "ta",
+      "path": "/common/languages/0",
+      "text": "தமிழ்"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/languages/1",
+      "text": "ஆங்கிலம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/address",
+      "text": "கண்டோன்மென்ட், திருச்சி"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/hours/0/days",
+      "text": "தினமும்"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/hours/0/time",
+      "text": "காலை 7 – இரவு 9"
+    },
+    {
+      "locale": "ta",
+      "path": "/roles/0/title",
+      "text": "தென்னிந்திய உணவகம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/offerings/0",
+      "text": "தோசை"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/offerings/1",
+      "text": "இட்லி"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/offerings/2",
+      "text": "பானங்கள்"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/cuisine/0",
+      "text": "தென்னிந்திய உணவு"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/facilities/0",
+      "text": "இங்கே சாப்பிடலாம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/facilities/1",
+      "text": "பார்சல்"
+    },
+    {
+      "locale": "ta",
+      "path": "/categories/0/title",
+      "text": "அனைத்தும்"
+    },
+    {
+      "locale": "ta",
+      "path": "/categories/1/title",
+      "text": "தோசை"
+    },
+    {
+      "locale": "ta",
+      "path": "/categories/2/title",
+      "text": "இட்லி"
+    },
+    {
+      "locale": "ta",
+      "path": "/categories/3/title",
+      "text": "பானங்கள்"
+    },
+    {
+      "locale": "ta",
+      "path": "/categories/4/title",
+      "text": "காலை உணவுப் பெட்டி"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/0/title",
+      "text": "மசாலா தோசை"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/0/description",
+      "text": "உருளைக்கிழங்கு மசாலா நிரப்பிய மொறுமொறு தோசையுடன் சாம்பார் மற்றும் இரு வகை சட்னி."
+    },
+    {
+      "locale": "ta",
+      "path": "/items/0/actions/0/label",
+      "text": "விசாரிக்க"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/1/title",
+      "text": "இரண்டு இட்லிகள்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/1/description",
+      "text": "சட்னி, சாம்பாருடன் இரண்டு இட்லிகள்."
+    },
+    {
+      "locale": "ta",
+      "path": "/items/1/actions/0/label",
+      "text": "விசாரிக்க"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/2/title",
+      "text": "ஃபில்டர் காபி"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/2/description",
+      "text": "பித்தளை டம்ளரில் வழங்கப்படும்."
+    },
+    {
+      "locale": "ta",
+      "path": "/items/2/actions/0/label",
+      "text": "விசாரிக்க"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/3/title",
+      "text": "காலை உணவுப் பெட்டி"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/3/description",
+      "text": "மினி தோசை, இட்லி, வடை"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/3/actions/0/label",
+      "text": "வாட்ஸ்அப்பில் ஆர்டர் செய்ய"
+    }
+  ]
+}
