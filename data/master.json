@@ -1,7 +1,7 @@
 {
   "product": "KALLAH VCard",
   "document_kind": "profile_reference_catalog",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "selector": {
     "inputs": [
       "PROFILE_TYPE",
@@ -48,7 +48,8 @@
       "post links, product information, prices, descriptions, CTA links and dates",
       "profile photo and banner URL references and alt text",
       "chosen template_id",
-      "record revision and publication status"
+      "record revision and publication status",
+      "brand colour, logo and item artwork links with alt text, review link, category section, event times and venue"
     ],
     "public_read_model": "A.json",
     "external_media_only": true,
@@ -67,7 +68,7 @@
     "draft_and_preview_visibility": "private"
   },
   "projection": {
-    "schema_version": "2.1.0",
+    "schema_version": "2.2.0",
     "document": "A.json",
     "min_public_identity": [
       "card_id",
@@ -131,7 +132,10 @@
       "tags",
       "days",
       "time",
-      "profession text/list/rows values"
+      "profession text/list/rows values",
+      "logo_alt",
+      "image_alt",
+      "venue"
     ],
     "private_keys_excluded": [
       "access_token",
@@ -144,7 +148,10 @@
       "professions",
       "template_index",
       "storage",
-      "public_card_schema"
+      "public_card_schema",
+      "section_library",
+      "template_plan",
+      "authoring"
     ],
     "preview_defaults": {
       "role_id": "main",
@@ -191,14 +198,17 @@
       "collection": "categories",
       "share": "permalink",
       "social.*": "common.social_links[].platform",
-      "other": "effective_role_answer"
+      "other": "effective_role_answer",
+      "review": "common.review_url"
     },
     "template_registry": "templates/catalog.json",
     "compatibility": {
       "source": "primary_role_id -> roles[].profession_id",
       "match": "entries[].matches contains profession_id",
       "preview": "reference or ready",
-      "customer": "ready"
+      "customer": "ready",
+      "target_ready_per_profession": 5,
+      "additional_roles": "Check role-specific sections with the combined card before offering a design. Never union unrelated verified lists."
     }
   },
   "profile_types": {
@@ -239,6 +249,26 @@
         "website",
         "map_url",
         "intro"
+      ],
+      "section_order": [
+        "identity",
+        "language",
+        "quick_connect",
+        "highlights",
+        "collections",
+        "showcase",
+        "enquiry",
+        "gallery",
+        "social",
+        "introduction",
+        "testimonials",
+        "location",
+        "documents",
+        "media",
+        "events",
+        "achievements",
+        "experience",
+        "custom"
       ]
     },
     "PROFESSIONAL": {
@@ -275,6 +305,26 @@
         "website",
         "map_url",
         "intro"
+      ],
+      "section_order": [
+        "identity",
+        "language",
+        "quick_connect",
+        "introduction",
+        "experience",
+        "enquiry",
+        "showcase",
+        "location",
+        "achievements",
+        "gallery",
+        "collections",
+        "testimonials",
+        "documents",
+        "social",
+        "media",
+        "events",
+        "highlights",
+        "custom"
       ]
     },
     "PUBLIC_PERSONALITY": {
@@ -309,6 +359,26 @@
         "website",
         "map_url",
         "intro"
+      ],
+      "section_order": [
+        "identity",
+        "language",
+        "quick_connect",
+        "social",
+        "highlights",
+        "media",
+        "collections",
+        "showcase",
+        "introduction",
+        "events",
+        "gallery",
+        "achievements",
+        "enquiry",
+        "experience",
+        "location",
+        "documents",
+        "testimonials",
+        "custom"
       ]
     },
     "ORGANIZATION": {
@@ -348,6 +418,26 @@
         "website",
         "map_url",
         "intro"
+      ],
+      "section_order": [
+        "identity",
+        "language",
+        "quick_connect",
+        "introduction",
+        "highlights",
+        "events",
+        "showcase",
+        "collections",
+        "enquiry",
+        "location",
+        "documents",
+        "gallery",
+        "social",
+        "media",
+        "achievements",
+        "experience",
+        "testimonials",
+        "custom"
       ]
     }
   },
@@ -369,7 +459,11 @@
       "profile_alt",
       "banner_url",
       "banner_alt",
-      "hours"
+      "hours",
+      "logo_url",
+      "logo_alt",
+      "brand_color",
+      "review_url"
     ],
     "role_identity": [
       "title",
@@ -394,7 +488,9 @@
     "fields_only_once": true,
     "media_inputs": [
       "profile_url",
-      "banner_url"
+      "banner_url",
+      "logo_url",
+      "items[].image_url"
     ],
     "multi_role": true,
     "field_dictionary": {
@@ -529,6 +625,38 @@
         "en": "General opening hours",
         "ta": "பொதுவான நேரம்"
       }
+    },
+    "logo_url": {
+      "input": "url",
+      "label": {
+        "en": "Logo URL",
+        "ta": "இலச்சினை இணைப்பு"
+      },
+      "optional": true
+    },
+    "logo_alt": {
+      "input": "text",
+      "label": {
+        "en": "Logo description",
+        "ta": "இலச்சினை விளக்கம்"
+      },
+      "optional": true
+    },
+    "brand_color": {
+      "input": "color",
+      "label": {
+        "en": "Brand colour",
+        "ta": "அடையாள நிறம்"
+      },
+      "optional": true
+    },
+    "review_url": {
+      "input": "url",
+      "label": {
+        "en": "Official review link",
+        "ta": "மதிப்புரை இணைப்பு"
+      },
+      "optional": true
     }
   },
   "role_identity_fields": {
@@ -1310,7 +1438,11 @@
         "Shop",
         "Retail store",
         "Grocery",
-        "Small business"
+        "Small business",
+        "Jewellery Shop",
+        "Jewelry Store",
+        "Jewellery",
+        "நகைக்கடை"
       ],
       "primary_anchor": {
         "target": "categories",
@@ -1563,7 +1695,11 @@
         "Textile Shop",
         "Clothing Store",
         "Textile Showroom",
-        "Boutique"
+        "Boutique",
+        "Saree Shop",
+        "Saree Business",
+        "Silk Sarees",
+        "சேலைக் கடை"
       ],
       "primary_anchor": {
         "target": "categories",
@@ -1684,7 +1820,8 @@
         "Software Company",
         "Software",
         "IT Company",
-        "Tech Startup"
+        "Tech Startup",
+        "Software Services"
       ],
       "primary_anchor": {
         "target": "categories",
@@ -3422,7 +3559,14 @@
     ],
     "many_to_many": true,
     "member_role_scope": "role_ids",
-    "label_dictionary": "ui_labels"
+    "label_dictionary": "ui_labels",
+    "section": "categories[].section",
+    "external_artwork": [
+      "items[].image_url",
+      "items[].image_alt"
+    ],
+    "event_details": "items[].event",
+    "item_enquiry": "resolved role WhatsApp + item title and public link, never auto-send"
   },
   "social_platforms": [
     "instagram",
@@ -3595,6 +3739,10 @@
     "share": {
       "en": "Share",
       "ta": "பகிர்"
+    },
+    "review": {
+      "en": "Write a review",
+      "ta": "மதிப்புரை எழுதுங்கள்"
     }
   },
   "ui_labels": {
@@ -3765,6 +3913,665 @@
     "copy_link": {
       "en": "Copy link",
       "ta": "இணைப்பை நகலெடு"
+    },
+    "image_url": {
+      "en": "External image URL",
+      "ta": "படத்தின் இணைப்பு"
+    },
+    "image_alt": {
+      "en": "Image description",
+      "ta": "பட விளக்கம்"
+    },
+    "section": {
+      "en": "Section",
+      "ta": "பகுதி"
+    },
+    "starts_at": {
+      "en": "Starts",
+      "ta": "தொடக்கம்"
+    },
+    "ends_at": {
+      "en": "Ends",
+      "ta": "முடிவு"
+    },
+    "venue": {
+      "en": "Venue",
+      "ta": "இடம்"
+    },
+    "enquire_item": {
+      "en": "Enquire about this",
+      "ta": "இதைப் பற்றி விசாரிக்க"
+    },
+    "search": {
+      "en": "Search",
+      "ta": "தேடுக"
+    },
+    "no_results": {
+      "en": "No matching items",
+      "ta": "பொருத்தமான பதிவுகள் இல்லை"
+    }
+  },
+  "authoring": {
+    "plan": "PLAN.md",
+    "image_prompt": "prompts/image.md",
+    "website_prompt": "prompts/website.md",
+    "section_order": "Start with the primary family. Promote design focus. Include relevant secondary role content. Omit empty sections, merge duplicate items by ID and respect saved user order.",
+    "category_routing": "Use categories[].section if supplied, otherwise choose by content and role. Filters use ordered category item_ids. Never show an item twice in the same view.",
+    "language": "Use default_locale. Offer only complete translations for the card and UI. Spoken languages do not indicate translation availability.",
+    "demo": "Use fictional seeds only for an example, then tailor all visible text. A seed is not a finished image brief.",
+    "live": "Bind one validated card. Omit unsupported controls. Customer media is external. Never fill a blank from a previous profile or demo.",
+    "controls": "Only use supported actions. Provider embeds load on request. Keep direct links and details available. Respect reduced motion and keyboard access."
+  },
+  "section_library": {
+    "identity": {
+      "label": {
+        "en": "Identity",
+        "ta": "அடையாளம்"
+      },
+      "sources": [
+        "common.name",
+        "common.headline",
+        "common.location",
+        "common.profile_url",
+        "common.banner_url",
+        "common.logo_url",
+        "common.brand_color",
+        "roles[].title",
+        "roles[].company",
+        "roles[].position",
+        "roles[].contact_name"
+      ],
+      "display": "Lead with the person or brand and primary role. Use typography or initials if art is absent. Use the accent only with readable contrast."
+    },
+    "quick_connect": {
+      "label": {
+        "en": "Quick contact",
+        "ta": "உடனடி தொடர்பு"
+      },
+      "sources": [
+        "roles[].actions",
+        "roles[].phone",
+        "roles[].whatsapp",
+        "roles[].email",
+        "common.phone",
+        "common.whatsapp",
+        "common.email",
+        "common.website"
+      ],
+      "display": "Prioritise Save Contact and the best supported next action. Share the public URL only. Collapse a sparse row."
+    },
+    "social": {
+      "label": {
+        "en": "Social channels",
+        "ta": "சமூக ஊடகங்கள்"
+      },
+      "sources": [
+        "common.social_links"
+      ],
+      "display": "Use labelled icons for the selected role and shared channels. Show additional channels under More."
+    },
+    "introduction": {
+      "label": {
+        "en": "About",
+        "ta": "அறிமுகம்"
+      },
+      "sources": [
+        "common.about",
+        "roles[].intro",
+        "answers.mission",
+        "answers.vision",
+        "answers.founders"
+      ],
+      "display": "Use one concrete introduction. Combine overlapping about, purpose and role text."
+    },
+    "showcase": {
+      "label": {
+        "en": "Selected work",
+        "ta": "சிறப்புத் தொகுப்பு"
+      },
+      "sources": [
+        "categories[].featured_item_id",
+        "categories[].item_ids",
+        "items[].title",
+        "items[].description",
+        "items[].facts",
+        "items[].price",
+        "items[].actions",
+        "items[].image_url",
+        "answers.offerings",
+        "answers.services",
+        "answers.projects",
+        "answers.programs"
+      ],
+      "display": "Lead with a product, service, project or programme and one clear action. Keep units and zero prices. Show native content without a provider."
+    },
+    "collections": {
+      "label": {
+        "en": "Collections",
+        "ta": "தொகுப்புகள்"
+      },
+      "sources": [
+        "categories[].title",
+        "categories[].layout",
+        "categories[].item_ids",
+        "categories[].role_ids",
+        "categories[].section",
+        "items[].tags"
+      ],
+      "display": "Keep owner order. Derive All only when useful and absent. No empty filters. Search long lists, reset filters and handle zero results."
+    },
+    "media": {
+      "label": {
+        "en": "Posts and videos",
+        "ta": "பதிவுகளும் காணொளிகளும்"
+      },
+      "sources": [
+        "items[].url",
+        "items[].display",
+        "items[].description",
+        "items[].kind",
+        "answers.channel_url",
+        "answers.playlist_url",
+        "answers.showreel_url"
+      ],
+      "display": "For public post, reel and video links use the provider rules. Retain original link, author text and actions if unavailable. Never mirror media."
+    },
+    "highlights": {
+      "label": {
+        "en": "Highlights",
+        "ta": "சிறப்புச் செய்திகள்"
+      },
+      "sources": [
+        "categories[].featured_item_id",
+        "items[].published_on",
+        "items[].expires_on",
+        "answers.offer_terms",
+        "answers.notices",
+        "answers.featured_url"
+      ],
+      "display": "Feature a current offer, notice or featured story. Exclude unpublished or expired entries across all views."
+    },
+    "experience": {
+      "label": {
+        "en": "Experience and skills",
+        "ta": "அனுபவமும் திறன்களும்"
+      },
+      "sources": [
+        "answers.experience",
+        "answers.education",
+        "answers.skills",
+        "answers.credentials",
+        "answers.registration",
+        "answers.history",
+        "answers.specialties",
+        "answers.since"
+      ],
+      "display": "Render relevant facts or a dated timeline. Never invent dates, professional licences or verified badges."
+    },
+    "achievements": {
+      "label": {
+        "en": "Milestones",
+        "ta": "சாதனைகள்"
+      },
+      "sources": [
+        "answers.achievements",
+        "answers.projects",
+        "items[].kind",
+        "items[].facts"
+      ],
+      "display": "Use documented milestones and completed projects. Skip unsupported awards, counts and rankings."
+    },
+    "gallery": {
+      "label": {
+        "en": "Gallery",
+        "ta": "படத்தொகுப்பு"
+      },
+      "sources": [
+        "items[].image_url",
+        "items[].image_alt",
+        "items[].url",
+        "items[].kind",
+        "answers.portfolio_url"
+      ],
+      "display": "Use approved external photos with alt text or links to the original gallery. For zoom, include close, previous and next controls."
+    },
+    "testimonials": {
+      "label": {
+        "en": "Reviews",
+        "ta": "மதிப்புரைகள்"
+      },
+      "sources": [
+        "common.review_url",
+        "items[].kind",
+        "items[].description",
+        "items[].facts",
+        "items[].url"
+      ],
+      "display": "Use approved testimonial text and attribution only. An official review link works independently. Do not manufacture ratings."
+    },
+    "enquiry": {
+      "label": {
+        "en": "Enquiries",
+        "ta": "விசாரிக்க"
+      },
+      "sources": [
+        "roles[].whatsapp",
+        "common.whatsapp",
+        "common.email",
+        "items[].actions",
+        "answers.consult_url",
+        "answers.order_url",
+        "answers.demo_url",
+        "answers.collab_email",
+        "answers.admissions_url",
+        "answers.membership_url"
+      ],
+      "display": "Use a booking, admission, volunteering, collaboration or product enquiry link as appropriate. Prefill item context on WhatsApp. Never auto-submit or imply confirmation."
+    },
+    "events": {
+      "label": {
+        "en": "Events",
+        "ta": "நிகழ்வுகள்"
+      },
+      "sources": [
+        "items[].event",
+        "items[].actions",
+        "answers.events",
+        "answers.batches",
+        "answers.visiting",
+        "answers.posting_schedule"
+      ],
+      "display": "Use timezone-aware event start and end, venue and directions when present. Publication dates and event dates have distinct meanings."
+    },
+    "location": {
+      "label": {
+        "en": "Visit and hours",
+        "ta": "முகவரியும் நேரமும்"
+      },
+      "sources": [
+        "common.location",
+        "common.address",
+        "common.map_url",
+        "common.hours",
+        "roles[].location",
+        "roles[].map_url",
+        "answers.areas",
+        "answers.branches",
+        "answers.clinic_locations",
+        "answers.availability",
+        "answers.delivery"
+      ],
+      "display": "Show relevant hours, service areas and branch-specific contact or directions. Hide empty maps."
+    },
+    "documents": {
+      "label": {
+        "en": "Documents",
+        "ta": "ஆவணங்கள்"
+      },
+      "sources": [
+        "items[].kind",
+        "items[].url",
+        "answers.catalog_url",
+        "answers.menu_url",
+        "answers.resume_url",
+        "answers.media_kit_url",
+        "answers.publications"
+      ],
+      "display": "Link to the public brochure, price list, menu, resume or document. Distinguish opening a link from a supported download."
+    },
+    "language": {
+      "label": {
+        "en": "Language",
+        "ta": "மொழி"
+      },
+      "sources": [
+        "default_locale",
+        "translations[].locale",
+        "translations[].path",
+        "translations[].text",
+        "common.languages"
+      ],
+      "display": "Use translated navigation, filters, dialogs, controls and content. Keep the chosen role and filter. Spoken languages can be shown separately."
+    },
+    "custom": {
+      "label": {
+        "en": "More information",
+        "ta": "மேலும் தகவல்கள்"
+      },
+      "sources": [
+        "custom_sections[].heading",
+        "custom_sections[].text",
+        "custom_sections[].bullets",
+        "custom_sections[].rows",
+        "custom_sections[].role_ids",
+        "custom_sections[].layout"
+      ],
+      "display": "Use author headings. Support article, list, timeline and accordion. Include remaining eligible role fields through field_meta. Never inject raw HTML."
+    }
+  },
+  "template_plan": {
+    "designs_per_family": 5,
+    "target_designs": 20,
+    "tracking": "Planning only. Read actual status and matches from templates/catalog.json. An absent ID has no site. Check each profession separately before publishing a match.",
+    "first_wave": [
+      "t007",
+      "t014",
+      "t005",
+      "t018",
+      "t008",
+      "t004",
+      "t010",
+      "t020",
+      "t015",
+      "t019"
+    ],
+    "designs": {
+      "t001": {
+        "name": "Royal Boutique",
+        "profile_type": "BUSINESS",
+        "subject": "Saree boutique",
+        "professions": [
+          "textile"
+        ],
+        "focus": [
+          "showcase",
+          "collections",
+          "gallery"
+        ],
+        "composition": "Luxury fashion cover, bridal feature and paired swatches.",
+        "interaction": "Collection tabs and fabric details"
+      },
+      "t002": {
+        "name": "Artisan Store",
+        "profile_type": "BUSINESS",
+        "subject": "Artisan bakery",
+        "professions": [
+          "bakery"
+        ],
+        "focus": [
+          "collections",
+          "showcase",
+          "location"
+        ],
+        "composition": "Centred brand on a coffee table, scalloped menu, wide cake feature and compact pastry rows.",
+        "interaction": "Menu filters and item enquiry"
+      },
+      "t003": {
+        "name": "Retro Pop",
+        "profile_type": "BUSINESS",
+        "subject": "Second bakery direction",
+        "professions": [
+          "bakery"
+        ],
+        "focus": [
+          "collections",
+          "highlights",
+          "showcase"
+        ],
+        "composition": "Offset type and hand-held pastry, checkerboard trim, paired product tiles.",
+        "interaction": "Icon filters and gift details"
+      },
+      "t004": {
+        "name": "Modern Marketplace",
+        "profile_type": "BUSINESS",
+        "subject": "Restaurant",
+        "professions": [
+          "restaurant"
+        ],
+        "focus": [
+          "collections",
+          "showcase",
+          "enquiry"
+        ],
+        "composition": "Compact shop header, search strip, category rail and comparable menu tiles.",
+        "interaction": "Live menu filtering and a dish detail sheet with contextual enquiry"
+      },
+      "t005": {
+        "name": "Luxury Showroom",
+        "profile_type": "BUSINESS",
+        "subject": "Jewellery shop",
+        "professions": [
+          "business_owner"
+        ],
+        "focus": [
+          "gallery",
+          "showcase",
+          "enquiry"
+        ],
+        "composition": "Full-bleed editorial photography, quiet typography and a horizontal collection.",
+        "interaction": "Swipe with arrow controls and an accessible close-up viewer"
+      },
+      "t006": {
+        "name": "Executive Profile",
+        "profile_type": "PROFESSIONAL",
+        "subject": "Auditor",
+        "professions": [
+          "auditor"
+        ],
+        "focus": [
+          "experience",
+          "documents",
+          "enquiry"
+        ],
+        "composition": "Formal portrait, aligned credentials column and a precise service index.",
+        "interaction": "Expandable services and consultation links"
+      },
+      "t007": {
+        "name": "Expert Consultation",
+        "profile_type": "PROFESSIONAL",
+        "subject": "Doctor + YouTuber",
+        "professions": [
+          "doctor",
+          "youtuber"
+        ],
+        "focus": [
+          "experience",
+          "location",
+          "enquiry",
+          "media"
+        ],
+        "composition": "Compact clinician portrait, readable practice hours, consultation panel and an education series.",
+        "interaction": "Clinic selector and separate video collection with click-to-load previews"
+      },
+      "t008": {
+        "name": "Creative Portfolio",
+        "profile_type": "PROFESSIONAL",
+        "subject": "Wedding photographer",
+        "professions": [
+          "photographer"
+        ],
+        "focus": [
+          "gallery",
+          "showcase",
+          "enquiry"
+        ],
+        "composition": "Asymmetric photo essay, project index and case-study spreads.",
+        "interaction": "Project filters, keyboard gallery and package enquiry"
+      },
+      "t009": {
+        "name": "Professional Journey",
+        "profile_type": "PROFESSIONAL",
+        "subject": "Engineer",
+        "professions": [
+          "engineer"
+        ],
+        "focus": [
+          "experience",
+          "achievements",
+          "documents"
+        ],
+        "composition": "Vertical career timeline with year markers and project excerpts.",
+        "interaction": "Expand milestones and open a portfolio link"
+      },
+      "t010": {
+        "name": "Modern Personal Brand",
+        "profile_type": "PROFESSIONAL",
+        "subject": "DnA Techy Solutions professional representative",
+        "professions": [
+          "personal_brand",
+          "software_company"
+        ],
+        "focus": [
+          "experience",
+          "showcase",
+          "enquiry"
+        ],
+        "composition": "Representative-led modular grid with one identity tile, service tiles and a featured project.",
+        "interaction": "Keyboard-friendly case-study panels and a demo enquiry"
+      },
+      "t011": {
+        "name": "Celebrity Cover",
+        "profile_type": "PUBLIC_PERSONALITY",
+        "subject": "Artist",
+        "professions": [
+          "artist"
+        ],
+        "focus": [
+          "gallery",
+          "achievements",
+          "social"
+        ],
+        "composition": "Portrait-led full-cover composition with a compact credits strip and release spotlight.",
+        "interaction": "Showreel trigger and accessible credit panels"
+      },
+      "t012": {
+        "name": "Social Universe",
+        "profile_type": "PUBLIC_PERSONALITY",
+        "subject": "Influencer",
+        "professions": [
+          "influencer"
+        ],
+        "focus": [
+          "social",
+          "media",
+          "gallery"
+        ],
+        "composition": "Compact creator masthead, circular channel shortcuts and a square media grid.",
+        "interaction": "Platform filters and original post links"
+      },
+      "t013": {
+        "name": "Digital Magazine",
+        "profile_type": "PUBLIC_PERSONALITY",
+        "subject": "Journalist",
+        "professions": [
+          "journalist"
+        ],
+        "focus": [
+          "highlights",
+          "media",
+          "documents"
+        ],
+        "composition": "Editorial masthead, lead article, numbered interviews and publication archive.",
+        "interaction": "Topic index and readable story expansion"
+      },
+      "t014": {
+        "name": "Public Leadership",
+        "profile_type": "PUBLIC_PERSONALITY",
+        "subject": "Political supporter + influencer",
+        "professions": [
+          "political_supporter",
+          "influencer"
+        ],
+        "focus": [
+          "highlights",
+          "events",
+          "media",
+          "enquiry"
+        ],
+        "composition": "Personal-capacity statement, neighbourhood field notes, community calendar and social dispatches.",
+        "interaction": "Local topic tabs and event details. Keep supporter and officeholder distinct"
+      },
+      "t015": {
+        "name": "Creator Studio",
+        "profile_type": "PUBLIC_PERSONALITY",
+        "subject": "Travel vlogger",
+        "professions": [
+          "youtuber"
+        ],
+        "focus": [
+          "media",
+          "collections",
+          "social"
+        ],
+        "composition": "Wide episode feature, episode chapters, horizontal playlists and channel identity.",
+        "interaction": "Click-to-load video, playlist controls and collaboration link"
+      },
+      "t016": {
+        "name": "Institutional Classic",
+        "profile_type": "ORGANIZATION",
+        "subject": "College",
+        "professions": [
+          "college"
+        ],
+        "focus": [
+          "introduction",
+          "documents",
+          "location"
+        ],
+        "composition": "Structured header, campus panorama, department index and information columns.",
+        "interaction": "Accessible section navigation and prospectus links"
+      },
+      "t017": {
+        "name": "Community Connect",
+        "profile_type": "ORGANIZATION",
+        "subject": "Association",
+        "professions": [
+          "association"
+        ],
+        "focus": [
+          "events",
+          "highlights",
+          "enquiry"
+        ],
+        "composition": "Member bulletin, upcoming activities and a committee directory.",
+        "interaction": "Month grouping and membership enquiry"
+      },
+      "t018": {
+        "name": "Education Hub",
+        "profile_type": "ORGANIZATION",
+        "subject": "School",
+        "professions": [
+          "school"
+        ],
+        "focus": [
+          "showcase",
+          "highlights",
+          "enquiry"
+        ],
+        "composition": "Campus story, learning-stage navigation, facilities strip and admissions panel.",
+        "interaction": "Programme filters, notices and admissions link"
+      },
+      "t019": {
+        "name": "Heritage & Culture",
+        "profile_type": "ORGANIZATION",
+        "subject": "Temple",
+        "professions": [
+          "religious_institution"
+        ],
+        "focus": [
+          "location",
+          "events",
+          "gallery"
+        ],
+        "composition": "Architectural framing, visiting hours, festival calendar and heritage photo essay.",
+        "interaction": "Schedule expansion and gallery navigation"
+      },
+      "t020": {
+        "name": "Impact Foundation",
+        "profile_type": "ORGANIZATION",
+        "subject": "NGO or trust",
+        "professions": [
+          "ngo"
+        ],
+        "focus": [
+          "introduction",
+          "showcase",
+          "achievements",
+          "enquiry"
+        ],
+        "composition": "Mission statement, project stories, documented outcomes and volunteering panel.",
+        "interaction": "Project details and volunteer registration link"
+      }
     }
   },
   "public_card_schema": {
@@ -3773,7 +4580,10 @@
     "type": "object",
     "properties": {
       "schema_version": {
-        "const": "2.1.0"
+        "enum": [
+          "2.1.0",
+          "2.2.0"
+        ]
       },
       "card_id": {
         "$ref": "#/$defs/id"
@@ -4071,12 +4881,30 @@
               "$ref": "#/$defs/schedule"
             },
             "minItems": 1
+          },
+          "logo_url": {
+            "$ref": "#/$defs/url"
+          },
+          "logo_alt": {
+            "$ref": "#/$defs/short_text"
+          },
+          "brand_color": {
+            "type": "string",
+            "pattern": "^#[0-9a-fA-F]{6}$"
+          },
+          "review_url": {
+            "$ref": "#/$defs/url"
           }
         },
         "additionalProperties": false,
         "required": [
           "name"
-        ]
+        ],
+        "dependentRequired": {
+          "logo_url": [
+            "logo_alt"
+          ]
+        }
       },
       "answers": {
         "type": "object",
@@ -5043,7 +5871,8 @@
                 "admissions_url",
                 "custom_action_url",
                 "collection",
-                "share"
+                "share",
+                "review"
               ]
             },
             "uniqueItems": true,
@@ -5306,6 +6135,18 @@
           },
           "featured_item_id": {
             "$ref": "#/$defs/id"
+          },
+          "section": {
+            "enum": [
+              "showcase",
+              "media",
+              "highlights",
+              "achievements",
+              "gallery",
+              "testimonials",
+              "events",
+              "documents"
+            ]
           }
         },
         "additionalProperties": false,
@@ -5389,7 +6230,11 @@
               "event",
               "document",
               "offer",
-              "other"
+              "other",
+              "photo",
+              "testimonial",
+              "notice",
+              "achievement"
             ]
           },
           "url": {
@@ -5445,6 +6290,15 @@
           "expires_on": {
             "type": "string",
             "format": "date"
+          },
+          "image_url": {
+            "$ref": "#/$defs/url"
+          },
+          "image_alt": {
+            "$ref": "#/$defs/short_text"
+          },
+          "event": {
+            "$ref": "#/$defs/event_details"
           }
         },
         "additionalProperties": false,
@@ -5482,6 +6336,16 @@
               "required": [
                 "price"
               ]
+            },
+            {
+              "required": [
+                "image_url"
+              ]
+            },
+            {
+              "required": [
+                "event"
+              ]
             }
           ]
         },
@@ -5489,7 +6353,68 @@
           "required": [
             "url"
           ]
-        }
+        },
+        "dependentRequired": {
+          "image_url": [
+            "image_alt"
+          ],
+          "image_alt": [
+            "image_url"
+          ]
+        },
+        "allOf": [
+          {
+            "if": {
+              "required": [
+                "event"
+              ]
+            },
+            "then": {
+              "properties": {
+                "kind": {
+                  "const": "event"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "photo"
+                }
+              }
+            },
+            "then": {
+              "anyOf": [
+                {
+                  "required": [
+                    "url"
+                  ]
+                },
+                {
+                  "required": [
+                    "image_url"
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "testimonial"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "description"
+              ]
+            }
+          }
+        ]
       },
       "lang": {
         "type": "string",
@@ -5565,6 +6490,127 @@
         "minLength": 1,
         "maxLength": 180,
         "pattern": "\\S"
+      },
+      "event_details": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "starts_at"
+        ],
+        "properties": {
+          "starts_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "ends_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "venue": {
+            "$ref": "#/$defs/short_text"
+          },
+          "map_url": {
+            "$ref": "#/$defs/url"
+          }
+        }
+      }
+    },
+    "if": {
+      "properties": {
+        "schema_version": {
+          "const": "2.1.0"
+        }
+      }
+    },
+    "then": {
+      "properties": {
+        "common": {
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "brand_color"
+                ]
+              },
+              {
+                "required": [
+                  "review_url"
+                ]
+              },
+              {
+                "required": [
+                  "logo_url"
+                ]
+              },
+              {
+                "required": [
+                  "logo_alt"
+                ]
+              }
+            ]
+          }
+        },
+        "categories": {
+          "items": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "section"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        "roles": {
+          "items": {
+            "properties": {
+              "actions": {
+                "not": {
+                  "contains": {
+                    "const": "review"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "items": {
+          "items": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "image_url"
+                  ]
+                },
+                {
+                  "required": [
+                    "image_alt"
+                  ]
+                },
+                {
+                  "required": [
+                    "event"
+                  ]
+                }
+              ]
+            },
+            "properties": {
+              "kind": {
+                "not": {
+                  "enum": [
+                    "photo",
+                    "testimonial",
+                    "notice",
+                    "achievement"
+                  ]
+                }
+              }
+            }
+          }
+        }
       }
     }
   },

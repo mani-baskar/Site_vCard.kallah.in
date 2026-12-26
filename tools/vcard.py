@@ -1,6 +1,7 @@
 """Manage fictional design records for the two v01 workflows."""
 import argparse
 from copy import deepcopy
+from datetime import datetime
 import json
 import re
 import shutil
@@ -39,6 +40,8 @@ JOBS = MASTER["professions"]
 TYPES = MASTER["profile_types"]
 SCHEMA = MASTER["public_card_schema"]
 VALIDATOR = Draft202012Validator(SCHEMA, format_checker=FormatChecker())
+PLAN = MASTER["template_plan"]
+DESIGNS = PLAN["designs"]
 
 
 def norm(value):
@@ -62,19 +65,24 @@ def eligible(key):
     return unique(job["ask"] + TYPES[job["profile_type"]]["ask"])
 
 
-def project(key, tid):
-    """Seed exactly one role. Actual customer data must never be filled from a seed."""
-    seed = MASTER["preview_data"][key]
+def draft_role(key, role_id, answers, identity):
     job = JOBS[key]
     family = TYPES[job["profile_type"]]
-    fields = [k for k in eligible(key) if k in seed["answers"]]
-    require(set(fields) == set(seed["answers"]), f"Unexpected seed fields in {key}")
-    role = dict(seed["role"], id="main", profile_type=job["profile_type"],
+    fields = [k for k in eligible(key) if k in answers]
+    return dict(identity, id=role_id, profile_type=job["profile_type"],
                 profession_id=key, field_ids=fields,
                 highlights=[k for k in job["highlight_first"] if k in fields],
                 actions=unique(job["action_priority"] + family["actions"] + ["collection", "share"]),
                 collection_label=job["primary_anchor"]["label"])
-    card = dict(schema_version=MASTER["version"], template_id=tid, card_id="preview_" + tid,
+
+
+def project(key, tid, secondary=()):
+    """Use one fictional identity. Secondary roles never import another person's data."""
+    seed = MASTER["preview_data"][key]
+    role = draft_role(key, "main", seed["answers"], seed["role"])
+    fields = role["field_ids"]
+    require(set(fields) == set(seed["answers"]), f"Unexpected seed fields in {key}")
+    card = dict(schema_version=MASTER["projection"]["schema_version"], template_id=tid, card_id="preview_" + tid,
                 default_locale="en", common=seed["common"], roles=[role], primary_role_id="main",
                 answers=seed["answers"], field_meta={k: MASTER["profession_fields"][k] for k in fields},
                 categories=seed["categories"], items=seed["items"],
@@ -82,7 +90,18 @@ def project(key, tid):
                 translations=[dict(locale=lang, path=path, text=text)
                               for lang, entries in seed.get("translation_texts", {}).items()
                               for path, text in entries.items()])
-    return deepcopy(card)
+    for job_id in unique(secondary):
+        if job_id == key:
+            continue
+        job = JOBS[job_id]
+        card["roles"].append(draft_role(job_id, job_id, card["answers"], {"title": job["title"]["en"]}))
+        card["translations"].append(dict(locale="ta", path=f"/roles/{len(card['roles'])-1}/title",
+                                         text=job["title"]["ta"]))
+    card = deepcopy(card)
+    if len(card["roles"]) > 1:
+        for group in card["categories"]:
+            group["role_ids"] = ["main"]
+    return card
 
 
 def ids(rows):
@@ -123,6 +142,11 @@ def validate(card):
     require(linked == items, "Missing or unassigned items")
     for item in card["items"]:
         require(item.get("published_on", "") <= item.get("expires_on", "9999-12-31"), "Invalid dates")
+        event = item.get("event", {})
+        if "ends_at" in event:
+            start, end = (datetime.fromisoformat(event[k].replace("Z", "+00:00"))
+                          for k in ("starts_at", "ends_at"))
+            require(start.tzinfo and end.tzinfo and start <= end, "Invalid event time range")
     for tr in card.get("translations", []):
         target = card
         for key in tr["path"][1:].split("/"):
@@ -245,8 +269,61 @@ def check_entry(entry):
         check_html(folder, card)
 
 
+def check_plan():
+    sections = MASTER["section_library"]
+    require(MASTER["version"] == MASTER["projection"]["schema_version"], "Schema version mismatch")
+    require(set(MASTER["common_fields"]) == set(SCHEMA["$defs"]["common"]["properties"]),
+            "Common fields and card schema differ")
+    for name, section in sections.items():
+        for path in section["sources"]:
+            node = SCHEMA
+            for part in path.split("."):
+                if "$ref" in node:
+                    node = SCHEMA["$defs"][node["$ref"].split("/")[-1]]
+                node = node["properties"].get(part.removesuffix("[]"))
+                require(node is not None, f"Unknown {name} source: {path}")
+                if part.endswith("[]"):
+                    node = node["items"]
+    require(len(DESIGNS) == PLAN["target_designs"], "Wrong design count")
+    require(set(PLAN["first_wave"]) <= DESIGNS.keys() and
+            PLAN["first_wave"] == unique(PLAN["first_wave"]), "Invalid plan priority")
+    for family, definition in TYPES.items():
+        order = definition["section_order"]
+        require(set(order) == sections.keys() and len(order) == len(sections), family)
+        require(sum(d["profile_type"] == family for d in DESIGNS.values()) ==
+                PLAN["designs_per_family"], f"Wrong design count for {family}")
+    for tid, design in DESIGNS.items():
+        primary, *others = design["professions"]
+        require(JOBS[primary]["profile_type"] == design["profile_type"], tid)
+        require(set(design["focus"]) <= sections.keys(), tid)
+        validate(project(primary, tid, others))
+
+
+def show_plan(entries, tid):
+    current = {e["id"]: e["status"] for e in entries}
+    if tid:
+        design = DESIGNS[tid]
+        return dict(id=tid, status=current.get(tid, "planned"), **design,
+                    ask={key: eligible(key) for key in design["professions"]},
+                    sections={k: MASTER["section_library"][k] for k in design["focus"]})
+    order = unique(PLAN["first_wave"] + list(DESIGNS))
+    return [dict(id=k, name=DESIGNS[k]["name"], subject=DESIGNS[k]["subject"],
+                 status=current.get(k, "planned")) for k in order]
+
+
+def allocation(entries, plan):
+    used = ids(entries)
+    if plan != "extra":
+        require(plan not in used and not (TEMPLATES / plan).exists(),
+                f"{plan} already exists. Use a new ID for a variant.")
+        return plan
+    used.update(DESIGNS)
+    return "t%03d" % (max((int(key[1:]) for key in used), default=0) + 1)
+
+
 def check(catalog):
     Draft202012Validator.check_schema(SCHEMA)
+    check_plan()
     require(set(JOBS) == set(MASTER["preview_data"]), "Inconsistent presets")
     for key, j in JOBS.items():
         for alias in [key, *j["aliases"], *j["title"].values()]:
@@ -264,28 +341,37 @@ def main():
     cli = argparse.ArgumentParser(description=__doc__)
     commands = cli.add_subparsers(required=True, dest="cmd")
     commands.add_parser("check")
+    commands.add_parser("plan").add_argument("id", nargs="?", choices=DESIGNS)
     for name in ("draft", "match"):
         cmd = commands.add_parser(name)
         cmd.add_argument("category")
         cmd.add_argument("--type", choices=TYPES)
         if name == "draft":
             cmd.add_argument("output", type=Path)
+            cmd.add_argument("--plan", choices=[*DESIGNS, "extra"], default="extra")
+            cmd.add_argument("--also", action="append", default=[], help="Additional profession, repeatable")
         else:
             cmd.add_argument("--include-references", action="store_true")
     add = commands.add_parser("add")
     add.add_argument("card", type=Path)
     add.add_argument("image", type=Path)
     add.add_argument("--style", required=True)
+    add.add_argument("--plan", choices=[*DESIGNS, "extra"], default="extra")
     add.add_argument("--fits", action="append", default=[], help="Additional profession ID, repeatable")
     commands.add_parser("finish").add_argument("id")
     args = cli.parse_args()
     catalog = load(CATALOG)
     entries = catalog["entries"]
-    tid = "t%03d" % (max((int(e["id"][1:]) for e in entries), default=0) + 1)
-    if args.cmd == "draft":
+    if args.cmd in ("draft", "add"):
+        tid = allocation(entries, args.plan)
+        planned = DESIGNS[args.plan]["professions"] if args.plan in DESIGNS else []
+    if args.cmd == "plan":
+        print(json.dumps(show_plan(entries, args.id), ensure_ascii=False, indent=2))
+    elif args.cmd == "draft":
         key = resolve(args.category, args.type)
+        require(not planned or key == planned[0], "Choose the planned primary profession or --plan extra")
         require(not args.output.exists(), "Use a new scratch filename")
-        card = project(key, tid)
+        card = project(key, tid, planned[1:] + [resolve(x) for x in args.also])
         validate(card)
         save(args.output, card)
         print(tid, key, args.output)
@@ -297,6 +383,8 @@ def main():
         card = load(args.card)
         key = validate(card)
         require(card["template_id"] == tid, f"Next ID is {tid}. Update template_id and card_id first.")
+        require(not planned or (key == planned[0] and set(planned) <=
+                {r["profession_id"] for r in card["roles"]}), "Missing planned roles")
         ext, size = image_info(args.image)
         entry = dict(id=tid, status="reference", reference="reference."+ext, size=size,
                      source=key, style=args.style, matches=unique([key] + args.fits))
@@ -314,6 +402,7 @@ def main():
     elif args.cmd == "finish":
         entry = next((e for e in entries if e["id"] == args.id), None)
         require(entry is not None, "Unknown template")
+        require(entry["status"] == "reference", "Already ready. Use a fresh ID for another build.")
         entry["status"] = "ready"
         check(catalog)
         save(CATALOG, catalog)
