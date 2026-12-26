@@ -1,0 +1,428 @@
+{
+  "schema_version": "2.1.0",
+  "template_id": "t001",
+  "card_id": "preview_t001",
+  "default_locale": "en",
+  "common": {
+    "name": "Mayilthari Silks",
+    "headline": "Saree boutique",
+    "about": "At our Trichy boutique, we help you pair bridal silks, soft cottons and festive weaves with a blouse you’ll love.",
+    "location": "Trichy, Tamil Nadu",
+    "address": "Srirangam, Trichy",
+    "languages": [
+      "Tamil",
+      "English"
+    ],
+    "phone": "+12025550143",
+    "whatsapp": "+12025550143",
+    "email": "hello@mayilthari.example",
+    "map_url": "https://maps.example/mayilthari/srirangam",
+    "hours": [
+      {
+        "days": "Mon–Sat",
+        "time": "10 am–8 pm",
+        "timezone": "Asia/Kolkata"
+      }
+    ],
+    "social_links": [
+      {
+        "id": "instagram",
+        "platform": "instagram",
+        "label": "Instagram",
+        "url": "https://instagram.example/mayilthari"
+      },
+      {
+        "id": "facebook",
+        "platform": "facebook",
+        "label": "Facebook",
+        "url": "https://facebook.example/mayilthari"
+      },
+      {
+        "id": "youtube",
+        "platform": "youtube",
+        "label": "YouTube",
+        "url": "https://youtube.example/mayilthari"
+      },
+      {
+        "id": "pinterest",
+        "platform": "pinterest",
+        "label": "Pinterest",
+        "url": "https://pinterest.example/mayilthari"
+      }
+    ],
+    "profile_alt": "Gold peacock emblem of Mayilthari Silks",
+    "banner_alt": "A woman in a teal silk saree with a gold border overlooking Trichy Rockfort."
+  },
+  "roles": [
+    {
+      "title": "Saree boutique",
+      "id": "main",
+      "profile_type": "BUSINESS",
+      "profession_id": "textile",
+      "field_ids": [
+        "materials",
+        "offerings",
+        "features"
+      ],
+      "highlights": [
+        "materials"
+      ],
+      "actions": [
+        "save",
+        "call",
+        "whatsapp",
+        "collection",
+        "directions",
+        "email",
+        "share"
+      ],
+      "collection_label": {
+        "en": "The Saree Edit",
+        "ta": "சேலைத் தொகுப்பு"
+      }
+    }
+  ],
+  "primary_role_id": "main",
+  "answers": {
+    "materials": [
+      "Silk",
+      "Cotton"
+    ],
+    "offerings": [
+      "Bridal sarees",
+      "Cotton sarees",
+      "Festive sarees",
+      "Custom bridal embroidery"
+    ],
+    "features": [
+      "Blouse stitching",
+      "India-wide shipping"
+    ]
+  },
+  "field_meta": {
+    "materials": {
+      "input": "list",
+      "label": {
+        "en": "Materials or fabrics",
+        "ta": "பயன்படுத்தும் பொருட்கள்"
+      }
+    },
+    "offerings": {
+      "input": "list",
+      "label": {
+        "en": "Main offerings",
+        "ta": "முக்கிய தயாரிப்புகள் அல்லது சேவைகள்"
+      }
+    },
+    "features": {
+      "input": "list",
+      "label": {
+        "en": "Special features",
+        "ta": "தனிச்சிறப்புகள்"
+      }
+    }
+  },
+  "categories": [
+    {
+      "id": "all",
+      "title": "All",
+      "layout": "grid",
+      "item_ids": [
+        "ruby_kanjivaram",
+        "malli_cotton",
+        "mango_silk"
+      ],
+      "featured_item_id": "ruby_kanjivaram"
+    },
+    {
+      "id": "bridal",
+      "title": "Bridal",
+      "item_ids": [
+        "ruby_kanjivaram"
+      ]
+    },
+    {
+      "id": "cotton",
+      "title": "Cotton",
+      "item_ids": [
+        "malli_cotton"
+      ]
+    },
+    {
+      "id": "festive",
+      "title": "Festive",
+      "item_ids": [
+        "mango_silk"
+      ]
+    },
+    {
+      "id": "blouse_studio",
+      "title": "Blouse Studio",
+      "item_ids": [
+        "bridal_embroidery"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "ruby_kanjivaram",
+      "title": "Ruby Kanjivaram",
+      "kind": "product",
+      "display": "text",
+      "description": "A deep ruby silk saree with gold peacocks along the border and a contrasting green blouse piece.",
+      "price": {
+        "amount": 12800,
+        "currency": "INR",
+        "unit": "saree"
+      },
+      "actions": [
+        {
+          "label": "Enquire",
+          "url": "https://mayilthari.example/enquire/ruby_kanjivaram"
+        }
+      ]
+    },
+    {
+      "id": "malli_cotton",
+      "title": "Malli Cotton",
+      "kind": "product",
+      "display": "text",
+      "description": "Lilac checks",
+      "price": {
+        "amount": 1450,
+        "currency": "INR",
+        "unit": "saree"
+      },
+      "actions": [
+        {
+          "label": "Enquire",
+          "url": "https://mayilthari.example/enquire/malli_cotton"
+        }
+      ]
+    },
+    {
+      "id": "mango_silk",
+      "title": "Mango Silk",
+      "kind": "product",
+      "display": "text",
+      "description": "Pink border",
+      "price": {
+        "amount": 4900,
+        "currency": "INR",
+        "unit": "saree"
+      },
+      "actions": [
+        {
+          "label": "Enquire",
+          "url": "https://mayilthari.example/enquire/mango_silk"
+        }
+      ]
+    },
+    {
+      "id": "bridal_embroidery",
+      "title": "Custom bridal embroidery",
+      "kind": "service",
+      "display": "text",
+      "description": "Book a fitting for your bridal blouse at our Srirangam boutique.",
+      "actions": [
+        {
+          "label": "Book a fitting",
+          "url": "https://mayilthari.example/fitting/bridal_embroidery"
+        }
+      ]
+    }
+  ],
+  "custom_sections": [],
+  "translations": [
+    {
+      "locale": "ta",
+      "path": "/common/name",
+      "text": "மயில்தறி சில்க்ஸ்"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/headline",
+      "text": "சேலைக்கடை"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/about",
+      "text": "மணப்பட்டு முதல் மென்மையான பருத்திச் சேலைகள், விழாக்காலச் சேலைகள் வரை, உங்களுக்குப் பிடித்த சேலைக்கு ஏற்ற ரவிக்கையைத் தேர்ந்தெடுக்க எங்கள் திருச்சி கடையில் உதவுகிறோம்."
+    },
+    {
+      "locale": "ta",
+      "path": "/common/location",
+      "text": "திருச்சி, தமிழ்நாடு"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/address",
+      "text": "ஸ்ரீரங்கம், திருச்சி"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/hours/0/days",
+      "text": "திங்கள்–சனி"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/hours/0/time",
+      "text": "காலை 10 முதல் இரவு 8 வரை"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/profile_alt",
+      "text": "மயில்தறி சில்க்ஸின் தங்க நிற மயில் சின்னம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/banner_alt",
+      "text": "திருச்சி மலைக்கோட்டைப் பின்னணியில் தங்க ஜரிகையுடன் கூடிய மயில் நிறப் பட்டுச் சேலை அணிந்த பெண்."
+    },
+    {
+      "locale": "ta",
+      "path": "/roles/0/title",
+      "text": "சேலைக்கடை"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/materials/0",
+      "text": "பட்டு"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/materials/1",
+      "text": "பருத்தி"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/features/0",
+      "text": "ரவிக்கை தையல்"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/features/1",
+      "text": "இந்தியா முழுவதும் அனுப்புகிறோம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/offerings/0",
+      "text": "மணப்புடவைகள்"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/offerings/1",
+      "text": "பருத்திச் சேலைகள்"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/offerings/2",
+      "text": "விழாக்காலச் சேலைகள்"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/offerings/3",
+      "text": "மணப்பெண் ரவிக்கைக்கான சிறப்பு எம்பிராய்டரி"
+    },
+    {
+      "locale": "ta",
+      "path": "/categories/0/title",
+      "text": "அனைத்தும்"
+    },
+    {
+      "locale": "ta",
+      "path": "/categories/1/title",
+      "text": "திருமணம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/categories/2/title",
+      "text": "பருத்தி"
+    },
+    {
+      "locale": "ta",
+      "path": "/categories/3/title",
+      "text": "விழாக்கள்"
+    },
+    {
+      "locale": "ta",
+      "path": "/categories/4/title",
+      "text": "ரவிக்கைத் தையலகம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/0/title",
+      "text": "ரூபி காஞ்சிப் பட்டு"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/0/description",
+      "text": "அடர் சிவப்புப் பட்டுச் சேலையின் கரையில் தங்க மயில்கள். இதற்கு மாறுபட்ட பச்சை நிறத்தில் ரவிக்கைத் துணியும் உண்டு."
+    },
+    {
+      "locale": "ta",
+      "path": "/items/0/actions/0/label",
+      "text": "விவரம் கேட்க"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/0/price/unit",
+      "text": "சேலை"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/1/title",
+      "text": "மல்லி பருத்திச் சேலை"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/1/description",
+      "text": "இளஞ்சிவப்பு கலந்த ஊதா நிறக் கட்டங்கள்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/1/actions/0/label",
+      "text": "விவரம் கேட்க"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/1/price/unit",
+      "text": "சேலை"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/2/title",
+      "text": "மாம்பழ நிறப் பட்டு"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/2/description",
+      "text": "இளஞ்சிவப்புக் கரை"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/2/actions/0/label",
+      "text": "விவரம் கேட்க"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/2/price/unit",
+      "text": "சேலை"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/3/title",
+      "text": "மணப்பெண் ரவிக்கைக்கான சிறப்பு எம்பிராய்டரி"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/3/description",
+      "text": "மணப்பெண் ரவிக்கைக்கு அளவெடுக்க எங்கள் ஸ்ரீரங்கம் கடையில் நேரம் முன்பதிவு செய்யுங்கள்."
+    },
+    {
+      "locale": "ta",
+      "path": "/items/3/actions/0/label",
+      "text": "அளவெடுக்க நேரம் பதிவு செய்ய"
+    }
+  ]
+}

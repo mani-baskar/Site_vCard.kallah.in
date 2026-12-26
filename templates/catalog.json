@@ -1,1 +1,18 @@
-{"entries": []}
+{
+  "entries": [
+    {
+      "id": "t001",
+      "status": "reference",
+      "reference": "reference.png",
+      "size": [
+        724,
+        2172
+      ],
+      "source": "textile",
+      "style": "Rockfort fashion cover with a gold peacock wordmark, wine and ivory palette, split bridal feature, paired swatches and an embroidered studio banner above a Srirangam sketch",
+      "matches": [
+        "textile"
+      ]
+    }
+  ]
+}
