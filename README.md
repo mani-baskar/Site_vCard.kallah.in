@@ -1,2 +1,79 @@
-# Site_vCard.kallah.in
-Site_vCard.kallah.in
+# KALLAH VCard · v01
+
+ஒரு design-க்கு ஒரே ID. முதலில் முழுப் பக்க image உருவாக்கலாம். அதே ID-யைச் சொல்லி பிறகு website கட்டலாம். [Design பட்டியல்](templates/catalog.json) · [Master JSON](data/master.json)
+
+## ChatGPT-க்கு இரண்டு வரிகள் போதும்
+
+**புதிய image** · [Image prompt](prompts/image.md)
+
+```text
+https://github.com/mani-baskar/Site_vCard.kallah.in/tree/v01
+prompts/image.md படித்து Trichy travel vlogger-க்கு ஒரு premium full-page image உருவாக்கி v01-ல் சேமி.
+```
+
+**Website** · [Website prompt](prompts/website.md) · உதாரண ID-க்குப் பதிலாக image உருவாக்கும்போது கிடைத்த ID-யைக் கொடுக்கவும்.
+
+```text
+https://github.com/mani-baskar/Site_vCard.kallah.in/tree/v01
+prompts/website.md படித்து t001 image-க்கு matching website build பண்ணி mobile, tablet, desktop test செய்து v01-ல் சேமி.
+```
+
+GitHub write access தேவை. Image கட்டத்தில் website உருவாகாது. Website கட்டத்தில் அதே படமும் profile தகவலும் பயன்படுத்தப்படும். இந்த repo-வில் [AGENTS.md](AGENTS.md) சரியான prompt-ஐத் தேர்வு செய்ய உதவுகிறது.
+
+## Files for one design
+
+| Path | Meaning |
+|---|---|
+| `data/master.json` | Four profile families, 52 profession presets, input definitions, bilingual labels, fictional seeds, provider rules and a schema for one record |
+| `templates/catalog.json` | Source of truth for design IDs, status and profession compatibility |
+| `templates/t001/reference.png` | Original full-page design. The extension can also be jpg or webp. Use the catalogue's reference value. |
+| `templates/t001/A.json` | Only this fictional person or business. Used to review the image and bind the website. |
+| `templates/t001/index.html` | Website stage only. Exactly one HTML file with inline CSS, vanilla JS, icons and a copy of the card JSON. |
+| `templates/t001/src/images/` | Local runtime artwork for this template. No screenshot of the UI or images shared via parent paths. |
+
+The table describes future paths. IDs start at t001 and grow as designs are added. No preallocated slots. A runnable package contains only index.html and its src/images files. The reference and A.json are authoring files.
+
+## Master → one profile → many designs
+
+1. Resolve the input category to a key in `professions` using its ID, alias or Tamil/English title. For example PUBLIC_PERSONALITY + Political Supporter → political_supporter. The selected profession identifies its profile type. A customer's own categories such as Interviews or Birthday cakes are a separate concept.
+2. Use only the selected preview_data seed to draft a **fictional** design. For a real customer, an external producer takes approved database values instead. Never fill missing live data from seeds. Collect common_fields once. Give each role a stable id, profile_type, profession_id and title. Company and position are role-specific. Use primary_role_id to choose the leading identity. A Doctor + YouTuber + Influencer can own a single card with three roles.
+3. For each role, take the stable union of the profession's ask list and the profile type's ask list. Ask once per key. Put shared values in answers and differing ones in roles[].overrides. Role overrides take priority. Set field_ids to just the populated eligible keys, highlights to their intersection with highlight_first and field_meta to the selected definitions from profession_fields. Merge action_priority and type actions with collection and share. Hide unsupported actions. Never display a seed contact as real.
+4. Preserve ordered categories[].item_ids, with one items[] record reusable under several categories. Optional role_ids scopes content. Use text for native entries, link for external destinations and auto or embed for eligible public social content. Show description, facts, price and actions below external posts even if a provider fails. Keep an original link. Recheck translation paths after changing content.
+5. Use the schema at master.public_card_schema standalone. Validate extra cross-references with the tools. This repo uses schema 2.1.0. It replaces the old fixed TSX template IDs with the live catalogue. For older records explicitly select a compatible new ID and check the updated record before use. No automatic replacement of an existing customer assignment.
+6. Use `roles.find(r => r.id === primary_role_id).profession_id` to filter catalog.entries by `status === "ready"` and `matches.includes(profession_id)`. Only offer those IDs to the customer. No matches means no finished template yet. Changing the chosen template_id must preserve the customer data. One layout can serve many occupations, including different profile families when actually compatible. One occupation can have five, ten or more matching layouts.
+7. A rendering service selects the registered path templates/<id>/index.html. Bind one validated public document into the vcard-data script, escaping < as \u003c. Serve only the approved HTML and necessary assets. Keep design files immutable for other customers. No script in this repo connects to the live KALLAH database.
+
+**Storage boundary.** Customer details, roles, categories, prices, descriptions, social/post URLs, translations and template selections belong to the KALLAH database. Customer images and videos stay external. The repository holds public template art and fictional examples only. Never commit customer exports, secrets or personal records. No hosting or production changes are part of this workflow.
+
+## Maintainer commands
+
+Python 3.10+ with `python3 -m pip install -r requirements.txt`. For browser checks use `python3 -m playwright install chromium` or pass `--browser <executable-path>` to visual.py for an installed Chromium. Run from the repo root. Scratch paths below are examples.
+
+```sh
+python3 tools/vcard.py check
+python3 tools/vcard.py match "Travel Vlogger"
+python3 tools/vcard.py match "Travel Vlogger" --include-references
+python3 tools/vcard.py draft "Travel Vlogger" /tmp/travel.json
+# Tailor the draft, generate and inspect the full image before registering.
+python3 tools/vcard.py add /tmp/travel.json /tmp/travel.png --style "Atlas cover, itinerary tabs" --fits content_creator --fits influencer
+# After building the actual site, substitute the registered ID.
+python3 tools/visual.py t001 /tmp/t001-review
+# Inspect those screenshots, exercise interactions and fix issues first.
+python3 tools/vcard.py finish t001
+python3 tools/vcard.py check
+```
+
+A draft does not reserve an ID. Register sequentially from the latest v01 head. `add` records status reference. `finish` checks structure and changes the status to ready after human or agent review. Edit matches in the catalogue when compatibility is confirmed. Do not change source when adding matches. The checker verifies JSON, references, local assets and the inline data. Visual alignment, truthful destinations and actual interaction behaviour require a browser review. Use `python3 -m unittest discover -s tools` for regression tests.
+
+## Existing references
+
+[Six original HTML files](references/legacy/) are preserved byte-for-byte from [8263ad5](https://github.com/mani-baskar/Site_vCard.kallah.in/commit/8263ad503d8e29ad286e6f1e77fbf3716c97fb5b). Their 14 local image paths were missing from that commit. Treat them as style references, excluded from ready matches. The original src/Images path casing is retained only there.
+
+| Original | Missing asset names under src/Images |
+|---|---|
+| template_1 | person-female.jpg |
+| template_2 | template_2/{meera-miles.png, meera-nila.png} |
+| template_3 | template_3/{cover-hills.svg, portrait-kavin.svg, dest-kollimalai.svg, dest-dhanushkodi.svg, dest-chettinad.svg, dest-valparai.svg, dest-pichavaram.svg} |
+| template_4 | template_4/kavin-maran.png |
+| template_5 | template_5/kavin-selvan.webp |
+| template_6 | template_6/{nila.webp, bus.webp} |
