@@ -13,6 +13,20 @@
       "matches": [
         "textile"
       ]
+    },
+    {
+      "id": "t002",
+      "status": "reference",
+      "reference": "reference.png",
+      "size": [
+        836,
+        1881
+      ],
+      "source": "bakery",
+      "style": "Centered croissant sunrise wordmark on a teal coffee table, scalloped edge, underlined menu tabs, wide cake photograph and compact pastry rows, apricot gift box feature and Rockfort line art",
+      "matches": [
+        "bakery"
+      ]
     }
   ]
 }
