@@ -2,7 +2,7 @@
   "entries": [
     {
       "id": "t001",
-      "status": "reference",
+      "status": "ready",
       "reference": "reference.png",
       "size": [
         724,
@@ -30,7 +30,7 @@
     },
     {
       "id": "t003",
-      "status": "reference",
+      "status": "ready",
       "reference": "reference.png",
       "size": [
         836,
@@ -44,7 +44,7 @@
     },
     {
       "id": "t007",
-      "status": "reference",
+      "status": "ready",
       "reference": "reference.png",
       "size": [
         724,
@@ -58,7 +58,7 @@
     },
     {
       "id": "t014",
-      "status": "reference",
+      "status": "ready",
       "reference": "reference.png",
       "size": [
         724,
@@ -72,7 +72,7 @@
     },
     {
       "id": "t005",
-      "status": "reference",
+      "status": "ready",
       "reference": "reference.png",
       "size": [
         861,
@@ -86,7 +86,7 @@
     },
     {
       "id": "t018",
-      "status": "reference",
+      "status": "ready",
       "reference": "reference.png",
       "size": [
         724,
@@ -100,7 +100,7 @@
     },
     {
       "id": "t008",
-      "status": "reference",
+      "status": "ready",
       "reference": "reference.png",
       "size": [
         861,
@@ -114,7 +114,7 @@
     },
     {
       "id": "t004",
-      "status": "reference",
+      "status": "ready",
       "reference": "reference.png",
       "size": [
         861,
@@ -128,7 +128,7 @@
     },
     {
       "id": "t010",
-      "status": "reference",
+      "status": "ready",
       "reference": "reference.png",
       "size": [
         724,
@@ -142,7 +142,7 @@
     },
     {
       "id": "t020",
-      "status": "reference",
+      "status": "ready",
       "reference": "reference.png",
       "size": [
         861,
@@ -156,7 +156,7 @@
     },
     {
       "id": "t015",
-      "status": "reference",
+      "status": "ready",
       "reference": "reference.png",
       "size": [
         861,
@@ -170,7 +170,7 @@
     },
     {
       "id": "t019",
-      "status": "reference",
+      "status": "ready",
       "reference": "reference.png",
       "size": [
         724,
@@ -184,7 +184,7 @@
     },
     {
       "id": "t006",
-      "status": "reference",
+      "status": "ready",
       "reference": "reference.png",
       "size": [
         724,
@@ -198,7 +198,7 @@
     },
     {
       "id": "t009",
-      "status": "reference",
+      "status": "ready",
       "reference": "reference.png",
       "size": [
         724,
@@ -212,7 +212,7 @@
     },
     {
       "id": "t011",
-      "status": "reference",
+      "status": "ready",
       "reference": "reference.png",
       "size": [
         861,
@@ -226,7 +226,7 @@
     },
     {
       "id": "t012",
-      "status": "reference",
+      "status": "ready",
       "reference": "reference.png",
       "size": [
         724,
@@ -240,7 +240,7 @@
     },
     {
       "id": "t013",
-      "status": "reference",
+      "status": "ready",
       "reference": "reference.png",
       "size": [
         724,
@@ -254,7 +254,7 @@
     },
     {
       "id": "t016",
-      "status": "reference",
+      "status": "ready",
       "reference": "reference.png",
       "size": [
         724,
@@ -268,7 +268,7 @@
     },
     {
       "id": "t017",
-      "status": "reference",
+      "status": "ready",
       "reference": "reference.png",
       "size": [
         724,
