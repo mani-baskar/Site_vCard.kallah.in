@@ -1,0 +1,439 @@
+{
+  "schema_version": "2.1.0",
+  "template_id": "t003",
+  "card_id": "preview_t003",
+  "default_locale": "en",
+  "common": {
+    "name": "Kaveri Crumb",
+    "headline": "Artisan Bakery",
+    "about": "We fold butter into pastry each morning and brew strong filter coffee for the cake that made our little Trichy bakery a neighbourhood favourite.",
+    "location": "Thillai Nagar, Trichy",
+    "address": "Thillai Nagar, Trichy",
+    "languages": [
+      "Tamil",
+      "English"
+    ],
+    "phone": "+12025550143",
+    "whatsapp": "+12025550143",
+    "email": "hello@kavericrumb.example",
+    "map_url": "https://maps.example/kavericrumb/thillai-nagar",
+    "hours": [
+      {
+        "days": "Mon–Sat",
+        "time": "8 am–8 pm",
+        "timezone": "Asia/Kolkata"
+      }
+    ],
+    "social_links": [
+      {
+        "id": "instagram",
+        "platform": "instagram",
+        "label": "Instagram",
+        "url": "https://instagram.example/kavericrumb"
+      },
+      {
+        "id": "facebook",
+        "platform": "facebook",
+        "label": "Facebook",
+        "url": "https://facebook.example/kavericrumb"
+      },
+      {
+        "id": "youtube",
+        "platform": "youtube",
+        "label": "YouTube",
+        "url": "https://youtube.example/kavericrumb"
+      },
+      {
+        "id": "pinterest",
+        "platform": "pinterest",
+        "label": "Pinterest",
+        "url": "https://pinterest.example/kavericrumb"
+      }
+    ],
+    "profile_alt": "Red croissant emblem with rising sun rays",
+    "banner_alt": "A hand in a red and white striped cuff holds a golden spiral pastry against a pink background."
+  },
+  "roles": [
+    {
+      "title": "Artisan Bakery",
+      "id": "main",
+      "profile_type": "BUSINESS",
+      "profession_id": "bakery",
+      "field_ids": [
+        "flavours",
+        "order_lead",
+        "customization",
+        "delivery"
+      ],
+      "highlights": [
+        "flavours",
+        "order_lead"
+      ],
+      "actions": [
+        "save",
+        "call",
+        "whatsapp",
+        "collection",
+        "directions",
+        "email",
+        "share"
+      ],
+      "collection_label": {
+        "en": "From the Oven",
+        "ta": "அடுப்பிலிருந்து சுடச்சுட"
+      }
+    }
+  ],
+  "primary_role_id": "main",
+  "answers": {
+    "flavours": [
+      "Filter coffee and caramel",
+      "Coconut and cardamom",
+      "Potato and peas"
+    ],
+    "order_lead": "24h for custom cakes",
+    "customization": [
+      "Cake message",
+      "Cake size"
+    ],
+    "delivery": "Store pickup"
+  },
+  "field_meta": {
+    "flavours": {
+      "input": "list",
+      "label": {
+        "en": "Flavours or varieties",
+        "ta": "சுவைகள் அல்லது வகைகள்"
+      }
+    },
+    "order_lead": {
+      "input": "text",
+      "label": {
+        "en": "Advance order time",
+        "ta": "முன்பதிவுக்கான அவகாசம்"
+      }
+    },
+    "customization": {
+      "input": "list",
+      "label": {
+        "en": "Custom options",
+        "ta": "விருப்பத்திற்கேற்ற மாற்றங்கள்"
+      }
+    },
+    "delivery": {
+      "input": "text",
+      "label": {
+        "en": "Delivery or pickup",
+        "ta": "விநியோகம் அல்லது நேரடி பெறுதல்"
+      }
+    }
+  },
+  "categories": [
+    {
+      "id": "all",
+      "title": "All",
+      "layout": "list",
+      "item_ids": [
+        "filter_coffee_cake",
+        "coconut_bun",
+        "masala_puff"
+      ],
+      "featured_item_id": "filter_coffee_cake"
+    },
+    {
+      "id": "cakes",
+      "title": "Cakes",
+      "item_ids": [
+        "filter_coffee_cake"
+      ]
+    },
+    {
+      "id": "buns",
+      "title": "Buns",
+      "item_ids": [
+        "coconut_bun"
+      ]
+    },
+    {
+      "id": "puffs",
+      "title": "Puffs",
+      "item_ids": [
+        "masala_puff"
+      ]
+    },
+    {
+      "id": "bakery_gifts",
+      "title": "Bakery Gifts",
+      "item_ids": [
+        "cookie_box"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "filter_coffee_cake",
+      "title": "Filter Coffee Cake",
+      "kind": "product",
+      "display": "text",
+      "description": "Coffee sponge layered with fresh coffee cream, a ribbon of caramel and a scattering of toasted cashews.",
+      "price": {
+        "amount": 650,
+        "currency": "INR",
+        "unit": "500 g"
+      },
+      "actions": [
+        {
+          "label": "Order now",
+          "url": "https://kavericrumb.example/order/filter_coffee_cake"
+        }
+      ]
+    },
+    {
+      "id": "coconut_bun",
+      "title": "Coconut Bun",
+      "kind": "product",
+      "display": "text",
+      "description": "Sweet coconut and cardamom",
+      "price": {
+        "amount": 35,
+        "currency": "INR",
+        "unit": "each"
+      },
+      "actions": [
+        {
+          "label": "Order now",
+          "url": "https://kavericrumb.example/order/coconut_bun"
+        }
+      ]
+    },
+    {
+      "id": "masala_puff",
+      "title": "Masala Puff",
+      "kind": "product",
+      "display": "text",
+      "description": "Potato, peas and curry leaves",
+      "price": {
+        "amount": 40,
+        "currency": "INR",
+        "unit": "each"
+      },
+      "actions": [
+        {
+          "label": "Order now",
+          "url": "https://kavericrumb.example/order/masala_puff"
+        }
+      ]
+    },
+    {
+      "id": "cookie_box",
+      "title": "Cookie Box",
+      "kind": "product",
+      "display": "text",
+      "description": "12 assorted cookies in a ribbon-tied gift box.",
+      "price": {
+        "amount": 320,
+        "currency": "INR",
+        "unit": "12 cookies"
+      },
+      "actions": [
+        {
+          "label": "Reserve a box",
+          "url": "https://kavericrumb.example/reserve/cookie_box"
+        }
+      ]
+    }
+  ],
+  "custom_sections": [],
+  "translations": [
+    {
+      "locale": "ta",
+      "path": "/common/name",
+      "text": "காவேரி க்ரம்ப்"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/headline",
+      "text": "கைவண்ண பேக்கரி"
+    },
+    {
+      "locale": "ta",
+      "path": "/roles/0/title",
+      "text": "கைவண்ண பேக்கரி"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/location",
+      "text": "தில்லை நகர், திருச்சி"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/address",
+      "text": "தில்லை நகர், திருச்சி"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/about",
+      "text": "தினமும் காலையில் வெண்ணெயை மடிப்பு மாவில் அடுக்குவோம். எங்கள் திருச்சி பேக்கரிக்குத் தனிச் சுவை தரும் கேக்கிற்காகச் சுடச்சுட டிகிரி காபி தயாரிப்போம்."
+    },
+    {
+      "locale": "ta",
+      "path": "/common/profile_alt",
+      "text": "உதய சூரியக் கதிர்களுடன் சிவப்பு நிற குரோசான் சின்னம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/banner_alt",
+      "text": "இளஞ்சிவப்புப் பின்னணியில் சிவப்பு வெள்ளைக் கோடுகள் கொண்ட சட்டை அணிந்தவர் கையில் பொன்னிறச் சுருள் பேஸ்ட்ரி."
+    },
+    {
+      "locale": "ta",
+      "path": "/common/hours/0/days",
+      "text": "திங்கள்–சனி"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/hours/0/time",
+      "text": "காலை 8–இரவு 8"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/order_lead",
+      "text": "விருப்ப கேக்கிற்கு 24 மணி நேரம் முன்பதிவு"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/delivery",
+      "text": "கடையில் பெற்றுக்கொள்ளலாம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/customization/0",
+      "text": "கேக்கில் எழுத வேண்டிய வாசகம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/customization/1",
+      "text": "கேக் அளவு"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/flavours/0",
+      "text": "ஃபில்டர் காபியும் கேரமலும்"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/flavours/1",
+      "text": "தேங்காயும் ஏலக்காயும்"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/flavours/2",
+      "text": "உருளைக்கிழங்கும் பட்டாணியும்"
+    },
+    {
+      "locale": "ta",
+      "path": "/categories/0/title",
+      "text": "அனைத்தும்"
+    },
+    {
+      "locale": "ta",
+      "path": "/categories/1/title",
+      "text": "கேக்"
+    },
+    {
+      "locale": "ta",
+      "path": "/categories/2/title",
+      "text": "பன்"
+    },
+    {
+      "locale": "ta",
+      "path": "/categories/3/title",
+      "text": "பஃப்ஸ்"
+    },
+    {
+      "locale": "ta",
+      "path": "/categories/4/title",
+      "text": "பரிசுப் பெட்டிகள்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/0/title",
+      "text": "ஃபில்டர் காபி கேக்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/0/description",
+      "text": "மென்மையான காபி கேக் அடுக்குகளுக்கு இடையே புதிய காபி கிரீம், மேலே கேரமல் மற்றும் வறுத்த முந்திரித் துகள்கள்."
+    },
+    {
+      "locale": "ta",
+      "path": "/items/0/price/unit",
+      "text": "500 கிராம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/0/actions/0/label",
+      "text": "ஆர்டர் செய்ய"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/1/title",
+      "text": "தேங்காய் பன்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/1/description",
+      "text": "இனிப்புத் தேங்காயும் ஏலக்காயும்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/1/price/unit",
+      "text": "ஒன்று"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/1/actions/0/label",
+      "text": "ஆர்டர் செய்ய"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/2/title",
+      "text": "மசாலா பஃப்ஸ்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/2/description",
+      "text": "உருளைக்கிழங்கு, பட்டாணி, கறிவேப்பிலை"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/2/price/unit",
+      "text": "ஒன்று"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/2/actions/0/label",
+      "text": "ஆர்டர் செய்ய"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/3/title",
+      "text": "குக்கீஸ் பெட்டி"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/3/description",
+      "text": "ரிப்பன் கட்டிய பரிசுப் பெட்டியில் பல சுவைகளில் 12 குக்கீஸ்."
+    },
+    {
+      "locale": "ta",
+      "path": "/items/3/price/unit",
+      "text": "12 குக்கீஸ்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/3/actions/0/label",
+      "text": "ஒரு பெட்டியை முன்பதிவு செய்க"
+    }
+  ]
+}

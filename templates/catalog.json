@@ -27,6 +27,20 @@
       "matches": [
         "bakery"
       ]
+    },
+    {
+      "id": "t003",
+      "status": "reference",
+      "reference": "reference.png",
+      "size": [
+        836,
+        1881
+      ],
+      "source": "bakery",
+      "style": "Cherry-red condensed lettering beside a hand-held spiral pastry on blush pink, checkerboard trim, icon filters, split cake feature over paired pastry tiles, cookie tin and a sketched storefront with bicycle",
+      "matches": [
+        "bakery"
+      ]
     }
   ]
 }
