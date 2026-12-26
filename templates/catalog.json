@@ -41,6 +41,20 @@
       "matches": [
         "bakery"
       ]
+    },
+    {
+      "id": "t007",
+      "status": "reference",
+      "reference": "reference.png",
+      "size": [
+        724,
+        2172
+      ],
+      "source": "doctor",
+      "style": "Mint daylight portrait with a coral stethoscope underline, deep teal Rockfort clinic selector and an ivory Ask Dr. Nila video library with a moonlit feature and two compact episodes",
+      "matches": [
+        "doctor"
+      ]
     }
   ]
 }

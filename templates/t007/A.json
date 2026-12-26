@@ -1,0 +1,687 @@
+{
+  "schema_version": "2.2.0",
+  "template_id": "t007",
+  "card_id": "preview_t007",
+  "default_locale": "en",
+  "common": {
+    "name": "Dr. Nila Raman",
+    "headline": "Family Physician",
+    "about": "I care for families in Trichy and make short videos in Tamil about the questions I hear in my clinic.",
+    "location": "Trichy, Tamil Nadu",
+    "phone": "+12025550143",
+    "whatsapp": "+12025550143",
+    "email": "hello@vaan.example",
+    "languages": [
+      "Tamil",
+      "English"
+    ],
+    "brand_color": "#004D4B",
+    "profile_alt": "Dr. Nila Raman in a white coat with a stethoscope.",
+    "banner_alt": "A sunlit clinic with mint walls and indoor plants.",
+    "logo_alt": "A coral heart beside the Vaan Clinic name.",
+    "social_links": [
+      {
+        "id": "youtube",
+        "platform": "youtube",
+        "label": "YouTube",
+        "url": "https://youtube.example/ask-dr-nila",
+        "role_ids": [
+          "youtuber"
+        ]
+      },
+      {
+        "id": "instagram",
+        "platform": "instagram",
+        "label": "Instagram",
+        "url": "https://instagram.example/ask-dr-nila",
+        "role_ids": [
+          "youtuber"
+        ]
+      },
+      {
+        "id": "facebook",
+        "platform": "facebook",
+        "label": "Facebook",
+        "url": "https://facebook.example/vaan-clinic",
+        "role_ids": [
+          "main"
+        ]
+      },
+      {
+        "id": "linkedin",
+        "platform": "linkedin",
+        "label": "LinkedIn",
+        "url": "https://linkedin.example/nila-raman",
+        "role_ids": [
+          "main"
+        ]
+      }
+    ]
+  },
+  "roles": [
+    {
+      "company": "Vaan Clinic",
+      "title": "Family Physician",
+      "id": "main",
+      "profile_type": "PROFESSIONAL",
+      "profession_id": "doctor",
+      "field_ids": [
+        "specialties",
+        "clinic_locations",
+        "consult_modes",
+        "consult_url"
+      ],
+      "highlights": [
+        "specialties",
+        "clinic_locations"
+      ],
+      "actions": [
+        "save",
+        "call",
+        "whatsapp",
+        "collection",
+        "consult_url",
+        "directions",
+        "email",
+        "share"
+      ],
+      "collection_label": {
+        "en": "Clinic hours",
+        "ta": "மருத்துவரைச் சந்திக்கும் நேரம்"
+      }
+    },
+    {
+      "title": "YouTuber",
+      "id": "youtuber",
+      "profile_type": "PUBLIC_PERSONALITY",
+      "profession_id": "youtuber",
+      "field_ids": [
+        "channel_name",
+        "channel_url",
+        "topics",
+        "featured_url"
+      ],
+      "highlights": [
+        "channel_name",
+        "channel_url"
+      ],
+      "actions": [
+        "collection",
+        "channel_url",
+        "featured_url",
+        "social.youtube",
+        "social.instagram",
+        "share"
+      ],
+      "collection_label": {
+        "en": "Ask Dr. Nila",
+        "ta": "டாக்டர் நிலாவிடம் கேளுங்கள்"
+      }
+    }
+  ],
+  "primary_role_id": "main",
+  "answers": {
+    "specialties": [
+      "Family medicine"
+    ],
+    "clinic_locations": [
+      {
+        "name": "Thillai Nagar",
+        "address": "Thillai Nagar, Trichy",
+        "map_url": "https://maps.example/vaan/thillai-nagar",
+        "hours": [
+          {
+            "days": "Mon – Fri",
+            "time": "5:00 – 8:00 pm",
+            "timezone": "Asia/Kolkata"
+          }
+        ]
+      },
+      {
+        "name": "Srirangam",
+        "address": "Srirangam, Trichy",
+        "map_url": "https://maps.example/vaan/srirangam",
+        "hours": [
+          {
+            "days": "Sat",
+            "time": "9:00 am – 1:00 pm",
+            "timezone": "Asia/Kolkata"
+          }
+        ]
+      }
+    ],
+    "consult_modes": [
+      "In-person visits"
+    ],
+    "consult_url": "https://vaan.example/appointments/thillai-nagar",
+    "channel_name": "Ask Dr. Nila",
+    "channel_url": "https://youtube.example/ask-dr-nila",
+    "topics": [
+      "Sleep",
+      "Food",
+      "Checkups"
+    ],
+    "featured_url": "https://youtube.example/ask-dr-nila/videos/wake-at-three"
+  },
+  "field_meta": {
+    "specialties": {
+      "input": "list",
+      "label": {
+        "en": "Specialties",
+        "ta": "சிறப்புத் துறைகள்"
+      }
+    },
+    "clinic_locations": {
+      "input": "places",
+      "label": {
+        "en": "Clinics and consultation hours",
+        "ta": "மருத்துவமனைகளும் ஆலோசனை நேரமும்"
+      }
+    },
+    "consult_modes": {
+      "input": "list",
+      "label": {
+        "en": "Consultation types",
+        "ta": "ஆலோசனை முறைகள்"
+      }
+    },
+    "consult_url": {
+      "input": "url",
+      "label": {
+        "en": "External consultation or appointment link",
+        "ta": "வெளிப்புற சந்திப்பு இணைப்பு"
+      }
+    },
+    "channel_name": {
+      "input": "text",
+      "label": {
+        "en": "Channel or programme name",
+        "ta": "சேனல் அல்லது நிகழ்ச்சியின் பெயர்"
+      }
+    },
+    "channel_url": {
+      "input": "url",
+      "label": {
+        "en": "Main channel",
+        "ta": "முதன்மை சேனல்"
+      }
+    },
+    "topics": {
+      "input": "list",
+      "label": {
+        "en": "Topics covered",
+        "ta": "உள்ளடக்கத் தலைப்புகள்"
+      }
+    },
+    "featured_url": {
+      "input": "url",
+      "label": {
+        "en": "Featured work",
+        "ta": "சிறப்புப் பதிவு"
+      }
+    }
+  },
+  "categories": [
+    {
+      "id": "clinics",
+      "title": "Clinic hours",
+      "role_ids": [
+        "main"
+      ],
+      "layout": "list",
+      "item_ids": [
+        "thillai_nagar",
+        "srirangam"
+      ],
+      "featured_item_id": "thillai_nagar"
+    },
+    {
+      "id": "all",
+      "section": "media",
+      "role_ids": [
+        "youtuber"
+      ],
+      "title": "All",
+      "layout": "grid",
+      "item_ids": [
+        "wake_at_three",
+        "food_label",
+        "first_checkup"
+      ],
+      "featured_item_id": "wake_at_three"
+    },
+    {
+      "id": "sleep",
+      "section": "media",
+      "role_ids": [
+        "youtuber"
+      ],
+      "title": "Sleep",
+      "layout": "grid",
+      "item_ids": [
+        "wake_at_three"
+      ],
+      "featured_item_id": "wake_at_three"
+    },
+    {
+      "id": "food",
+      "section": "media",
+      "role_ids": [
+        "youtuber"
+      ],
+      "title": "Food",
+      "layout": "grid",
+      "item_ids": [
+        "food_label"
+      ],
+      "featured_item_id": "food_label"
+    },
+    {
+      "id": "checkups",
+      "section": "media",
+      "role_ids": [
+        "youtuber"
+      ],
+      "title": "Checkups",
+      "layout": "grid",
+      "item_ids": [
+        "first_checkup"
+      ],
+      "featured_item_id": "first_checkup"
+    }
+  ],
+  "items": [
+    {
+      "id": "thillai_nagar",
+      "title": "Thillai Nagar",
+      "kind": "service",
+      "display": "text",
+      "description": "In-person visits",
+      "actions": [
+        {
+          "label": "Book appointment",
+          "url": "https://vaan.example/appointments/thillai-nagar"
+        },
+        {
+          "label": "Directions",
+          "url": "https://maps.example/vaan/thillai-nagar"
+        }
+      ]
+    },
+    {
+      "id": "srirangam",
+      "title": "Srirangam",
+      "kind": "service",
+      "display": "text",
+      "description": "In-person visits",
+      "actions": [
+        {
+          "label": "Book appointment",
+          "url": "https://vaan.example/appointments/srirangam"
+        },
+        {
+          "label": "Directions",
+          "url": "https://maps.example/vaan/srirangam"
+        }
+      ]
+    },
+    {
+      "id": "wake_at_three",
+      "title": "Why do we wake up at 3 am?",
+      "kind": "video",
+      "display": "auto",
+      "url": "https://youtube.example/ask-dr-nila/videos/wake-at-three",
+      "description": "A look at sleep cycles, everyday routines and the questions to bring to your next visit.",
+      "facts": [
+        {
+          "label": "Duration",
+          "value": "06:24"
+        },
+        {
+          "label": "Language",
+          "value": "Tamil"
+        }
+      ],
+      "actions": [
+        {
+          "label": "View channel",
+          "url": "https://youtube.example/ask-dr-nila"
+        }
+      ]
+    },
+    {
+      "id": "food_label",
+      "title": "Reading a food label",
+      "kind": "video",
+      "display": "auto",
+      "url": "https://youtube.example/ask-dr-nila/videos/food-label",
+      "description": "We compare two food labels and locate the serving size, ingredients and nutrition information on each pack.",
+      "facts": [
+        {
+          "label": "Duration",
+          "value": "04:12"
+        },
+        {
+          "label": "Language",
+          "value": "Tamil"
+        }
+      ]
+    },
+    {
+      "id": "first_checkup",
+      "title": "Your first health check",
+      "kind": "video",
+      "display": "auto",
+      "url": "https://youtube.example/ask-dr-nila/videos/first-checkup",
+      "description": "A walk through a first checkup, from the conversation at reception to the questions you can ask your doctor.",
+      "facts": [
+        {
+          "label": "Duration",
+          "value": "05:38"
+        },
+        {
+          "label": "Language",
+          "value": "Tamil"
+        }
+      ]
+    }
+  ],
+  "custom_sections": [],
+  "translations": [
+    {
+      "locale": "ta",
+      "path": "/common/name",
+      "text": "டாக்டர் நிலா ராமன்"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/headline",
+      "text": "குடும்ப நல மருத்துவர்"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/about",
+      "text": "திருச்சியில் குடும்பங்களுக்கு மருத்துவ ஆலோசனை வழங்குகிறேன். என்னிடம் அடிக்கடி கேட்கப்படும் கேள்விகளுக்குத் தமிழில் சிறிய காணொளிகள் மூலம் பதில் அளிக்கிறேன்."
+    },
+    {
+      "locale": "ta",
+      "path": "/common/location",
+      "text": "திருச்சி, தமிழ்நாடு"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/languages/0",
+      "text": "தமிழ்"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/languages/1",
+      "text": "ஆங்கிலம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/profile_alt",
+      "text": "வெள்ளைக் கோட் அணிந்து, கழுத்தில் ஸ்டெதஸ்கோப்புடன் டாக்டர் நிலா ராமன்."
+    },
+    {
+      "locale": "ta",
+      "path": "/common/banner_alt",
+      "text": "வெளிர் பச்சைச் சுவர்களும் செடிகளும் கொண்ட அறையில் விழும் சூரிய ஒளி."
+    },
+    {
+      "locale": "ta",
+      "path": "/common/logo_alt",
+      "text": "வான் கிளினிக் பெயருக்கு அருகில் பவள நிற இதயம்."
+    },
+    {
+      "locale": "ta",
+      "path": "/common/social_links/0/label",
+      "text": "யூடியூப்"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/social_links/1/label",
+      "text": "இன்ஸ்டாகிராம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/social_links/2/label",
+      "text": "ஃபேஸ்புக்"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/social_links/3/label",
+      "text": "லிங்க்ட்இன்"
+    },
+    {
+      "locale": "ta",
+      "path": "/roles/0/title",
+      "text": "குடும்ப நல மருத்துவர்"
+    },
+    {
+      "locale": "ta",
+      "path": "/roles/0/company",
+      "text": "வான் கிளினிக்"
+    },
+    {
+      "locale": "ta",
+      "path": "/roles/1/title",
+      "text": "யூடியூப் படைப்பாளர்"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/clinic_locations/0/name",
+      "text": "தில்லை நகர்"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/clinic_locations/0/address",
+      "text": "தில்லை நகர், திருச்சி"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/clinic_locations/0/hours/0/days",
+      "text": "திங்கள் – வெள்ளி"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/clinic_locations/0/hours/0/time",
+      "text": "மாலை 5:00 – இரவு 8:00"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/0/title",
+      "text": "தில்லை நகர்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/0/description",
+      "text": "நேரில் ஆலோசனை"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/0/actions/0/label",
+      "text": "முன்பதிவு செய்ய"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/0/actions/1/label",
+      "text": "வழி பார்க்க"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/clinic_locations/1/name",
+      "text": "ஸ்ரீரங்கம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/clinic_locations/1/address",
+      "text": "ஸ்ரீரங்கம், திருச்சி"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/clinic_locations/1/hours/0/days",
+      "text": "சனி"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/clinic_locations/1/hours/0/time",
+      "text": "காலை 9:00 – மதியம் 1:00"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/1/title",
+      "text": "ஸ்ரீரங்கம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/1/description",
+      "text": "நேரில் ஆலோசனை"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/1/actions/0/label",
+      "text": "முன்பதிவு செய்ய"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/1/actions/1/label",
+      "text": "வழி பார்க்க"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/specialties/0",
+      "text": "குடும்ப மருத்துவம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/consult_modes/0",
+      "text": "நேரில் ஆலோசனை"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/channel_name",
+      "text": "டாக்டர் நிலாவிடம் கேளுங்கள்"
+    },
+    {
+      "locale": "ta",
+      "path": "/categories/0/title",
+      "text": "மருத்துவரைச் சந்திக்கும் நேரம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/2/actions/0/label",
+      "text": "சேனலைப் பார்க்க"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/2/title",
+      "text": "அதிகாலை 3 மணிக்கு ஏன் விழித்துக்கொள்கிறோம்?"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/2/description",
+      "text": "தூக்கச் சுழற்சி, அன்றாடப் பழக்கங்கள், அடுத்த முறை மருத்துவரைச் சந்திக்கும்போது கேட்க வேண்டிய கேள்விகள் பற்றிப் பார்ப்போம்."
+    },
+    {
+      "locale": "ta",
+      "path": "/items/2/facts/0/label",
+      "text": "நேரம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/2/facts/1/label",
+      "text": "மொழி"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/2/facts/1/value",
+      "text": "தமிழ்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/3/title",
+      "text": "உணவுப் பொட்டலத்தில் உள்ள விவரங்களைப் படிப்பது எப்படி?"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/3/description",
+      "text": "இரண்டு உணவுப் பொட்டலங்களை ஒப்பிட்டு, ஒரு முறை சாப்பிடும் அளவு, மூலப்பொருட்கள், ஊட்டச்சத்து விவரங்கள் எங்கு உள்ளன என்று பார்ப்போம்."
+    },
+    {
+      "locale": "ta",
+      "path": "/items/3/facts/0/label",
+      "text": "நேரம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/3/facts/1/label",
+      "text": "மொழி"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/3/facts/1/value",
+      "text": "தமிழ்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/4/title",
+      "text": "உங்கள் முதல் உடல்நலப் பரிசோதனை"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/4/description",
+      "text": "வரவேற்பறையில் தொடங்கி மருத்துவரிடம் கேட்கக்கூடிய கேள்விகள் வரை, முதல் உடல்நலப் பரிசோதனையில் என்ன நடக்கும் என்று பார்ப்போம்."
+    },
+    {
+      "locale": "ta",
+      "path": "/items/4/facts/0/label",
+      "text": "நேரம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/4/facts/1/label",
+      "text": "மொழி"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/4/facts/1/value",
+      "text": "தமிழ்"
+    },
+    {
+      "locale": "ta",
+      "path": "/categories/1/title",
+      "text": "அனைத்தும்"
+    },
+    {
+      "locale": "ta",
+      "path": "/categories/2/title",
+      "text": "தூக்கம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/topics/0",
+      "text": "தூக்கம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/categories/3/title",
+      "text": "உணவு"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/topics/1",
+      "text": "உணவு"
+    },
+    {
+      "locale": "ta",
+      "path": "/categories/4/title",
+      "text": "பரிசோதனைகள்"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/topics/2",
+      "text": "பரிசோதனைகள்"
+    }
+  ]
+}
