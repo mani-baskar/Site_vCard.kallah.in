@@ -1,0 +1,1778 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nila Maran — Independent Political Supporter | Trichy</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-base: #220523;
+      --bg-outer: #170318;
+      --bg-surface: #2b082e;
+      --bg-surface-hover: #330b36;
+      --bg-banner: #3b1445;
+      --bg-glass: rgba(24, 9, 26, 0.68);
+      --accent-lavender: #d8b4fe;
+      --accent-lavender-hover: #e5cbff;
+      --accent-subtitle: #d29eff;
+      --accent-gold: #f0cfa0;
+      --accent-gold-icon: #f2c57c;
+      --text-primary: #ffffff;
+      --text-secondary: rgba(255, 255, 255, 0.88);
+      --text-muted: #c8b6cf;
+      --divider: rgba(255, 255, 255, 0.22);
+      --divider-subtle: rgba(255, 255, 255, 0.3);
+      --border-card: rgba(216, 180, 254, 0.14);
+      --radius-pill: 9999px;
+      --pad-x: 22px;
+      --transition: 0.22s cubic-bezier(0.25, 0.8, 0.25, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      min-height: 100vh;
+      background-color: var(--bg-base);
+    }
+
+    /* ================= BASE / MOBILE LAYOUT (< 768px) ================= */
+    .page-shell {
+      width: 100%;
+      min-height: 100vh;
+      background-color: var(--bg-base);
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Floating Top Bar (Mobile: overlaid on hero image) */
+    .top-bar {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      right: 14px;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .desktop-brand {
+      display: none;
+    }
+
+    .top-bar-controls {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .lang-wrapper {
+      position: relative;
+    }
+
+    .glass-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      height: 38px;
+      padding: 0 14px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-glass);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background var(--transition), border-color var(--transition), transform var(--transition);
+    }
+
+    .glass-pill:hover {
+      background: rgba(48, 16, 54, 0.88);
+      border-color: rgba(216, 180, 254, 0.35);
+    }
+
+    .glass-pill:active {
+      transform: scale(0.97);
+    }
+
+    .lang-menu {
+      position: absolute;
+      top: calc(100% + 8px);
+      left: 0;
+      min-width: 150px;
+      background: rgba(34, 8, 38, 0.98);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(216, 180, 254, 0.25);
+      border-radius: 14px;
+      padding: 6px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(-6px);
+      transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s ease;
+      z-index: 40;
+    }
+
+    .lang-menu.open {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+    }
+
+    .lang-option {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 12px;
+      border: none;
+      background: transparent;
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 500;
+      border-radius: 9px;
+      cursor: pointer;
+      text-align: left;
+      transition: background var(--transition);
+    }
+
+    .lang-option:hover,
+    .lang-option.active {
+      background: rgba(216, 180, 254, 0.18);
+      color: var(--accent-lavender);
+    }
+
+    .glass-icon-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--bg-glass);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: var(--text-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background var(--transition), border-color var(--transition), transform var(--transition);
+    }
+
+    .glass-icon-btn:hover {
+      background: rgba(48, 16, 54, 0.88);
+      border-color: rgba(216, 180, 254, 0.35);
+    }
+
+    .glass-icon-btn:active {
+      transform: scale(0.94);
+    }
+
+    /* Main Layout Grid (Mobile = single stacked flow) */
+    .vcard-grid {
+      display: block;
+    }
+
+    /* ================= PROFILE / HERO COLUMN ================= */
+    .profile-column {
+      position: relative;
+    }
+
+    .hero {
+      position: relative;
+      width: 100%;
+      min-height: 495px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      overflow: hidden;
+    }
+
+    .hero-media {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      background: linear-gradient(155deg, #563244 0%, #2d0e30 58%, #220523 100%);
+    }
+
+    /* Dummy portrait placeholder — replace src with your own photo */
+    .hero-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 20%;
+      display: block;
+      filter: saturate(0.9) contrast(1.03);
+    }
+
+    .hero-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      background: linear-gradient(
+        to bottom,
+        rgba(22, 4, 24, 0.3) 0%,
+        rgba(22, 4, 24, 0.05) 26%,
+        rgba(34, 5, 35, 0.22) 48%,
+        rgba(34, 5, 35, 0.78) 70%,
+        rgba(34, 5, 35, 0.96) 86%,
+        #220523 100%
+      );
+      pointer-events: none;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      padding: 0 var(--pad-x) 18px;
+      margin-top: 280px;
+    }
+
+    .location-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--accent-gold);
+      font-size: 14.5px;
+      font-weight: 500;
+      margin-bottom: 6px;
+    }
+
+    .location-badge svg {
+      color: var(--accent-gold-icon);
+      flex-shrink: 0;
+    }
+
+    .hero-name {
+      font-size: clamp(38px, 11vw, 46px);
+      font-weight: 800;
+      line-height: 1.06;
+      letter-spacing: -0.025em;
+      color: var(--text-primary);
+      margin-bottom: 8px;
+    }
+
+    .hero-role {
+      font-size: clamp(17px, 4.6vw, 19px);
+      font-weight: 700;
+      color: var(--accent-subtitle);
+      letter-spacing: -0.01em;
+      margin-bottom: 10px;
+    }
+
+    .hero-tagline {
+      font-size: 14.5px;
+      line-height: 1.5;
+      color: var(--text-secondary);
+      font-weight: 400;
+    }
+
+    /* Actions & Socials */
+    .actions-section {
+      padding: 8px var(--pad-x) 22px;
+    }
+
+    .action-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .btn-primary {
+      flex: 1;
+      height: 52px;
+      border-radius: var(--radius-pill);
+      background-color: var(--accent-lavender);
+      color: #19041b;
+      border: none;
+      font-family: inherit;
+      font-size: 16px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background-color var(--transition), transform var(--transition), box-shadow var(--transition);
+    }
+
+    .btn-primary:hover {
+      background-color: var(--accent-lavender-hover);
+      box-shadow: 0 6px 22px rgba(216, 180, 254, 0.28);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+
+    .btn-circle {
+      width: 52px;
+      height: 52px;
+      flex-shrink: 0;
+      border-radius: 50%;
+      background: transparent;
+      border: 1.5px solid rgba(216, 180, 254, 0.72);
+      color: var(--text-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background-color var(--transition), border-color var(--transition), transform var(--transition);
+    }
+
+    .btn-circle:hover {
+      background: rgba(216, 180, 254, 0.14);
+      border-color: var(--accent-lavender);
+    }
+
+    .btn-circle:active {
+      transform: scale(0.94);
+    }
+
+    .social-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 2px 2px 4px;
+    }
+
+    .social-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text-primary);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 600;
+      padding: 4px 2px;
+      transition: color var(--transition);
+    }
+
+    .social-link:hover {
+      color: var(--accent-lavender);
+    }
+
+    .social-sep {
+      width: 1px;
+      height: 22px;
+      background-color: var(--divider-subtle);
+      flex-shrink: 0;
+    }
+
+    /* ================= CONTENT COLUMN ================= */
+    .content-column {
+      display: block;
+    }
+
+    /* Latest Field Report Banner */
+    .field-report-banner {
+      position: relative;
+      display: block;
+      width: 100%;
+      background: linear-gradient(105deg, #3c1547 0%, #371242 62%, #2e0e38 100%);
+      padding: 20px var(--pad-x) 22px;
+      text-decoration: none;
+      color: var(--text-primary);
+      overflow: hidden;
+      cursor: pointer;
+      border: none;
+      text-align: left;
+      font-family: inherit;
+      transition: filter var(--transition), transform var(--transition), border-color var(--transition);
+    }
+
+    .field-report-banner:hover {
+      filter: brightness(1.07);
+    }
+
+    .field-report-banner:hover .banner-arrow {
+      transform: translate(3px, -3px);
+    }
+
+    .banner-map-bg {
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 52%;
+      height: 100%;
+      pointer-events: none;
+      opacity: 0.72;
+      mask-image: linear-gradient(to left, rgba(0, 0, 0, 1) 45%, rgba(0, 0, 0, 0) 100%);
+      -webkit-mask-image: linear-gradient(to left, rgba(0, 0, 0, 1) 45%, rgba(0, 0, 0, 0) 100%);
+    }
+
+    .banner-inner {
+      position: relative;
+      z-index: 2;
+    }
+
+    .banner-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      color: var(--accent-gold);
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .banner-label svg {
+      color: var(--accent-gold-icon);
+    }
+
+    .banner-title-row {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      max-width: 78%;
+    }
+
+    .banner-title {
+      font-size: clamp(20px, 5.5vw, 23px);
+      font-weight: 800;
+      line-height: 1.22;
+      letter-spacing: -0.015em;
+      color: var(--text-primary);
+    }
+
+    .banner-excerpt {
+      display: none;
+    }
+
+    .banner-arrow {
+      flex-shrink: 0;
+      margin-bottom: 3px;
+      color: var(--text-primary);
+      transition: transform var(--transition);
+    }
+
+    /* Recent Activities */
+    .activities-section {
+      padding: 26px var(--pad-x);
+    }
+
+    .section-title {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      margin-bottom: 20px;
+    }
+
+    .timeline {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .timeline-item {
+      display: grid;
+      grid-template-columns: 62px 24px 1fr;
+      align-items: start;
+      position: relative;
+      padding-bottom: 22px;
+    }
+
+    .timeline-item:last-child {
+      padding-bottom: 4px;
+    }
+
+    .timeline-date {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-primary);
+      padding-top: 2px;
+      white-space: nowrap;
+    }
+
+    .timeline-track {
+      position: relative;
+      display: flex;
+      justify-content: center;
+      align-self: stretch;
+    }
+
+    .timeline-item:not(:last-child) .timeline-track::after {
+      content: '';
+      position: absolute;
+      top: 12px;
+      bottom: -26px;
+      left: 50%;
+      width: 1.5px;
+      transform: translateX(-50%);
+      background: rgba(216, 180, 254, 0.45);
+    }
+
+    .timeline-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background-color: var(--accent-lavender);
+      margin-top: 6px;
+      position: relative;
+      z-index: 2;
+      box-shadow: 0 0 0 3px rgba(216, 180, 254, 0.14);
+    }
+
+    .timeline-body {
+      padding-left: 8px;
+    }
+
+    .activity-link {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 6px;
+      color: var(--text-primary);
+      text-decoration: none;
+      font-size: 15.5px;
+      font-weight: 700;
+      line-height: 1.35;
+      cursor: pointer;
+      background: none;
+      border: none;
+      padding: 0;
+      text-align: left;
+      font-family: inherit;
+    }
+
+    .activity-link-text {
+      text-decoration: underline;
+      text-underline-offset: 4px;
+      text-decoration-thickness: 1.2px;
+      text-decoration-color: rgba(255, 255, 255, 0.72);
+      transition: color var(--transition), text-decoration-color var(--transition);
+    }
+
+    .activity-link:hover .activity-link-text {
+      color: var(--accent-lavender);
+      text-decoration-color: var(--accent-lavender);
+    }
+
+    .activity-link svg {
+      flex-shrink: 0;
+      transform: translateY(2px);
+      transition: transform var(--transition), color var(--transition);
+    }
+
+    .activity-link:hover svg {
+      color: var(--accent-lavender);
+      transform: translate(2px, 0px);
+    }
+
+    .activity-meta {
+      margin-top: 3px;
+      font-size: 13.5px;
+      color: var(--text-muted);
+      font-weight: 400;
+    }
+
+    /* Dividers & About */
+    .section-divider {
+      height: 1px;
+      background-color: var(--divider);
+      margin: 0 var(--pad-x);
+    }
+
+    .info-cards-group {
+      display: block;
+    }
+
+    .about-section {
+      padding: 22px var(--pad-x) 26px;
+    }
+
+    .about-section .section-title {
+      margin-bottom: 12px;
+    }
+
+    .about-text {
+      font-size: 14.5px;
+      line-height: 1.6;
+      color: var(--text-secondary);
+      font-weight: 400;
+    }
+
+    /* Enquiries & Footer */
+    .enquiries-section {
+      padding: 20px var(--pad-x) 22px;
+    }
+
+    .enquiries-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .enquiries-label {
+      font-size: 16.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .enquiries-sep {
+      width: 1px;
+      height: 18px;
+      background-color: var(--divider-subtle);
+    }
+
+    .enquiries-email {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 16.5px;
+      font-weight: 600;
+      color: var(--accent-lavender);
+      text-decoration: none;
+      transition: color var(--transition);
+    }
+
+    .enquiries-email span {
+      text-decoration: underline;
+      text-underline-offset: 4px;
+      text-decoration-thickness: 1.2px;
+    }
+
+    .enquiries-email:hover {
+      color: var(--accent-lavender-hover);
+    }
+
+    .disclaimer {
+      font-size: 13px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .powered-footer {
+      padding: 6px var(--pad-x) 28px;
+      text-align: center;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      letter-spacing: 0.01em;
+    }
+
+    /* ================= TABLET CONVERSION (768px – 1023px) ================= */
+    @media (min-width: 768px) {
+      body {
+        background:
+          radial-gradient(circle at 12% 10%, rgba(124, 34, 146, 0.24), transparent 44%),
+          radial-gradient(circle at 88% 85%, rgba(162, 68, 188, 0.16), transparent 45%),
+          var(--bg-outer);
+      }
+
+      .page-shell {
+        max-width: 900px;
+        margin: 0 auto;
+        padding: 24px 28px 40px;
+        background: transparent;
+        overflow-x: visible;
+      }
+
+      /* Clean Header Bar on Tablet & Desktop */
+      .top-bar {
+        position: relative;
+        top: auto;
+        left: auto;
+        right: auto;
+        margin-bottom: 22px;
+      }
+
+      .desktop-brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--text-muted);
+      }
+
+      .desktop-brand-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--accent-lavender);
+        box-shadow: 0 0 12px rgba(216, 180, 254, 0.75);
+      }
+
+      .top-bar-controls {
+        width: auto;
+        justify-content: flex-end;
+      }
+
+      .lang-menu {
+        left: auto;
+        right: 0;
+      }
+
+      /* Tablet Horizontal Split Hero Card */
+      .profile-column {
+        display: grid;
+        grid-template-columns: 290px 1fr;
+        background: var(--bg-surface);
+        border: 1px solid var(--border-card);
+        border-radius: 24px;
+        overflow: hidden;
+        margin-bottom: 24px;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+      }
+
+      .hero {
+        min-height: 360px;
+        display: contents;
+      }
+
+      .hero-media {
+        position: relative;
+        grid-column: 1;
+        grid-row: 1 / span 2;
+        min-height: 360px;
+      }
+
+      .hero-overlay {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+          to right,
+          rgba(43, 8, 46, 0) 62%,
+          rgba(43, 8, 46, 0.85) 94%,
+          var(--bg-surface) 100%
+        );
+      }
+
+      .hero-content {
+        grid-column: 2;
+        grid-row: 1;
+        margin-top: 0;
+        padding: 30px 30px 14px;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+      }
+
+      .hero-name {
+        font-size: 42px;
+      }
+
+      .actions-section {
+        grid-column: 2;
+        grid-row: 2;
+        padding: 10px 30px 28px;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-start;
+      }
+
+      .action-row {
+        margin-bottom: 18px;
+      }
+
+      .social-bar {
+        justify-content: flex-start;
+        gap: 20px;
+        padding-top: 8px;
+        border-top: 1px solid rgba(255, 255, 255, 0.12);
+      }
+
+      /* Content Column Cards */
+      .content-column {
+        display: flex;
+        flex-direction: column;
+        gap: 22px;
+      }
+
+      .field-report-banner {
+        border-radius: 22px;
+        border: 1px solid rgba(216, 180, 254, 0.18);
+        padding: 28px 30px;
+        box-shadow: 0 16px 38px rgba(0, 0, 0, 0.32);
+      }
+
+      .field-report-banner:hover {
+        transform: translateY(-2px);
+        border-color: rgba(216, 180, 254, 0.36);
+      }
+
+      .banner-map-bg {
+        width: 56%;
+        opacity: 0.8;
+      }
+
+      .banner-title-row {
+        max-width: 68%;
+      }
+
+      .banner-title {
+        font-size: 28px;
+      }
+
+      .banner-excerpt {
+        display: block;
+        margin-top: 10px;
+        max-width: 62%;
+        font-size: 14px;
+        line-height: 1.55;
+        color: var(--text-muted);
+      }
+
+      .activities-section {
+        background: var(--bg-surface);
+        border: 1px solid var(--border-card);
+        border-radius: 22px;
+        padding: 28px 30px;
+      }
+
+      .timeline-item {
+        grid-template-columns: 76px 28px 1fr;
+        padding-bottom: 24px;
+      }
+
+      .activity-link {
+        font-size: 16.5px;
+      }
+
+      .section-divider {
+        display: none;
+      }
+
+      /* About & Enquiries Side-by-Side on Tablet+ */
+      .info-cards-group {
+        display: grid;
+        grid-template-columns: 1.15fr 1fr;
+        gap: 22px;
+      }
+
+      .about-section,
+      .enquiries-section {
+        background: var(--bg-surface);
+        border: 1px solid var(--border-card);
+        border-radius: 22px;
+        padding: 26px 28px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
+
+      .enquiries-row {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+        margin-bottom: 16px;
+      }
+
+      .enquiries-sep {
+        display: none;
+      }
+
+      .enquiries-label {
+        font-size: 20px;
+        font-weight: 800;
+      }
+
+      .powered-footer {
+        padding: 28px 0 6px;
+      }
+    }
+
+    /* ================= DESKTOP CONVERSION (>= 1024px) ================= */
+    @media (min-width: 1024px) {
+      .page-shell {
+        max-width: 1200px;
+        padding: 32px 40px 44px;
+      }
+
+      .top-bar {
+        margin-bottom: 28px;
+      }
+
+      /* 2-Column Editorial Desktop Layout: Sticky Profile Sidebar + Main Feed */
+      .vcard-grid {
+        display: grid;
+        grid-template-columns: 400px minmax(0, 1fr);
+        gap: 32px;
+        align-items: start;
+      }
+
+      /* Left Sticky Profile Card (restores iconic vertical portrait presence) */
+      .profile-column {
+        display: block;
+        position: sticky;
+        top: 28px;
+        margin-bottom: 0;
+        border-radius: 28px;
+        background: var(--bg-base);
+        border: 1px solid var(--border-card);
+        box-shadow: 0 24px 64px rgba(0, 0, 0, 0.5);
+      }
+
+      .hero {
+        display: flex;
+        min-height: 455px;
+      }
+
+      .hero-media {
+        position: absolute;
+        inset: 0;
+        min-height: 0;
+      }
+
+      .hero-overlay {
+        background: linear-gradient(
+          to bottom,
+          rgba(22, 4, 24, 0.16) 0%,
+          rgba(22, 4, 24, 0.04) 28%,
+          rgba(34, 5, 35, 0.25) 50%,
+          rgba(34, 5, 35, 0.84) 72%,
+          rgba(34, 5, 35, 0.98) 88%,
+          #220523 100%
+        );
+      }
+
+      .hero-content {
+        margin-top: 255px;
+        padding: 0 26px 16px;
+      }
+
+      .hero-name {
+        font-size: 44px;
+      }
+
+      .actions-section {
+        padding: 8px 26px 26px;
+      }
+
+      .social-bar {
+        justify-content: space-between;
+        gap: 8px;
+        padding-top: 14px;
+      }
+
+      /* Right Main Content Column */
+      .content-column {
+        gap: 26px;
+      }
+
+      .field-report-banner {
+        padding: 34px 36px;
+        border-radius: 26px;
+        min-height: 215px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+      }
+
+      .banner-title {
+        font-size: 32px;
+        line-height: 1.18;
+      }
+
+      .banner-title-row {
+        max-width: 66%;
+      }
+
+      .banner-excerpt {
+        max-width: 60%;
+        font-size: 14.5px;
+      }
+
+      .activities-section {
+        padding: 32px 36px;
+        border-radius: 26px;
+      }
+
+      .section-title {
+        font-size: 26px;
+        margin-bottom: 24px;
+      }
+
+      .timeline-item {
+        grid-template-columns: 82px 32px 1fr;
+        padding-bottom: 26px;
+      }
+
+      .activity-link {
+        font-size: 17.5px;
+      }
+
+      .activity-meta {
+        font-size: 14px;
+      }
+
+      .info-cards-group {
+        gap: 26px;
+      }
+
+      .about-section,
+      .enquiries-section {
+        padding: 30px 32px;
+        border-radius: 26px;
+      }
+
+      .about-text {
+        font-size: 15px;
+      }
+
+      .powered-footer {
+        padding-top: 36px;
+      }
+    }
+
+    /* ================= MODAL (NOTE READER) ================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(12, 2, 14, 0.78);
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.22s ease, visibility 0.22s ease;
+    }
+
+    @media (min-width: 640px) {
+      .modal-backdrop {
+        align-items: center;
+        padding: 24px;
+      }
+    }
+
+    .modal-backdrop.open {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 520px;
+      background: #2f0b36;
+      border: 1px solid rgba(216, 180, 254, 0.24);
+      border-radius: 22px 22px 0 0;
+      padding: 24px 24px 30px;
+      box-shadow: 0 -10px 44px rgba(0, 0, 0, 0.65);
+      transform: translateY(24px);
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @media (min-width: 640px) {
+      .modal-sheet {
+        border-radius: 24px;
+        padding: 28px 30px;
+      }
+    }
+
+    .modal-backdrop.open .modal-sheet {
+      transform: translateY(0);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .modal-tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent-gold);
+      margin-bottom: 6px;
+    }
+
+    .modal-title {
+      font-size: 22px;
+      font-weight: 800;
+      line-height: 1.25;
+      color: var(--text-primary);
+    }
+
+    .modal-close {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background var(--transition);
+    }
+
+    .modal-close:hover {
+      background: rgba(216, 180, 254, 0.2);
+    }
+
+    .modal-body {
+      font-size: 15px;
+      line-height: 1.68;
+      color: var(--text-secondary);
+      margin-bottom: 18px;
+    }
+
+    .modal-meta {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      border-top: 1px solid var(--divider);
+      padding-top: 12px;
+    }
+
+    /* ================= TOAST ================= */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      z-index: 200;
+      background: #170419;
+      color: var(--text-primary);
+      border: 1px solid rgba(216, 180, 254, 0.35);
+      padding: 10px 18px;
+      border-radius: var(--radius-pill);
+      font-size: 13.5px;
+      font-weight: 600;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Small mobile fine-tuning */
+    @media (max-width: 360px) {
+      :root {
+        --pad-x: 16px;
+      }
+      .social-link {
+        font-size: 13px;
+        gap: 6px;
+      }
+      .timeline-item {
+        grid-template-columns: 54px 20px 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-shell">
+    <!-- Top Controls Bar (Overlaid on Mobile, Header Bar on Tablet & Desktop) -->
+    <nav class="top-bar" aria-label="Page controls">
+      <div class="desktop-brand">
+        <span class="desktop-brand-dot" aria-hidden="true"></span>
+        <span>KALLAH VCard • Trichy</span>
+      </div>
+
+      <div class="top-bar-controls">
+        <div class="lang-wrapper">
+          <button
+            type="button"
+            class="glass-pill"
+            id="langToggle"
+            aria-haspopup="listbox"
+            aria-expanded="false"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="2" y1="12" x2="22" y2="12"></line>
+              <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+            </svg>
+            <span id="currentLangLabel">English</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </button>
+
+          <div class="lang-menu" id="langMenu" role="listbox">
+            <button type="button" class="lang-option active" data-lang="en" role="option" aria-selected="true">
+              <span>English</span>
+              <span>✓</span>
+            </button>
+            <button type="button" class="lang-option" data-lang="ta" role="option" aria-selected="false">
+              <span>தமிழ்</span>
+              <span></span>
+            </button>
+          </div>
+        </div>
+
+        <button type="button" class="glass-icon-btn" id="shareBtn" aria-label="Share this page" title="Share">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="18" cy="5" r="3"></circle>
+            <circle cx="6" cy="12" r="3"></circle>
+            <circle cx="18" cy="19" r="3"></circle>
+            <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+            <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+          </svg>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Main Responsive Grid -->
+    <main class="vcard-grid" role="main">
+      <!-- ================= LEFT / TOP: PROFILE HERO & ACTIONS ================= -->
+      <aside class="profile-column" aria-label="Profile summary">
+        <header class="hero">
+          <div class="hero-media">
+            <!-- Reusable local portrait (swap between src/Images/person-female.jpg & src/Images/person-male.jpg) -->
+            <img
+              id="heroImage"
+              class="hero-img"
+              src="src/Images/person-female.jpg"
+              alt="Nila Maran in Trichy, Tamil Nadu"
+            />
+            <div class="hero-overlay"></div>
+          </div>
+
+          <div class="hero-content">
+            <div class="location-badge">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5z" />
+              </svg>
+              <span data-i18n="location">Trichy, Tamil Nadu</span>
+            </div>
+
+            <h1 class="hero-name" data-i18n="name">Nila Maran</h1>
+            <p class="hero-role" data-i18n="role">Independent political supporter</p>
+            <p class="hero-tagline" data-i18n="tagline">
+              Local politics, public transport and everyday life in Trichy.
+            </p>
+          </div>
+        </header>
+
+        <section class="actions-section" aria-label="Primary actions">
+          <div class="action-row">
+            <a href="#recent-activities" class="btn-primary">
+              <span data-i18n="viewActivities">View activities</span>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="12" y1="5" x2="12" y2="19"></line>
+                <polyline points="19 12 12 19 5 12"></polyline>
+              </svg>
+            </a>
+
+            <button type="button" class="btn-circle" id="saveContactBtn" aria-label="Save Contact Card" title="Save Contact (.vcf)">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="2" y="4" width="20" height="16" rx="2.5"></rect>
+                <circle cx="8.5" cy="10.5" r="2"></circle>
+                <path d="M5.5 16c.6-1.5 1.8-2.3 3-2.3s2.4.8 3 2.3"></path>
+                <line x1="14.5" y1="9.5" x2="18.5" y2="9.5"></line>
+                <line x1="14.5" y1="13" x2="18.5" y2="13"></line>
+              </svg>
+            </button>
+
+            <a href="mailto:nila@maran.example" class="btn-circle" aria-label="Send email" title="Email Nila Maran">
+              <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="2" y="4" width="20" height="16" rx="2.5"></rect>
+                <polyline points="22,6 12,13 2,6"></polyline>
+              </svg>
+            </a>
+          </div>
+
+          <div class="social-bar" aria-label="Social profiles">
+            <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" class="social-link">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+                <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+                <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+              </svg>
+              <span>Instagram</span>
+            </a>
+
+            <span class="social-sep" aria-hidden="true"></span>
+
+            <a href="https://youtube.com" target="_blank" rel="noopener noreferrer" class="social-link">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M23.5 6.2a3 3 0 0 0-2.1-2.12C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.58A3 3 0 0 0 .5 6.2 31.4 31.4 0 0 0 0 12a31.4 31.4 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.12c1.9.58 9.4.58 9.4.58s7.5 0 9.4-.58a3 3 0 0 0 2.1-2.12A31.4 31.4 0 0 0 24 12a31.4 31.4 0 0 0-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z" />
+              </svg>
+              <span>YouTube</span>
+            </a>
+
+            <span class="social-sep" aria-hidden="true"></span>
+
+            <a href="https://x.com" target="_blank" rel="noopener noreferrer" class="social-link">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+              </svg>
+              <span>X</span>
+            </a>
+          </div>
+        </section>
+      </aside>
+
+      <!-- ================= RIGHT / BOTTOM: EDITORIAL FEED ================= -->
+      <div class="content-column">
+        <!-- Latest Field Report -->
+        <button type="button" class="field-report-banner" data-article="chathiram">
+          <svg class="banner-map-bg" viewBox="0 0 320 160" fill="none" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
+            <g stroke="#b779e6" stroke-opacity="0.28" stroke-width="0.9">
+              <path d="M140 0 L118 160" />
+              <path d="M174 0 L146 160" />
+              <path d="M210 0 L180 160" />
+              <path d="M246 0 L216 160" />
+              <path d="M284 0 L256 160" />
+              <path d="M100 24 L320 42" />
+              <path d="M92 54 L320 74" />
+              <path d="M84 86 L320 108" />
+              <path d="M74 118 L320 138" />
+              <path d="M186 18 L294 142" />
+              <path d="M236 10 L158 156" />
+              <path d="M294 28 L216 158" />
+            </g>
+            <g stroke="#d8b4fe" stroke-opacity="0.58" stroke-width="1.6" stroke-linecap="round">
+              <path d="M36 -10 C86 22, 114 32, 122 56 C130 82, 94 110, 52 168" />
+              <path d="M204 -8 C186 40, 162 72, 132 100 C106 122, 80 144, 60 168" />
+              <path d="M274 -10 C244 34, 218 68, 196 168" />
+              <path d="M112 50 C166 56, 224 58, 326 48" />
+              <path d="M138 94 C198 96, 256 102, 326 120" />
+            </g>
+            <path d="M258 -5 C222 38, 186 70, 146 100 C112 124, 84 146, 62 170" stroke="#e9d5ff" stroke-opacity="0.72" stroke-width="2.2" />
+          </svg>
+
+          <div class="banner-inner">
+            <div class="banner-label">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a1 1 0 1 0-2 0 3 3 0 0 1-6 0 1 1 0 1 0-2 0 5 5 0 0 0 4 4.9V19H9a1 1 0 1 0 0 2h6a1 1 0 1 0 0-2h-2v-3.1A5 5 0 0 0 17 11z" />
+              </svg>
+              <span data-i18n="fieldReportLabel">LATEST FIELD REPORT</span>
+            </div>
+
+            <div class="banner-title-row">
+              <h2 class="banner-title" data-i18n="fieldReportTitle">
+                The morning bus rush<br />at Chathiram
+              </h2>
+              <svg class="banner-arrow" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="7" y1="17" x2="17" y2="7"></line>
+                <polyline points="7 7 17 7 17 17"></polyline>
+              </svg>
+            </div>
+
+            <p class="banner-excerpt" data-i18n="fieldReportExcerpt">
+              Observations from peak-hour town bus bays, commuter wait times, and pedestrian crossings around Chathiram Bus Stand.
+            </p>
+          </div>
+        </button>
+
+        <!-- Recent Activities -->
+        <section class="activities-section" id="recent-activities" aria-labelledby="recent-activities-heading">
+          <h2 class="section-title" id="recent-activities-heading" data-i18n="recentActivities">Recent activities</h2>
+
+          <ol class="timeline">
+            <li class="timeline-item">
+              <span class="timeline-date" data-i18n="date1">18 Dec</span>
+              <div class="timeline-track" aria-hidden="true">
+                <span class="timeline-dot"></span>
+              </div>
+              <div class="timeline-body">
+                <button type="button" class="activity-link" data-article="gandhi-market">
+                  <span class="activity-link-text" data-i18n="act1Title">A walk around Gandhi Market</span>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <line x1="7" y1="17" x2="17" y2="7"></line>
+                    <polyline points="7 7 17 7 17 17"></polyline>
+                  </svg>
+                </button>
+                <p class="activity-meta" data-i18n="act1Meta">Field notes</p>
+              </div>
+            </li>
+
+            <li class="timeline-item">
+              <span class="timeline-date" data-i18n="date2">12 Dec</span>
+              <div class="timeline-track" aria-hidden="true">
+                <span class="timeline-dot"></span>
+              </div>
+              <div class="timeline-body">
+                <button type="button" class="activity-link" data-article="footpaths">
+                  <span class="activity-link-text" data-i18n="act2Title">Who gets to use our footpaths?</span>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <line x1="7" y1="17" x2="17" y2="7"></line>
+                    <polyline points="7 7 17 7 17 17"></polyline>
+                  </svg>
+                </button>
+                <p class="activity-meta" data-i18n="act2Meta">Personal views</p>
+              </div>
+            </li>
+
+            <li class="timeline-item">
+              <span class="timeline-date" data-i18n="date3">05 Dec</span>
+              <div class="timeline-track" aria-hidden="true">
+                <span class="timeline-dot"></span>
+              </div>
+              <div class="timeline-body">
+                <button type="button" class="activity-link" data-article="ward-meeting">
+                  <span class="activity-link-text" data-i18n="act3Title">An evening at the ward meeting</span>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <line x1="7" y1="17" x2="17" y2="7"></line>
+                    <polyline points="7 7 17 7 17 17"></polyline>
+                  </svg>
+                </button>
+                <p class="activity-meta" data-i18n="act3Meta">Community update</p>
+              </div>
+            </li>
+          </ol>
+        </section>
+
+        <div class="section-divider" role="separator"></div>
+
+        <!-- About Me & Public Enquiries (Stacked on Mobile, 2-Column Cards on Tablet & Desktop) -->
+        <div class="info-cards-group">
+          <section class="about-section" aria-labelledby="about-heading">
+            <div>
+              <h2 class="section-title" id="about-heading" data-i18n="aboutMe">About me</h2>
+              <p class="about-text" data-i18n="aboutText">
+                I write about the decisions that shape daily life in Trichy. These are my own observations and opinions.
+              </p>
+            </div>
+          </section>
+
+          <div class="section-divider" role="separator"></div>
+
+          <section class="enquiries-section" aria-label="Public enquiries">
+            <div class="enquiries-row">
+              <span class="enquiries-label" data-i18n="publicEnquiries">Public enquiries</span>
+              <span class="enquiries-sep" aria-hidden="true"></span>
+              <a href="mailto:nila@maran.example" class="enquiries-email">
+                <span>nila@maran.example</span>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <line x1="7" y1="17" x2="17" y2="7"></line>
+                  <polyline points="7 7 17 7 17 17"></polyline>
+                </svg>
+              </a>
+            </div>
+
+            <p class="disclaimer" data-i18n="disclaimer">
+              Personal page. No official party affiliation is implied.
+            </p>
+          </section>
+        </div>
+      </div>
+    </main>
+
+    <footer class="powered-footer">
+      Powered by KALLAH VCard
+    </footer>
+  </div>
+
+  <!-- ================= ARTICLE PREVIEW MODAL ================= -->
+  <div class="modal-backdrop" id="articleModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div>
+          <span class="modal-tag" id="modalTag">Field notes</span>
+          <h3 class="modal-title" id="modalTitle">Title</h3>
+        </div>
+        <button type="button" class="modal-close" id="modalCloseBtn" aria-label="Close">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <p class="modal-body" id="modalBody"></p>
+      <p class="modal-meta" id="modalMeta"></p>
+    </div>
+  </div>
+
+  <!-- ================= TOAST NOTIFICATION ================= -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      /* ---------- Graceful Fallback for Dummy Hero Image ---------- */
+      const heroImg = document.getElementById('heroImage');
+      const fallbackSvg =
+        'data:image/svg+xml;charset=UTF-8,' +
+        encodeURIComponent(
+          `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 720">
+            <defs>
+              <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#d89d76"/>
+                <stop offset="45%" stop-color="#7c475f"/>
+                <stop offset="100%" stop-color="#220523"/>
+              </linearGradient>
+            </defs>
+            <rect width="600" height="720" fill="url(#sky)"/>
+            <path d="M360 220 Q450 90 560 200 L600 260 L600 420 L320 420 Z" fill="#4e2943" opacity="0.55"/>
+            <circle cx="300" cy="235" r="88" fill="#5e244d" opacity="0.65"/>
+            <path d="M135 540 C150 385, 220 345, 300 345 C380 345, 450 385, 465 540 Z" fill="#4f1244" opacity="0.82"/>
+          </svg>`
+        );
+
+      heroImg.addEventListener('error', () => {
+        if (heroImg.src !== fallbackSvg) {
+          heroImg.src = fallbackSvg;
+        }
+      });
+
+      /* ---------- Toast Utility ---------- */
+      const toastEl = document.getElementById('toast');
+      let toastTimer;
+      function showToast(message) {
+        toastEl.textContent = message;
+        toastEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2600);
+      }
+
+      /* ---------- Language Switcher (English / Tamil) ---------- */
+      const translations = {
+        en: {
+          langName: 'English',
+          location: 'Trichy, Tamil Nadu',
+          name: 'Nila Maran',
+          role: 'Independent political supporter',
+          tagline: 'Local politics, public transport and everyday life in Trichy.',
+          viewActivities: 'View activities',
+          fieldReportLabel: 'LATEST FIELD REPORT',
+          fieldReportTitle: 'The morning bus rush<br />at Chathiram',
+          fieldReportExcerpt:
+            'Observations from peak-hour town bus bays, commuter wait times, and pedestrian crossings around Chathiram Bus Stand.',
+          recentActivities: 'Recent activities',
+          date1: '18 Dec',
+          act1Title: 'A walk around Gandhi Market',
+          act1Meta: 'Field notes',
+          date2: '12 Dec',
+          act2Title: 'Who gets to use our footpaths?',
+          act2Meta: 'Personal views',
+          date3: '05 Dec',
+          act3Title: 'An evening at the ward meeting',
+          act3Meta: 'Community update',
+          aboutMe: 'About me',
+          aboutText:
+            'I write about the decisions that shape daily life in Trichy. These are my own observations and opinions.',
+          publicEnquiries: 'Public enquiries',
+          disclaimer: 'Personal page. No official party affiliation is implied.'
+        },
+        ta: {
+          langName: 'தமிழ்',
+          location: 'திருச்சி, தமிழ்நாடு',
+          name: 'நிலா மாறன்',
+          role: 'சுயேச்சை அரசியல் ஆதரவாளர்',
+          tagline: 'திருச்சியின் உள்ளூர் அரசியல், பொதுப் போக்குவரத்து மற்றும் அன்றாட வாழ்க்கை.',
+          viewActivities: 'செயல்பாடுகளைப் பார்க்க',
+          fieldReportLabel: 'சமீபத்திய கள அறிக்கை',
+          fieldReportTitle: 'சத்திரம் பேருந்து நிலையத்தின்<br />காலை நேர நெரிசல்',
+          fieldReportExcerpt:
+            'சத்திரம் பேருந்து நிலையத்தில் காலை நேர நகரப் பேருந்துகள், பயணிகள் காத்திருப்பு மற்றும் பாதசாரி பாதுகாப்பு குறித்த அவதானிப்புகள்.',
+          recentActivities: 'சமீபத்திய செயல்பாடுகள்',
+          date1: '18 டிச',
+          act1Title: 'காந்தி மார்க்கெட் ஒரு நடைப்பயணம்',
+          act1Meta: 'களக் குறிப்புகள்',
+          date2: '12 டிச',
+          act2Title: 'நடைபாதைகளை யார் பயன்படுத்துவது?',
+          act2Meta: 'தனிப்பட்ட கருத்துகள்',
+          date3: '05 டிச',
+          act3Title: 'வார்டு கூட்டத்தில் ஒரு மாலைப் பொழுது',
+          act3Meta: 'சமூகத் தகவல்',
+          aboutMe: 'என்னைப் பற்றி',
+          aboutText:
+            'திருச்சியின் அன்றாட வாழ்க்கையை வடிவமைக்கும் முடிவுகளைப் பற்றி எழுதுகிறேன். இவை என் சொந்த அவதானிப்புகளும் கருத்துகளும் ஆகும்.',
+          publicEnquiries: 'பொதுத் தொடர்பு',
+          disclaimer: 'தனிப்பட்ட பக்கம். எந்த அரசியல் கட்சியுடனும் அதிகாரப்பூர்வ தொடர்பு இல்லை.'
+        }
+      };
+
+      const langToggle = document.getElementById('langToggle');
+      const langMenu = document.getElementById('langMenu');
+      const currentLangLabel = document.getElementById('currentLangLabel');
+      const langOptions = document.querySelectorAll('.lang-option');
+
+      function applyLanguage(lang) {
+        const dict = translations[lang] || translations.en;
+        currentLangLabel.textContent = dict.langName;
+        document.documentElement.lang = lang;
+
+        document.querySelectorAll('[data-i18n]').forEach((el) => {
+          const key = el.getAttribute('data-i18n');
+          if (dict[key] !== undefined) {
+            if (key === 'fieldReportTitle') {
+              el.innerHTML = dict[key];
+            } else {
+              el.textContent = dict[key];
+            }
+          }
+        });
+
+        langOptions.forEach((opt) => {
+          const isSelected = opt.dataset.lang === lang;
+          opt.classList.toggle('active', isSelected);
+          opt.setAttribute('aria-selected', String(isSelected));
+          opt.lastElementChild.textContent = isSelected ? '✓' : '';
+        });
+      }
+
+      langToggle.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const isOpen = langMenu.classList.toggle('open');
+        langToggle.setAttribute('aria-expanded', String(isOpen));
+      });
+
+      langOptions.forEach((opt) => {
+        opt.addEventListener('click', () => {
+          applyLanguage(opt.dataset.lang);
+          langMenu.classList.remove('open');
+          langToggle.setAttribute('aria-expanded', 'false');
+        });
+      });
+
+      document.addEventListener('click', () => {
+        langMenu.classList.remove('open');
+        langToggle.setAttribute('aria-expanded', 'false');
+      });
+
+      /* ---------- Share Button ---------- */
+      document.getElementById('shareBtn').addEventListener('click', async () => {
+        const shareData = {
+          title: 'Nila Maran — Trichy, Tamil Nadu',
+          text: 'Local politics, public transport and everyday life in Trichy.',
+          url: window.location.href
+        };
+
+        if (navigator.share) {
+          try {
+            await navigator.share(shareData);
+          } catch (_) {
+            /* Dismissed */
+          }
+        } else if (navigator.clipboard) {
+          try {
+            await navigator.clipboard.writeText(window.location.href);
+            showToast('Profile link copied to clipboard');
+          } catch (_) {
+            showToast('Ready to share this page');
+          }
+        } else {
+          showToast('Ready to share this page');
+        }
+      });
+
+      /* ---------- Download vCard (.vcf) ---------- */
+      document.getElementById('saveContactBtn').addEventListener('click', () => {
+        const vcf = [
+          'BEGIN:VCARD',
+          'VERSION:3.0',
+          'N:Maran;Nila;;;',
+          'FN:Nila Maran',
+          'TITLE:Independent political supporter',
+          'EMAIL;TYPE=INTERNET:nila@maran.example',
+          'ADR;TYPE=HOME:;;Trichy;Tamil Nadu;;India',
+          'NOTE:Local politics, public transport and everyday life in Trichy.',
+          'END:VCARD'
+        ].join('\r\n');
+
+        const blob = new Blob([vcf], { type: 'text/vcard;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'Nila_Maran.vcf';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast('Contact card (Nila_Maran.vcf) downloaded');
+      });
+
+      /* ---------- Interactive Field Report & Activity Modal ---------- */
+      const articles = {
+        chathiram: {
+          tag: 'LATEST FIELD REPORT',
+          title: 'The morning bus rush at Chathiram',
+          body: 'Between 7:45 AM and 9:15 AM, Chathiram Bus Stand handles thousands of commuters heading toward Srirangam, Thillai Nagar, and BHEL. Better bay signage, predictable town bus spacing, and shaded pedestrian crossings could cut daily waiting stress noticeably.',
+          meta: 'Field Report • Chathiram Bus Stand, Trichy'
+        },
+        'gandhi-market': {
+          tag: 'FIELD NOTES',
+          title: 'A walk around Gandhi Market',
+          body: 'Early morning conversations with vegetable vendors and pushcart workers around Gandhi Market highlight how drainage maintenance, loading-bay timings, and waste collection schedules directly affect both traders and shoppers.',
+          meta: '18 Dec • Field notes • Trichy'
+        },
+        footpaths: {
+          tag: 'PERSONAL VIEWS',
+          title: 'Who gets to use our footpaths?',
+          body: 'Walkable streets are essential for students, senior citizens, and bus commuters. Balancing street-vendor livelihoods with continuous, obstruction-free footpaths requires practical ward-level planning rather than abrupt drives.',
+          meta: '12 Dec • Personal views • Trichy'
+        },
+        'ward-meeting': {
+          tag: 'COMMUNITY UPDATE',
+          title: 'An evening at the ward meeting',
+          body: 'Residents gathered to review streetlight repairs, drinking water timings, and monsoon stormwater clearing. Consistent public follow-up after every meeting makes local governance far more accountable.',
+          meta: '05 Dec • Community update • Trichy'
+        }
+      };
+
+      const modal = document.getElementById('articleModal');
+      const modalTag = document.getElementById('modalTag');
+      const modalTitle = document.getElementById('modalTitle');
+      const modalBody = document.getElementById('modalBody');
+      const modalMeta = document.getElementById('modalMeta');
+      const modalCloseBtn = document.getElementById('modalCloseBtn');
+
+      function openArticle(key) {
+        const item = articles[key];
+        if (!item) return;
+        modalTag.textContent = item.tag;
+        modalTitle.textContent = item.title;
+        modalBody.textContent = item.body;
+        modalMeta.textContent = item.meta;
+        modal.classList.add('open');
+      }
+
+      function closeModal() {
+        modal.classList.remove('open');
+      }
+
+      document.querySelectorAll('[data-article]').forEach((trigger) => {
+        trigger.addEventListener('click', () => openArticle(trigger.dataset.article));
+      });
+
+      modalCloseBtn.addEventListener('click', closeModal);
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) closeModal();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && modal.classList.contains('open')) closeModal();
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,1113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Kavin Murugan — Travel Vlogger &amp; Field Notes</title>
+<meta name="description" content="Digital visiting card of Kavin Murugan (@kavintrails), a travel vlogger based in Tiruchirappalli, Tamil Nadu.">
+<style>
+  :root {
+    --bg: #F6F1E7;
+    --surface: #FFFDF8;
+    --surface-alt: #EFE8D9;
+    --ink: #172621;
+    --ink-soft: #43544D;
+    --terracotta: #C45335;
+    --terracotta-dark: #9E3E25;
+    --teal: #1E5650;
+    --ochre: #C9963A;
+    --border: rgba(23, 38, 33, 0.14);
+    --shadow: 0 10px 30px rgba(23, 38, 33, 0.08);
+    --radius-lg: 20px;
+    --radius-md: 14px;
+    --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Tamil", "Latha", "Nirmala UI", sans-serif;
+    --font-serif: Georgia, "Times New Roman", "Noto Serif Tamil", serif;
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+
+  html {
+    scroll-behavior: smooth;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    margin: 0;
+    background:
+      radial-gradient(circle at 12% 8%, rgba(201, 150, 58, 0.08), transparent 34%),
+      radial-gradient(circle at 88% 20%, rgba(30, 86, 80, 0.07), transparent 30%),
+      var(--bg);
+    color: var(--ink);
+    line-height: 1.55;
+    overflow-x: hidden;
+    padding-bottom: calc(82px + var(--safe-bottom));
+  }
+
+  img { display: block; max-width: 100%; height: auto; }
+  button, a { font-family: inherit; color: inherit; }
+  button:focus-visible, a:focus-visible, [tabindex]:focus-visible {
+    outline: 3px solid var(--terracotta);
+    outline-offset: 2px;
+  }
+
+  .skip-link {
+    position: absolute; left: -9999px; top: 0;
+    background: var(--ink); color: #FFF; padding: 12px 18px; z-index: 999;
+  }
+  .skip-link:focus { left: 12px; top: 12px; border-radius: 8px; }
+
+  /* Top subtle bar */
+  .topbar {
+    position: sticky; top: 0; z-index: 40;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 16px;
+    background: rgba(246, 241, 231, 0.92);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
+  }
+  .brand-mark {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-weight: 700; font-size: 0.92rem; letter-spacing: 0.03em;
+    text-decoration: none;
+  }
+  .brand-dot {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: var(--terracotta);
+    box-shadow: 0 0 0 4px rgba(196, 83, 53, 0.18);
+  }
+  .lang-switch {
+    display: inline-flex; border: 1px solid var(--border);
+    border-radius: 999px; background: var(--surface); padding: 2px;
+  }
+  .lang-btn {
+    min-height: 36px; min-width: 44px; padding: 4px 12px;
+    border: 0; border-radius: 999px; background: transparent;
+    font-size: 0.82rem; font-weight: 600; cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease;
+  }
+  .lang-btn[aria-pressed="true"] {
+    background: var(--ink); color: #FFFDF8;
+  }
+
+  /* Layout shell */
+  .shell {
+    width: 100%;
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 16px 16px 28px;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  /* Hero & Identity Card */
+  .hero-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    box-shadow: var(--shadow);
+  }
+  .hero-cover-wrap {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    background: var(--teal);
+    overflow: hidden;
+  }
+  .hero-cover {
+    width: 100%; height: 100%; object-fit: cover;
+  }
+  .hero-badge {
+    position: absolute; top: 12px; left: 12px;
+    background: rgba(23, 38, 33, 0.82); color: #FFFDF8;
+    font-size: 0.74rem; font-weight: 600; letter-spacing: 0.04em;
+    padding: 6px 12px; border-radius: 999px;
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .hero-body {
+    padding: 0 20px 22px;
+    position: relative;
+  }
+  .portrait-ring {
+    width: 96px; height: 96px;
+    border-radius: 50%;
+    overflow: hidden;
+    border: 4px solid var(--surface);
+    box-shadow: 0 6px 20px rgba(23, 38, 33, 0.16);
+    margin-top: -48px;
+    background: #EBDCC3;
+    position: relative; z-index: 2;
+  }
+  .portrait-ring img { width: 100%; height: 100%; object-fit: cover; }
+
+  .identity-head { margin-top: 12px; }
+  .identity-name {
+    font-family: var(--font-serif);
+    font-size: clamp(1.65rem, 4vw, 2.2rem);
+    line-height: 1.15; margin: 0; color: var(--ink);
+  }
+  .identity-role {
+    margin: 4px 0 0; font-size: 0.96rem; font-weight: 600;
+    color: var(--terracotta);
+  }
+  .identity-handle {
+    margin: 2px 0 0; font-size: 0.86rem; color: var(--ink-soft);
+  }
+  .identity-bio {
+    margin: 12px 0 0; font-size: 0.95rem; color: var(--ink-soft);
+  }
+
+  .meta-row {
+    display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px;
+  }
+  .meta-pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: var(--surface-alt); border: 1px solid var(--border);
+    padding: 5px 11px; border-radius: 999px;
+    font-size: 0.8rem; font-weight: 500; color: var(--ink);
+  }
+
+  .cta-group {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+    margin-top: 18px;
+  }
+  .btn {
+    min-height: 44px; padding: 10px 16px;
+    border-radius: 12px; border: 1px solid transparent;
+    font-size: 0.9rem; font-weight: 600;
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    cursor: pointer; text-decoration: none;
+    transition: transform 0.16s ease, background 0.2s ease, border-color 0.2s ease;
+  }
+  .btn:active { transform: translateY(1px); }
+  .btn-primary {
+    background: var(--terracotta); color: #FFFDF8;
+    grid-column: 1 / -1;
+  }
+  .btn-primary:hover { background: var(--terracotta-dark); }
+  .btn-secondary {
+    background: var(--ink); color: #FFFDF8;
+  }
+  .btn-outline {
+    background: transparent; color: var(--ink);
+    border-color: var(--border);
+  }
+  .btn-outline:hover { background: var(--surface-alt); }
+
+  /* Quick contact list inside left column */
+  .quick-links {
+    margin-top: 16px; padding-top: 16px;
+    border-top: 1px solid var(--border);
+    display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+  }
+  .chip-action {
+    min-height: 44px; padding: 8px 12px;
+    border-radius: 10px; border: 1px solid var(--border);
+    background: var(--surface-alt); color: var(--ink);
+    font-size: 0.82rem; font-weight: 600;
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    cursor: pointer; text-decoration: none;
+    transition: background 0.2s ease;
+  }
+  .chip-action:hover { background: #E5DBC8; }
+
+  /* Right editorial content */
+  .section-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 20px;
+    box-shadow: var(--shadow);
+  }
+  .section-card + .section-card { margin-top: 20px; }
+
+  .section-head {
+    display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px;
+    margin-bottom: 14px;
+  }
+  .section-title {
+    font-family: var(--font-serif);
+    font-size: 1.38rem; margin: 0; color: var(--ink);
+  }
+  .section-kicker {
+    font-size: 0.78rem; font-weight: 700; text-transform: uppercase;
+    letter-spacing: 0.08em; color: var(--terracotta);
+  }
+
+  /* Signature Animated Route Banner */
+  .route-banner {
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 14px 16px;
+    margin-bottom: 16px;
+  }
+  .route-svg {
+    width: 100%; height: auto; display: block;
+  }
+  .route-path-draw {
+    stroke-dasharray: 640;
+    stroke-dashoffset: 640;
+    transition: stroke-dashoffset 1.5s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .route-visible .route-path-draw {
+    stroke-dashoffset: 0;
+  }
+  .route-label {
+    font-size: 11px; font-weight: 700; fill: var(--ink);
+    font-family: var(--font-sans);
+  }
+
+  /* Filter tabs */
+  .filter-bar {
+    display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px;
+  }
+  .filter-btn {
+    min-height: 40px; padding: 6px 14px;
+    border-radius: 999px; border: 1px solid var(--border);
+    background: var(--surface); color: var(--ink);
+    font-size: 0.84rem; font-weight: 600; cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .filter-btn[aria-pressed="true"] {
+    background: var(--teal); color: #FFFDF8; border-color: var(--teal);
+  }
+
+  /* Destination Grid */
+  .dest-grid {
+    display: grid; grid-template-columns: 1fr; gap: 16px;
+  }
+  .dest-card {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    background: var(--surface);
+    display: flex; flex-direction: column;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+  .dest-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 24px rgba(23, 38, 33, 0.1);
+  }
+  .dest-thumb {
+    aspect-ratio: 16 / 10; background: var(--teal); position: relative;
+    overflow: hidden;
+  }
+  .dest-thumb img { width: 100%; height: 100%; object-fit: cover; }
+  .dest-tag {
+    position: absolute; top: 10px; left: 10px;
+    background: rgba(23, 38, 33, 0.82); color: #FFFDF8;
+    font-size: 0.72rem; font-weight: 600; padding: 4px 10px; border-radius: 999px;
+  }
+  .dest-saved-dot {
+    position: absolute; top: 10px; right: 10px;
+    background: var(--ochre); color: #172621;
+    font-size: 0.72rem; font-weight: 700; padding: 4px 10px; border-radius: 999px;
+  }
+  .dest-content { padding: 14px 16px 16px; flex: 1; display: flex; flex-direction: column; }
+  .dest-title {
+    font-family: var(--font-serif); font-size: 1.12rem; margin: 0 0 4px;
+  }
+  .dest-meta { font-size: 0.8rem; color: var(--ink-soft); margin: 0 0 8px; }
+  .dest-excerpt { font-size: 0.9rem; color: var(--ink-soft); margin: 0 0 14px; flex: 1; }
+
+  /* Channels */
+  .channel-list { display: grid; grid-template-columns: 1fr; gap: 12px; }
+  .channel-item {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 14px;
+    background: var(--surface-alt);
+    display: flex; align-items: flex-start; gap: 12px;
+  }
+  .channel-icon {
+    width: 42px; height: 42px; border-radius: 12px;
+    background: var(--ink); color: #FFFDF8;
+    display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .channel-body { flex: 1; min-width: 0; }
+  .channel-name { font-weight: 700; font-size: 0.96rem; margin: 0; }
+  .channel-handle { font-size: 0.82rem; color: var(--terracotta); margin: 2px 0 4px; font-weight: 600; }
+  .channel-desc { font-size: 0.86rem; color: var(--ink-soft); margin: 0; }
+
+  /* Collab grid */
+  .collab-list {
+    display: grid; grid-template-columns: 1fr; gap: 10px;
+    margin: 0 0 16px; padding: 0; list-style: none;
+  }
+  .collab-item {
+    padding: 12px 14px; border-radius: 12px;
+    background: var(--surface-alt); border: 1px solid var(--border);
+    font-size: 0.9rem;
+  }
+
+  /* Footer */
+  .footer {
+    text-align: center; padding: 20px 16px 8px;
+    font-size: 0.82rem; color: var(--ink-soft);
+  }
+  .footer-mark {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-weight: 600; color: var(--ink);
+  }
+
+  /* Mobile sticky bottom bar */
+  .bottom-bar {
+    position: fixed; bottom: 0; left: 0; right: 0; z-index: 45;
+    background: rgba(255, 253, 248, 0.96);
+    backdrop-filter: blur(10px);
+    border-top: 1px solid var(--border);
+    padding: 8px 12px calc(8px + var(--safe-bottom));
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+  }
+  .bb-btn {
+    min-height: 46px; border-radius: 12px; border: 1px solid var(--border);
+    background: var(--surface-alt); color: var(--ink);
+    font-size: 0.78rem; font-weight: 700;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+    cursor: pointer;
+  }
+  .bb-btn.primary {
+    background: var(--terracotta); color: #FFFDF8; border-color: var(--terracotta);
+  }
+
+  /* Drawer / Modal */
+  .drawer-backdrop {
+    position: fixed; inset: 0; z-index: 80;
+    background: rgba(15, 26, 22, 0.6);
+    display: none; align-items: flex-end; justify-content: center;
+    padding: 0;
+  }
+  .drawer-backdrop.open { display: flex; }
+  .drawer {
+    width: 100%; max-width: 680px; max-height: 90vh;
+    background: var(--surface);
+    border-radius: 22px 22px 0 0;
+    overflow-y: auto;
+    box-shadow: 0 -10px 40px rgba(0,0,0,0.22);
+    animation: slideUp 0.25s ease;
+  }
+  @keyframes slideUp {
+    from { transform: translateY(24px); opacity: 0.7; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+  .drawer-head {
+    position: sticky; top: 0; z-index: 2;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 18px; background: var(--surface);
+    border-bottom: 1px solid var(--border);
+  }
+  .drawer-title { font-family: var(--font-serif); font-size: 1.25rem; margin: 0; }
+  .close-btn {
+    min-width: 44px; min-height: 44px; border-radius: 999px;
+    border: 1px solid var(--border); background: var(--surface-alt);
+    cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+  }
+  .drawer-body { padding: 16px 18px 28px; }
+  .drawer-img {
+    width: 100%; aspect-ratio: 16 / 9; object-fit: cover;
+    border-radius: 14px; margin-bottom: 14px;
+  }
+  .stop-list { margin: 12px 0; padding-left: 18px; }
+  .stop-list li { margin-bottom: 8px; font-size: 0.92rem; }
+  .drawer-actions {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 18px;
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed; bottom: calc(88px + var(--safe-bottom)); left: 50%;
+    transform: translateX(-50%) translateY(16px);
+    background: var(--ink); color: #FFFDF8;
+    padding: 10px 18px; border-radius: 999px;
+    font-size: 0.85rem; font-weight: 600;
+    opacity: 0; pointer-events: none; z-index: 100;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    max-width: 90vw; text-align: center;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* Responsive: Tablet & Desktop */
+  @media (min-width: 768px) {
+    .shell { padding: 24px 24px 40px; }
+    .dest-grid { grid-template-columns: repeat(2, 1fr); }
+    .channel-list { grid-template-columns: repeat(2, 1fr); }
+    .collab-list { grid-template-columns: repeat(2, 1fr); }
+    .drawer-backdrop { align-items: center; padding: 24px; }
+    .drawer { border-radius: 22px; max-height: 86vh; }
+  }
+
+  @media (min-width: 1024px) {
+    body { padding-bottom: 24px; }
+    .bottom-bar { display: none; }
+    .shell {
+      grid-template-columns: 370px 1fr;
+      align-items: start;
+      gap: 28px;
+    }
+    .left-col { position: sticky; top: 72px; }
+    .toast { bottom: 28px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .route-path-draw { stroke-dashoffset: 0 !important; transition: none !important; }
+    .drawer, .btn, .dest-card, .toast { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<a href="#main-content" class="skip-link">Skip to content</a>
+
+<header class="topbar">
+  <a href="#top" class="brand-mark">
+    <span class="brand-dot" aria-hidden="true"></span>
+    <span id="navBrand">KAVIN TRAILS</span>
+  </a>
+  <div class="lang-switch" role="group" aria-label="Language switch">
+    <button type="button" class="lang-btn" id="btnEn" aria-pressed="true">EN</button>
+    <button type="button" class="lang-btn" id="btnTa" aria-pressed="false">தமிழ்</button>
+  </div>
+</header>
+
+<div class="shell" id="top">
+  <!-- LEFT COLUMN: Identity -->
+  <aside class="left-col" aria-label="Profile overview">
+    <div class="hero-card">
+      <div class="hero-cover-wrap">
+        <img src="src/Images/template_3/cover-hills.svg" alt="Illustrated sunrise over South Indian hills and temple silhouette" class="hero-cover" width="1200" height="680">
+        <span class="hero-badge">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 21s-6-5.3-6-10a6 6 0 1 1 12 0c0 4.7-6 10-6 10z"/><circle cx="12" cy="11" r="2.2"/></svg>
+          <span id="txtLocationBadge">Trichy, Tamil Nadu</span>
+        </span>
+      </div>
+      <div class="hero-body">
+        <div class="portrait-ring">
+          <img src="src/Images/template_3/portrait-kavin.svg" alt="Editorial portrait illustration of Kavin Murugan with a camera" width="480" height="480">
+        </div>
+        <div class="identity-head">
+          <h1 class="identity-name" id="txtName">Kavin Murugan</h1>
+          <p class="identity-role" id="txtRole">Travel Vlogger &amp; Visual Storyteller</p>
+          <p class="identity-handle">@kavintrails</p>
+          <p class="identity-bio" id="txtBio"></p>
+        </div>
+
+        <div class="meta-row">
+          <span class="meta-pill" id="txtLangsPill">Tamil &amp; English</span>
+          <span class="meta-pill" id="txtBasePill">Thillai Nagar, Trichy</span>
+        </div>
+
+        <div class="cta-group">
+          <a href="#trips" class="btn btn-primary" id="btnExplore">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M3 11l18-8-8 18-2-8-8-2z"/></svg>
+            <span id="txtExploreBtn">Explore Trips &amp; Routes</span>
+          </a>
+          <button type="button" class="btn btn-secondary" id="btnSaveVcf">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg>
+            <span id="txtSaveBtn">Save Contact</span>
+          </button>
+          <button type="button" class="btn btn-outline" id="btnShare">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.6" y1="13.5" x2="15.4" y2="17.5"/><line x1="15.4" y1="6.5" x2="8.6" y2="10.5"/></svg>
+            <span id="txtShareBtn">Share</span>
+          </button>
+        </div>
+
+        <div class="quick-links">
+          <button type="button" class="chip-action" id="btnCopyHandle">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            <span id="txtCopyHandle">@kavintrails</span>
+          </button>
+          <button type="button" class="chip-action" id="btnCopyEmail">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg>
+            <span id="txtEmailBtn">Copy Email</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- RIGHT COLUMN: Field Notes, Route, Channels, Collabs -->
+  <main id="main-content">
+    <section class="section-card" id="trips" aria-labelledby="headingTrips">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker" id="txtTripsKicker">Field Notes</div>
+          <h2 class="section-title" id="headingTrips">Featured Routes from Trichy</h2>
+        </div>
+        <span class="meta-pill" id="savedCountBadge">0 saved</span>
+      </div>
+
+      <!-- Signature Route-Line Motif -->
+      <div class="route-banner" id="routeBanner" aria-label="Illustrated route from Trichy to featured destinations">
+        <svg class="route-svg" viewBox="0 0 640 120" width="640" height="120" role="img" aria-hidden="true">
+          <path d="M40 76 C120 26 200 100 280 54 C360 12 440 94 520 46 C560 24 590 36 608 42" fill="none" stroke="rgba(23,38,33,0.16)" stroke-width="3" stroke-dasharray="6 6"/>
+          <path class="route-path-draw" d="M40 76 C120 26 200 100 280 54 C360 12 440 94 520 46 C560 24 590 36 608 42" fill="none" stroke="#C45335" stroke-width="3.5" stroke-linecap="round"/>
+          <circle cx="40" cy="76" r="7" fill="#172621"/>
+          <text x="40" y="102" text-anchor="middle" class="route-label">Trichy</text>
+          <circle cx="176" cy="64" r="5.5" fill="#C45335"/>
+          <text x="176" y="88" text-anchor="middle" class="route-label">Kollimalai</text>
+          <circle cx="310" cy="44" r="5.5" fill="#1E5650"/>
+          <text x="310" y="26" text-anchor="middle" class="route-label">Chettinad</text>
+          <circle cx="456" cy="68" r="5.5" fill="#C9963A"/>
+          <text x="456" y="94" text-anchor="middle" class="route-label">Pichavaram</text>
+          <circle cx="600" cy="40" r="6.5" fill="#C45335"/>
+          <text x="590" y="22" text-anchor="middle" class="route-label">Dhanushkodi</text>
+        </svg>
+      </div>
+
+      <div class="filter-bar" role="group" aria-label="Filter destinations" id="filterBar"></div>
+      <div class="dest-grid" id="destGrid"></div>
+    </section>
+
+    <section class="section-card" aria-labelledby="headingChannels">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker" id="txtChannelsKicker">Dispatches</div>
+          <h2 class="section-title" id="headingChannels">Channels &amp; Series</h2>
+        </div>
+      </div>
+      <div class="channel-list" id="channelList"></div>
+    </section>
+
+    <section class="section-card" aria-labelledby="headingCollab">
+      <div class="section-head">
+        <div>
+          <div class="section-kicker" id="txtCollabKicker">Work Together</div>
+          <h2 class="section-title" id="headingCollab">Collaborations &amp; Press</h2>
+        </div>
+      </div>
+      <ul class="collab-list" id="collabList"></ul>
+      <button type="button" class="btn btn-primary" id="btnCopyCollab" style="width:100%;">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+        <span id="txtCopyCollabBtn">Copy Collaboration Brief</span>
+      </button>
+    </section>
+
+    <footer class="footer">
+      <span class="footer-mark">
+        <span class="brand-dot" style="width:7px;height:7px;box-shadow:none;" aria-hidden="true"></span>
+        <span>Powered by KALLAH VCard</span>
+      </span>
+    </footer>
+  </main>
+</div>
+
+<!-- Mobile Bottom Action Bar -->
+<nav class="bottom-bar" aria-label="Quick actions">
+  <button type="button" class="bb-btn primary" id="bbSave">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8"/></svg>
+    <span id="txtBbSave">Save</span>
+  </button>
+  <button type="button" class="bb-btn" id="bbShare">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.6" y1="13.5" x2="15.4" y2="17.5"/><line x1="15.4" y1="6.5" x2="8.6" y2="10.5"/></svg>
+    <span id="txtBbShare">Share</span>
+  </button>
+  <a href="#trips" class="bb-btn" style="text-decoration:none;">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M3 11l18-8-8 18-2-8-8-2z"/></svg>
+    <span id="txtBbTrips">Routes</span>
+  </a>
+</nav>
+
+<!-- Itinerary Drawer -->
+<div class="drawer-backdrop" id="drawerBackdrop" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
+  <div class="drawer" id="drawerPanel">
+    <div class="drawer-head">
+      <h3 class="drawer-title" id="drawerTitle">Destination</h3>
+      <button type="button" class="close-btn" id="drawerClose" aria-label="Close itinerary">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="drawer-body" id="drawerBody"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+// Single editable data object — swap content here to reuse this VCard design.
+const VCardData = {
+  profile: {
+    name: "Kavin Murugan",
+    brand: "KAVIN TRAILS",
+    handle: "@kavintrails",
+    email: "hello@kavintrails.example",
+    phone: "+91 98400 00000",
+    city: "Tiruchirappalli",
+    region: "Tamil Nadu",
+    country: "India",
+    neighborhood: "Thillai Nagar, Trichy",
+    role: {
+      en: "Travel Vlogger & Visual Storyteller",
+      ta: "பயண காணொளிப் படைப்பாளி & கதைசொல்லி"
+    },
+    bio: {
+      en: "Documenting slow road trips, hill bends, coastal towns, and heritage kitchens across Tamil Nadu. Starting every story from Trichy with honest budgets and local routes.",
+      ta: "திருச்சியைத் தொடக்கப் புள்ளியாகக் கொண்டு தமிழ்நாட்டின் மலைப்பாதைகள், கடற்கரை ஊர்கள், பாரம்பரிய சமையல் மற்றும் மெதுவான பயணங்களை நேர்மையான பட்ஜெட்டுடன் பதிவு செய்கிறேன்."
+    },
+    locationBadge: { en: "Trichy, Tamil Nadu", ta: "திருச்சி, தமிழ்நாடு" },
+    langsPill: { en: "Tamil & English", ta: "தமிழ் & ஆங்கிலம்" },
+    basePill: { en: "Thillai Nagar, Trichy", ta: "தில்லை நகர், திருச்சி" }
+  },
+  ui: {
+    en: {
+      exploreBtn: "Explore Trips & Routes",
+      saveBtn: "Save Contact",
+      shareBtn: "Share",
+      emailBtn: "Copy Email",
+      tripsKicker: "Field Notes",
+      tripsTitle: "Featured Routes from Trichy",
+      channelsKicker: "Dispatches",
+      channelsTitle: "Channels & Series",
+      collabKicker: "Work Together",
+      collabTitle: "Collaborations & Press",
+      copyCollabBtn: "Copy Collaboration Brief",
+      bbSave: "Save",
+      bbShare: "Share",
+      bbTrips: "Routes",
+      openRoute: "Read Route",
+      saveItinerary: "Save Itinerary",
+      savedItinerary: "Saved Locally",
+      copyItinerary: "Copy Itinerary",
+      budgetLabel: "Approx. Budget",
+      driveLabel: "From Trichy",
+      stopsTitle: "Weekend Stops",
+      savedBadge: (n) => `${n} saved`,
+      copied: (what) => `Copied: ${what}`,
+      vcfSaved: "Contact card (.vcf) downloaded",
+      filterLabels: { all: "All", hills: "Hills", coast: "Coast", heritage: "Heritage", forest: "Forest" }
+    },
+    ta: {
+      exploreBtn: "பயணங்களைக் காண்க",
+      saveBtn: "தொடர்பைச் சேமி",
+      shareBtn: "பகிர்",
+      emailBtn: "மின்னஞ்சல் நகல்",
+      tripsKicker: "களக் குறிப்புகள்",
+      tripsTitle: "திருச்சியில் இருந்து முக்கிய வழிகள்",
+      channelsKicker: "தொகுப்புகள்",
+      channelsTitle: "சேனல்கள் & தொடர்கள்",
+      collabKicker: "இணைந்து பணியாற்ற",
+      collabTitle: "ஒத்துழைப்பு & ஊடகத் தொடர்பு",
+      copyCollabBtn: "ஒத்துழைப்பு சுருக்கத்தை நகலெடு",
+      bbSave: "சேமி",
+      bbShare: "பகிர்",
+      bbTrips: "வழிகள்",
+      openRoute: "வழியைப் படிக்க",
+      saveItinerary: "பயணத் திட்டத்தைச் சேமி",
+      savedItinerary: "சேமிக்கப்பட்டது",
+      copyItinerary: "திட்டத்தை நகலெடு",
+      budgetLabel: "தோராய செலவு",
+      driveLabel: "திருச்சியில் இருந்து",
+      stopsTitle: "வார இறுதி நிறுத்தங்கள்",
+      savedBadge: (n) => `${n} சேமித்தவை`,
+      copied: (what) => `நகலெடுக்கப்பட்டது: ${what}`,
+      vcfSaved: "தொடர்பு அட்டை (.vcf) பதிவிறக்கப்பட்டது",
+      filterLabels: { all: "அனைத்தும்", hills: "மலை", coast: "கடற்கரை", heritage: "பாரம்பரியம்", forest: "காடு" }
+    }
+  },
+  destinations: [
+    {
+      id: "kollimalai",
+      category: "hills",
+      image: "src/Images/template_3/dest-kollimalai.svg",
+      distance: { en: "86 km • ~3 hrs", ta: "86 கி.மீ • ~3 மணி" },
+      budget: "₹2,200 – ₹3,500",
+      title: { en: "Kollimalai", ta: "கொல்லிமலை" },
+      excerpt: {
+        en: "70 hairpin bends, pepper estates, and quiet sunrise decks overlooking the Namakkal valley.",
+        ta: "70 கொண்டை ஊசி வளைவுகள், மிளகுத் தோட்டங்கள் மற்றும் அமைதியான சூரிய உதயப் புள்ளிகள்."
+      },
+      story: {
+        en: "Leave Trichy before 5:30 AM to beat bus traffic up the 70 hairpin bends. Pack a light windcheater—mist settles quickly after Agaya Gangai.",
+        ta: "70 கொண்டை ஊசி வளைவுகளில் நெரிசலைத் தவிர்க்க காலை 5:30 மணிக்கு முன் திருச்சியிலிருந்து புறப்படுங்கள். ஆகாய கங்கை பகுதியில் பனிமூட்டம் விரைவாகப் படரும்."
+      },
+      stops: {
+        en: ["Day 1: Karavalli foothills breakfast → 70 bends climb", "Day 1: Agaya Gangai falls & Seekuparai viewpoint", "Day 2: Masila Falls morning swim & pineapple market"],
+        ta: ["நாள் 1: காரவள்ளி காலை உணவு → 70 வளைவுப் பயணம்", "நாள் 1: ஆகாய கங்கை அருவி & சீக்குப்பாறை காட்சிமுனை", "நாள் 2: மாசிலா அருவி & அன்னாசி சந்தை"]
+      }
+    },
+    {
+      id: "dhanushkodi",
+      category: "coast",
+      image: "src/Images/template_3/dest-dhanushkodi.svg",
+      distance: { en: "235 km • ~4.5 hrs", ta: "235 கி.மீ • ~4.5 மணி" },
+      budget: "₹3,000 – ₹4,800",
+      title: { en: "Dhanushkodi", ta: "தனுஷ்கோடி" },
+      excerpt: {
+        en: "Where a single asphalt strip stretches between two seas and weathered church ruins.",
+        ta: "இரு கடல்களுக்கு நடுவே நீளும் சாலை மற்றும் வரலாற்றுச் சின்னங்களின் அமைதியான கடற்கரை."
+      },
+      story: {
+        en: "Golden hour on the Arichal Munai stretch feels surreal. Start early from Rameswaram so you catch the turquoise sandbanks before the midday glare.",
+        ta: "அரிச்சல் முனையில் மாலை வெயில் மிக அழகாக இருக்கும். ராமேஸ்வரத்திலிருந்து அதிகாலை புறப்பட்டால் வெயிலுக்கு முன் கடல் அழகை ரசிக்கலாம்."
+      },
+      stops: {
+        en: ["Day 1: Pamban Bridge sunrise stop", "Day 1: Ruined church & railway station walk", "Day 2: Arichal Munai tip & local fish curry lunch"],
+        ta: ["நாள் 1: பாம்பன் பாலம் சூரிய உதயம்", "நாள் 1: பழைய தேவாலயம் & ரயில் நிலைய நடைப்பயணம்", "நாள் 2: அரிச்சல் முனை & உள்ளூர் மீன் குழம்பு மதிய உணவு"]
+      }
+    },
+    {
+      id: "chettinad",
+      category: "heritage",
+      image: "src/Images/template_3/dest-chettinad.svg",
+      distance: { en: "95 km • ~2.5 hrs", ta: "95 கி.மீ • ~2.5 மணி" },
+      budget: "₹2,000 – ₹3,200",
+      title: { en: "Chettinad", ta: "செட்டிநாடு" },
+      excerpt: {
+        en: "Burma-teak mansions, hand-poured Athangudi tiles, and slow-cooked pepper lunches.",
+        ta: "பர்மா தேக்கு மாளிகைகள், ஆத்தங்குடி கற்கள் மற்றும் பாரம்பரிய செட்டிநாடு விருந்து."
+      },
+      story: {
+        en: "Best explored slowly on foot around Karaikudi and Kanadukathan. Watch artisans press mineral pigments into wet cement for Athangudi tiles.",
+        ta: "காரைக்குடி மற்றும் கானாடுகாத்தான் வீதிகளை நடந்து ரசிப்பதே சிறப்பு. ஆத்தங்குடி ஓடுகள் உருவாகும் விதத்தை நேரில் காணலாம்."
+      },
+      stops: {
+        en: ["Day 1: Kanadukathan mansion lane & antique street", "Day 1: Athangudi tile workshop visit", "Day 2: Pillaiyarpatti morning & banana-leaf lunch"],
+        ta: ["நாள் 1: கானாடுகாத்தான் மாளிகை வீதிகள்", "நாள் 1: ஆத்தங்குடி ஓடு பட்டறை", "நாள் 2: பிள்ளையார்பட்டி தரிசனம் & வாழை இலை விருந்து"]
+      }
+    },
+    {
+      id: "valparai",
+      category: "forest",
+      image: "src/Images/template_3/dest-valparai.svg",
+      distance: { en: "248 km • ~5.5 hrs", ta: "248 கி.மீ • ~5.5 மணி" },
+      budget: "₹3,800 – ₹5,600",
+      title: { en: "Valparai", ta: "வால்பாறை" },
+      excerpt: {
+        en: "Emerald tea ridges, shola rainforests, and quiet monsoon evenings along the Anamalai range.",
+        ta: "பசுமையான தேயிலை எஸ்டேட்கள், சோலைக் காடுகள் மற்றும் அமைதியான மாலைப் பொழுதுகள்."
+      },
+      story: {
+        en: "Respect wildlife right-of-way along the 40 hairpin bends from Pollachi. Keep windows calm near lion-tailed macaque crossings.",
+        ta: "பொள்ளாச்சியிலிருந்து ஏறும் 40 வளைவுகளில் வனவிலங்குகளுக்கு முன்னுரிமை கொடுத்து மெதுவாகப் பயணிக்கவும்."
+      },
+      stops: {
+        en: ["Day 1: Aliyar Dam & Loam's Viewpoint", "Day 1: Nallamudi viewpoint tea walk", "Day 2: Sholayar Dam mist drive & estate coffee"],
+        ta: ["நாள் 1: ஆழியார் அணை & லோம்ஸ் காட்சிமுனை", "நாள் 1: நல்லமுடி தேயிலை நடைப்பயணம்", "நாள் 2: சோலையாறு அணை & எஸ்டேட் காபி"]
+      }
+    },
+    {
+      id: "pichavaram",
+      category: "forest",
+      image: "src/Images/template_3/dest-pichavaram.svg",
+      distance: { en: "152 km • ~3.5 hrs", ta: "152 கி.மீ • ~3.5 மணி" },
+      budget: "₹1,600 – ₹2,600",
+      title: { en: "Pichavaram", ta: "பிச்சாவரம்" },
+      excerpt: {
+        en: "Tangled mangrove tunnels navigated exclusively by quiet wooden rowboats at dawn.",
+        ta: "அதிகாலையில் மரப் படகில் பயணிக்கும் அமைதியான அலையாத்தி காட்டுக் கால்வாய்கள்."
+      },
+      story: {
+        en: "Arrive by 7:30 AM for the first wooden rowboat slot—motorboats cannot enter the narrow sunlit mangrove canals.",
+        ta: "காலை 7:30 மணிக்குள் சென்றால் முதல் மரப் படகுப் பயணத்தில் குறுகிய அலையாத்தி கால்வாய்களை அமைதியாக ரசிக்கலாம்."
+      },
+      stops: {
+        en: ["Morning: Wooden rowboat canal circuit (2 hrs)", "Midday: Chidambaram heritage lunch", "Evening: Quiet detour via Tranquebar coast"],
+        ta: ["காலை: 2 மணி நேர மரப் படகுச் சுற்று", "மதியம்: சிதம்பரம் பாரம்பரிய உணவு", "மாலை: தரங்கம்பாடி கடற்கரை ஓய்வு"]
+      }
+    }
+  ],
+  channels: [
+    {
+      name: "YouTube — Kavin Trails",
+      handle: "@kavintrails",
+      desc: {
+        en: "Long-form 15-minute route diaries, honest expense breakdowns, and camera-behind-the-scenes.",
+        ta: "15 நிமிடப் பயணக் கதைகள், நேர்மையான செலவுக் கணக்குகள் மற்றும் படப்பிடிப்பு அனுபவங்கள்."
+      }
+    },
+    {
+      name: "Instagram — Field Reels",
+      handle: "@kavintrails",
+      desc: {
+        en: "Daily road updates, quick bus-route notes, and regional food finds from across Tamil Nadu.",
+        ta: "தினசரி வழித் தகவல்கள், பேருந்து நேரங்கள் மற்றும் உள்ளூர் உணவு அறிமுகங்கள்."
+      }
+    }
+  ],
+  collabs: {
+    en: [
+      "Regional tourism & eco-stay visual stories",
+      "Heritage walks & local culinary features",
+      "Travel gear field-tests (cameras, backpacks, bikes)",
+      "Availability: Open for Jan–Mar weekend commissions"
+    ],
+    ta: [
+      "சுற்றுலா & சூழல் நட்பு தங்கும் இடக் கதைகள்",
+      "பாரம்பரிய நடைப்பயணம் & உள்ளூர் உணவு ஆவணப்படங்கள்",
+      "கேமரா & பயணப் பொருட்களின் களப் பரிசோதனைகள்",
+      "கிடைக்கும் நேரம்: ஜனவரி–மார்ச் வார இறுதிப் பதிவுகள்"
+    ]
+  }
+};
+
+let currentLang = "en";
+let currentFilter = "all";
+let savedIds = new Set(JSON.parse(localStorage.getItem("kavin_saved_trips") || "[]"));
+let lastFocusedEl = null;
+
+function showToast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => el.classList.remove("show"), 2600);
+}
+
+async function copyText(text, label) {
+  try {
+    await navigator.clipboard.writeText(text);
+    showToast(label);
+  } catch {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand("copy");
+    document.body.removeChild(ta);
+    showToast(label);
+  }
+}
+
+function renderFilters() {
+  const bar = document.getElementById("filterBar");
+  const labels = VCardData.ui[currentLang].filterLabels;
+  bar.innerHTML = "";
+  Object.keys(labels).forEach(key => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "filter-btn";
+    btn.textContent = labels[key];
+    btn.setAttribute("aria-pressed", String(currentFilter === key));
+    btn.addEventListener("click", () => {
+      currentFilter = key;
+      renderFilters();
+      renderDestinations();
+    });
+    bar.appendChild(btn);
+  });
+}
+
+function renderDestinations() {
+  const grid = document.getElementById("destGrid");
+  const t = VCardData.ui[currentLang];
+  const list = currentFilter === "all"
+    ? VCardData.destinations
+    : VCardData.destinations.filter(d => d.category === currentFilter);
+
+  grid.innerHTML = "";
+  list.forEach(dest => {
+    const card = document.createElement("article");
+    card.className = "dest-card";
+    const isSaved = savedIds.has(dest.id);
+    card.innerHTML = `
+      <div class="dest-thumb">
+        <img src="${dest.image}" alt="${dest.title[currentLang]}" loading="lazy" width="800" height="500">
+        <span class="dest-tag">${t.filterLabels[dest.category]}</span>
+        ${isSaved ? `<span class="dest-saved-dot">★ ${t.savedItinerary}</span>` : ""}
+      </div>
+      <div class="dest-content">
+        <h3 class="dest-title">${dest.title[currentLang]}</h3>
+        <p class="dest-meta">${dest.distance[currentLang]} · ${dest.budget}</p>
+        <p class="dest-excerpt">${dest.excerpt[currentLang]}</p>
+        <button type="button" class="btn btn-outline" data-open="${dest.id}">${t.openRoute}</button>
+      </div>
+    `;
+    card.querySelector("[data-open]").addEventListener("click", (e) => openDrawer(dest.id, e.currentTarget));
+    grid.appendChild(card);
+  });
+  document.getElementById("savedCountBadge").textContent = t.savedBadge(savedIds.size);
+}
+
+function renderChannels() {
+  const el = document.getElementById("channelList");
+  el.innerHTML = VCardData.channels.map(ch => `
+    <div class="channel-item">
+      <div class="channel-icon" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+      </div>
+      <div class="channel-body">
+        <p class="channel-name">${ch.name}</p>
+        <p class="channel-handle">${ch.handle}</p>
+        <p class="channel-desc">${ch.desc[currentLang]}</p>
+      </div>
+    </div>
+  `).join("");
+}
+
+function renderCollabs() {
+  const ul = document.getElementById("collabList");
+  ul.innerHTML = VCardData.collabs[currentLang].map(item => `<li class="collab-item">${item}</li>`).join("");
+}
+
+function renderLang() {
+  document.documentElement.lang = currentLang;
+  const p = VCardData.profile;
+  const t = VCardData.ui[currentLang];
+
+  document.getElementById("btnEn").setAttribute("aria-pressed", String(currentLang === "en"));
+  document.getElementById("btnTa").setAttribute("aria-pressed", String(currentLang === "ta"));
+
+  document.getElementById("txtRole").textContent = p.role[currentLang];
+  document.getElementById("txtBio").textContent = p.bio[currentLang];
+  document.getElementById("txtLocationBadge").textContent = p.locationBadge[currentLang];
+  document.getElementById("txtLangsPill").textContent = p.langsPill[currentLang];
+  document.getElementById("txtBasePill").textContent = p.basePill[currentLang];
+
+  document.getElementById("txtExploreBtn").textContent = t.exploreBtn;
+  document.getElementById("txtSaveBtn").textContent = t.saveBtn;
+  document.getElementById("txtShareBtn").textContent = t.shareBtn;
+  document.getElementById("txtEmailBtn").textContent = t.emailBtn;
+  document.getElementById("txtTripsKicker").textContent = t.tripsKicker;
+  document.getElementById("headingTrips").textContent = t.tripsTitle;
+  document.getElementById("txtChannelsKicker").textContent = t.channelsKicker;
+  document.getElementById("headingChannels").textContent = t.channelsTitle;
+  document.getElementById("txtCollabKicker").textContent = t.collabKicker;
+  document.getElementById("headingCollab").textContent = t.collabTitle;
+  document.getElementById("txtCopyCollabBtn").textContent = t.copyCollabBtn;
+  document.getElementById("txtBbSave").textContent = t.bbSave;
+  document.getElementById("txtBbShare").textContent = t.bbShare;
+  document.getElementById("txtBbTrips").textContent = t.bbTrips;
+
+  renderFilters();
+  renderDestinations();
+  renderChannels();
+  renderCollabs();
+}
+
+function openDrawer(id, triggerEl) {
+  const dest = VCardData.destinations.find(d => d.id === id);
+  if (!dest) return;
+  lastFocusedEl = triggerEl || document.activeElement;
+  const t = VCardData.ui[currentLang];
+  const isSaved = savedIds.has(dest.id);
+
+  document.getElementById("drawerTitle").textContent = dest.title[currentLang];
+  document.getElementById("drawerBody").innerHTML = `
+    <img src="${dest.image}" alt="${dest.title[currentLang]}" class="drawer-img" width="800" height="500">
+    <div class="meta-row" style="margin-top:0;margin-bottom:12px;">
+      <span class="meta-pill">${t.driveLabel}: ${dest.distance[currentLang]}</span>
+      <span class="meta-pill">${t.budgetLabel}: ${dest.budget}</span>
+    </div>
+    <p style="margin:0 0 12px;color:var(--ink-soft);">${dest.story[currentLang]}</p>
+    <h4 style="margin:14px 0 6px;font-family:var(--font-serif);">${t.stopsTitle}</h4>
+    <ol class="stop-list">
+      ${dest.stops[currentLang].map(s => `<li>${s}</li>`).join("")}
+    </ol>
+    <div class="drawer-actions">
+      <button type="button" class="btn ${isSaved ? "btn-secondary" : "btn-primary"}" id="btnToggleSaveTrip" style="grid-column:auto;">
+        ${isSaved ? t.savedItinerary : t.saveItinerary}
+      </button>
+      <button type="button" class="btn btn-outline" id="btnCopyTrip">${t.copyItinerary}</button>
+    </div>
+  `;
+
+  document.getElementById("btnToggleSaveTrip").addEventListener("click", () => {
+    if (savedIds.has(dest.id)) savedIds.delete(dest.id);
+    else savedIds.add(dest.id);
+    localStorage.setItem("kavin_saved_trips", JSON.stringify([...savedIds]));
+    renderDestinations();
+    openDrawer(dest.id, lastFocusedEl);
+  });
+
+  document.getElementById("btnCopyTrip").addEventListener("click", () => {
+    const summary = `${dest.title[currentLang]} (${dest.distance[currentLang]} | ${dest.budget})\n` +
+      dest.stops[currentLang].map((s, i) => `${i + 1}. ${s}`).join("\n");
+    copyText(summary, t.copied(dest.title[currentLang]));
+  });
+
+  document.getElementById("drawerBackdrop").classList.add("open");
+  document.getElementById("drawerClose").focus();
+}
+
+function closeDrawer() {
+  document.getElementById("drawerBackdrop").classList.remove("open");
+  if (lastFocusedEl && typeof lastFocusedEl.focus === "function") lastFocusedEl.focus();
+}
+
+function downloadVCard() {
+  const p = VCardData.profile;
+  const vcf = [
+    "BEGIN:VCARD",
+    "VERSION:3.0",
+    `FN:${p.name}`,
+    `N:Murugan;Kavin;;;`,
+    `ORG:${p.brand}`,
+    `TITLE:${p.role.en}`,
+    `TEL;TYPE=CELL:${p.phone}`,
+    `EMAIL;TYPE=INTERNET:${p.email}`,
+    `ADR;TYPE=HOME:;;${p.neighborhood};${p.city};${p.region};;${p.country}`,
+    `NOTE:Travel Vlogger (${p.handle}) — ${p.bio.en}`,
+    "END:VCARD"
+  ].join("\r\n");
+
+  const blob = new Blob([vcf], { type: "text/vcard;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "Kavin_Murugan_KavinTrails.vcf";
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  showToast(VCardData.ui[currentLang].vcfSaved);
+}
+
+async function shareCard() {
+  const p = VCardData.profile;
+  const summary = `${p.name} (${p.handle})\n${p.role[currentLang]}\n${p.city}, ${p.region}\n${p.email}`;
+  if (navigator.share && location.protocol.startsWith("http")) {
+    try {
+      await navigator.share({ title: p.name, text: summary, url: location.href });
+      return;
+    } catch {}
+  }
+  copyText(summary, VCardData.ui[currentLang].copied("contact summary"));
+}
+
+// Event bindings
+document.getElementById("btnEn").addEventListener("click", () => { currentLang = "en"; renderLang(); });
+document.getElementById("btnTa").addEventListener("click", () => { currentLang = "ta"; renderLang(); });
+document.getElementById("btnSaveVcf").addEventListener("click", downloadVCard);
+document.getElementById("bbSave").addEventListener("click", downloadVCard);
+document.getElementById("btnShare").addEventListener("click", shareCard);
+document.getElementById("bbShare").addEventListener("click", shareCard);
+document.getElementById("btnCopyHandle").addEventListener("click", () => copyText(VCardData.profile.handle, VCardData.ui[currentLang].copied(VCardData.profile.handle)));
+document.getElementById("btnCopyEmail").addEventListener("click", () => copyText(VCardData.profile.email, VCardData.ui[currentLang].copied(VCardData.profile.email)));
+document.getElementById("btnCopyCollab").addEventListener("click", () => {
+  const brief = `Collaboration Brief — ${VCardData.profile.name} (${VCardData.profile.handle})\nEmail: ${VCardData.profile.email}\nBase: ${VCardData.profile.neighborhood}\n\n` +
+    VCardData.collabs[currentLang].map(c => `• ${c}`).join("\n");
+  copyText(brief, VCardData.ui[currentLang].copied("brief"));
+});
+
+document.getElementById("drawerClose").addEventListener("click", closeDrawer);
+document.getElementById("drawerBackdrop").addEventListener("click", (e) => {
+  if (e.target.id === "drawerBackdrop") closeDrawer();
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") closeDrawer();
+});
+
+// Trigger signature route animation on visibility
+const banner = document.getElementById("routeBanner");
+if ("IntersectionObserver" in window) {
+  const obs = new IntersectionObserver((entries) => {
+    entries.forEach(en => {
+      if (en.isIntersecting) {
+        banner.classList.add("route-visible");
+        obs.disconnect();
+      }
+    });
+  }, { threshold: 0.25 });
+  obs.observe(banner);
+} else {
+  banner.classList.add("route-visible");
+}
+
+renderLang();
+</script>
+</body>
+</html>
