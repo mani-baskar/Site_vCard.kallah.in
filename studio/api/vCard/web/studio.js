@@ -174,6 +174,8 @@ function importedPost(text){
  const url=new URL(value);
  if(ref.key==='linkedin'&&url.pathname.startsWith('/embed/'))return ref.src;
  if(ref.key==='instagram')return ref.href+(ref.href.includes('/reel/')?'?utm_source=ig_embed':'');
+ if(ref.key==='youtube'&&url.pathname.startsWith('/shorts/'))
+  return 'https://www.youtube.com/shorts/'+new URL(ref.href).searchParams.get('v');
  if(ref.key==='youtube'&&url.pathname.startsWith('/embed/')){
   const target=new URL(ref.src);
   if(!url.hostname.endsWith('youtube-nocookie.com'))target.hostname='www.youtube.com';
@@ -189,6 +191,29 @@ function importedPost(text){
  }
  return ref.href
 }
+// Resolve only newly edited /p/ links, using this owner's saved draft.
+// Unavailable, photo and carousel links stay exactly as posted.
+const verifyPosts=new WeakSet();
+async function inspectInstagram(card,entry){
+ const match=/^https:\/\/www\.instagram\.com\/p\/([\w-]{3,64})\/$/.exec(entry.url);
+ if(!match||!verifyPosts.delete(entry))return;
+ const url=entry.url, number=entry.number;
+ try{
+  const r=await fetch(new URL('meta/video/draft/'+card.code+'/p'+number,base),{cache:'no-store'});
+  if(!r.ok)return;
+  const info=await r.json();
+  const index=work.posts.indexOf(entry);
+  if(index<0||active!==card||currentScreen!=='editor'||entry.number!==number||
+     entry.url!==url||info.post!==url||info.kind!=='video'||
+     info.canonical!=='https://www.instagram.com/reel/'+match[1]+'/?utm_source=ig_embed')return;
+  entry.url=info.canonical;
+  const field=$('#form [data-field="posts.'+index+'.url"]');
+  if(field)field.value=entry.url;
+  changed()
+ }catch{/* Public media may be unavailable. Keep the original post. */}
+}
+
+
 function postField(el){return /^posts\.\d+\.url$/.test(el.dataset.field||'')}
 function replacePost(el,text){
  const url=importedPost(text);
@@ -250,6 +275,7 @@ function editor(code){
   if(!k)return;
   const keys=k.split('.'),last=keys.pop();let src=work;
   for(const n of keys)src=src[n];
+  if(postField(el))verifyPosts.add(src);
   src[last]=e.target.value;markEdited(k);
   e.target.classList.remove('example');liveText(k,e.target.value);changed()
  };
@@ -523,7 +549,8 @@ async function save(){
     const field=$('#form [data-field="posts.'+i+'.url"]');
     if(field&&field!==document.activeElement)field.value=post.url
    });
-   dirty=false;$('#state').textContent='Saved';refreshCard()
+   dirty=false;$('#state').textContent='Saved';refreshCard();
+   for(const row of work.posts)if(verifyPosts.has(row))inspectInstagram(c,row)
   }
   problem='';$('#problem').textContent=''
  }).catch(e=>{

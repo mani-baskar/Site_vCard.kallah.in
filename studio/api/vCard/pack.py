@@ -97,57 +97,68 @@ const pendingClips=new Map()""")
         s=s.replace("platform(item)!=='instagram'||(retry", "platform(item)==='youtube'||(retry")
         s=s.replace("platform(tile.entry)==='instagram'||readyClip(tile.entry)", "platform(tile.entry)!=='youtube'")
         s=s.replace("retry?3000:4600","retry?6000:11000").replace("src:state?.src","src:x.src||state?.src")
-        s=s.replace('function pauseGrid(){',"""function pauseGrid(){
-  root.querySelectorAll('.moving-yt,.moving-title').forEach(node=>node.remove());""")
-        s=s.replace('return {syncItems,sync,halt,dispose,start,retry()', 'return {eligible,syncItems,sync,halt,dispose,start,retry()')
-        s=s.replace('  wall?.sync();',"""
-  // Keep a single YouTube player. Transfer playback when the lead leaves the viewport.
-  let next=null;
-  if(wall&&!wall.eligible()){
-    for(const tile of root.querySelectorAll('.tile:not(.featured)')){
-      if(!tile.entry||platform(tile.entry)!=='youtube')continue;
-      const r=tile.getBoundingClientRect();
-      if(r.width>=200&&r.height>=246&&Math.min(innerHeight,r.bottom-46)-Math.max(0,r.top)>(r.height-46)*.5){
-        next=tile;break;
-      }
+        # Share one responsive wall across all 21 source designs. Keep the existing
+        # YouTube API, interaction and recovery code, with one visible player at a time.
+        s=s.replace('</head>', '<style>'+(web/'mosaic.css').read_text()+'</style></head>')
+        s=s.replace('function makeWall(grid){',(web/'mosaic.js').read_text()+'\nfunction makeWall(grid){')
+        a=s.index('  function layout(){',s.index('function makeWall(grid){'))
+        b=s.index('    const rec={cancel:new AbortController()',a)
+        s=s[:a]+(web/'wall.js').read_text()+'\n'+s[b:]
+        s=s.replace("    if(lead&&!eligible()&&slot.isConnected)slot.scrollIntoView({behavior:'instant',block:'center'});\n    if(!eligible())return;", "    if(!eligible()){sync();return}")
+        s=s.replace('return {syncItems,sync,halt,dispose,start,retry()', 'return {layout,syncItems,sync,halt,dispose,start,retry()')
+        s=s.replace('.tile[data-source="clip"],.tile.featured','.tile[data-source="clip"],.tile[data-film="youtube"]')
+        s=s.replace('tile.entry=item;item.wallIndex=i;', 'tile.entry=item;tile.dataset.film=key;')
+        s=s.replace("  const code=item=>new URL(post(item.url).href).searchParams.get('v');", "")
+        s=s.replace("const ref=post(item.url)", "const ref=mediaRef(item)")
+        s=s.replace("    const videoPost=['video','reel'].includes(item.kind)||!!sourceFor(item)?.video;", "    const videoPost=isFilm(item);")
+        s=s.replace("  const preview=readyClip(item);\n  if(external){", """  const preview=readyClip(item);
+  setShape(tile);
+  if(state?.mode==='photo'){
+    badge?.remove();
+    if(state.kind==='carousel'&&!open.querySelector('.album')){
+      const album=el('span','album');album.setAttribute('aria-hidden','true');open.append(album);
+      open.setAttribute('aria-label',productName(item)+' · '+tr('Photo carousel','படத் தொகுப்பு'));
     }
+  }else if(external){""")
+        s=s.replace("(preview||['reel','video'].includes(item.kind))", "isFilm(item)")
+        s=s.replace("if(['video','reel'].includes(item.kind))open.append(icon('play'));", "")
+        s=s.replace("  v.onplaying=()=>{clearTimeout(v.previewTimer);", """  v.onloadedmetadata=()=>measureClip(tile,v);
+  v.onplaying=()=>{clearTimeout(v.previewTimer);""")
+        s=s.replace('src:x.src||state?.src,mode:x.mode,video:',"""src:x.src||state?.src,mode:x.mode,kind:x.kind,canonical:x.canonical,
+        width:x.width,height:x.height,video:""")
+        s=s.replace("+(art.squares?'/hqdefault.jpg':'/mqdefault.jpg')", "+'/mqdefault.jpg'")
+        s=s.replace("base+(art.squares?'mqdefault.jpg':'hqdefault.jpg')","base+'hqdefault.jpg'")
+        s=s.replace("  if(!viewer&&i>=6&&window.IntersectionObserver){", """  function loadPoster(){
+    if(stopped)return;
+    lazyObserver?.disconnect();
+    if(sourceFor(item)?.mode!=='pending'){next();return}
+    // Reuse the same metadata request as autoplay for the poster.
+    updateClip(item).then(()=>{
+      if(stopped)return;
+      const src=sourceFor(item)?.src;
+      if(src&&web(src)&&!candidates.includes(src))candidates.unshift(src);
+      next();
+    });
   }
-  const playingYT=root.querySelector('.moving-yt');
-  if(playingYT&&playingYT.parentNode!==next){playingYT.nextElementSibling?.remove();playingYT.remove()}
-  wall?.sync();
-  if(next&&!next.querySelector('.moving-yt')){
-    const iframe=embed(next.entry,true);
-    iframe.classList.add('moving-yt');
-    const details=button(productName(next.entry),'moving-title',()=>openTile(next.entry));
-    next.append(iframe,details);
-  }""")
-        s=s.replace('function clearGrid(){',"""function clearGrid(){
-  root.querySelectorAll('.moving-yt,.moving-title').forEach(node=>node.remove());""")
-        s=s.replace('</style>\n<script>const kEnd',"""#card iframe.moving-yt{position:absolute;inset:0;z-index:3;height:calc(100% - 46px);width:100%;border:0}
-#card .moving-title{position:absolute;bottom:0;left:0;height:46px;z-index:3;text-align:left;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;width:100%;background:var(--green);color:var(--cream);padding-inline:10px}
-#card .tile:has(.moving-yt)>.quick-add{bottom:5px;right:5px;z-index:4;height:36px}
-#card .tile:has(.quick-add)>.moving-title{padding-right:54px}
-</style>
-<script>const kEnd""")
+  if(!viewer&&i>=6&&window.IntersectionObserver){""")
+        s=s.replace("if(entries.some(e=>e.isIntersecting))next();","if(entries.some(e=>e.isIntersecting))loadPoster();")
+        s=s.replace("  }else next();\n  return wrap;", "  }else loadPoster();\n  return wrap;")
+        s=s.replace("      stop();wrap.classList.add('ready');settled();", """      if(!viewer){
+        wrap.style.setProperty('--still','url('+JSON.stringify(img.src)+')');
+        if(key==='youtube'&&wallShape(item)==='tall'&&img.naturalWidth>img.naturalHeight)
+          img.classList.add('padded-short');
+      }
+      stop();wrap.classList.add('ready');settled();""")
+        s=s.replace("let network='all', note='', limit=15;", "const pageSize=6;\nlet network='all', note='', limit=pageSize;")
+        s=s.replace('limit=15;', 'limit=pageSize;').replace('limit+=15;', 'limit+=pageSize;')
+        s=s.replace("    more.hidden=limit>=matches.length;", """    more.hidden=limit>=matches.length;
+    const shown=grid.childElementCount;
+    count.textContent=tr(shown+' of '+matches.length+' posts',shown+' / '+matches.length+' பதிவுகள்');
+    if(pos)announce(count.textContent);""")
+        assert all(token in s for token in ['setShape(tile);','tile.dataset.film=key','v.onloadedmetadata=()=>measureClip',
+            'const pageSize=6;', 'limit+=pageSize;', 'count.textContent=tr(shown', 'return {layout,syncItems', 'canonical:x.canonical'])
+
         s=s.replace("source.card_id?.startsWith('preview_')?enabled:ready", "(source.card_id?.startsWith('preview_')||location.pathname.includes('/draft/')||location.pathname.includes('/try/'))?enabled:ready")
-        # Keep enough room for YouTube's minimum player and separate post controls on phones.
-        s=s.replace("    scheduleLoops();\n  }\n  function syncItems(){","""    if(lead&&w<610&&n>=5){
-      const second=list.findIndex((tile,i)=>i>=4&&platform(tile.entry)==='youtube');
-      if(second!==-1){
-        for(const tile of list)tile.style.removeProperty('grid-column');
-        const before=(2*bigH+second-1)%cols;
-        if(before)list[second-1].style.gridColumn='span '+(1+cols-before);
-        const tile=list[second];
-        tile.style.gridColumn='1 / -1';
-        tile.style.gridRow='span '+Math.ceil(248/h);
-        const tail=(n-second-1)%cols;
-        if(tail)list[n-1].style.gridColumn='span '+(1+cols-tail);
-      }
-    }
-    scheduleLoops();
-  }
-  function syncItems(){""")
-        s=s.replace("const moving=!stopLoops&&(state==='playing'||","const moving=!stopLoops&&(state==='playing'||root.querySelector('.moving-yt')||")
         s=s.replace("root.replaceChildren(header(),main,foot);", """root.replaceChildren(header(),main,foot);
   if(parent!==window&&location.pathname.includes('/draft/'))parent.postMessage('vcard:ready',location.origin);""")
         assert 'vcard:ready' in s and 'decorateHeader(h,back,intro)' in s

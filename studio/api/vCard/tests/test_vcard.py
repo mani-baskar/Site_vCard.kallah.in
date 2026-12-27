@@ -405,3 +405,48 @@ class VCardTests(unittest.TestCase):
         self.assertNotIn('player:clip',parser.tags)
         with self.assertRaises(Denied):
             draft(dict(theme='t021',posts=[dict(number='001',title='Bad',url=fb.replace('www.facebook.com%2F','attacker.example%2F'))]),'business')
+
+    def test_carousel_is_not_a_reel(self):
+        from ..metadata import instagram_media
+        clip={'__typename':'GraphVideo','is_video':True,'shortcode':'Short_123',
+              'video_url':'https://demo.cdninstagram.com/clip.mp4?x=2'}
+        item={'__typename':'GraphSidecar','is_video':False,'shortcode':'Album_123',
+              'display_url':'https://demo.cdninstagram.com/photo.jpg?x=1',
+              'edge_sidecar_to_children':{'edges':[{'node':clip}]}}
+        for kind, name in [('GraphSidecar','carousel'),('GraphImage','photo')]:
+            item['__typename']=kind
+            if name=='photo':
+                item.pop('edge_sidecar_to_children')
+            body=json.dumps(dict(shortcode_media=item, related=clip))
+            for encoded in [body, json.dumps(body)]:
+                result=instagram_media(encoded,'Album_123')
+                self.assertEqual(result,dict(src=item['display_url'],kind=name,mode='photo'))
+                self.assertEqual(instagram_media(encoded,'Another_id'),{})
+
+    def test_verified_post_orientation(self):
+        from ..metadata import instagram_media
+        code='Reel_123'
+        clip={'__typename':'GraphVideo','shortcode':code,'is_video':True,
+              'display_url':r'https:\/\/example.cdninstagram.com\/frame.jpg',
+              'video_url':'https://example.cdninstagram.com/clip.mp4?i=1',
+              'dimensions':{'width':720,'height':1280}}
+        def load(extra=''):
+            return instagram_media(json.dumps(json.dumps({'shortcode_media':clip}))+extra,code)
+        result=load()
+        self.assertEqual(result['mode'],'clip')
+        self.assertEqual(result['canonical'],'https://www.instagram.com/reel/Reel_123/?utm_source=ig_embed')
+        self.assertEqual(result['src'],'https://example.cdninstagram.com/frame.jpg')
+        self.assertEqual((result['width'],result['height']),(720,1280))
+        self.assertEqual(load(' Watch on Instagram')['mode'],'external')
+        clip['video_url']='https://bad.example/clip.mp4'
+        self.assertNotIn('video',load())
+        self.assertEqual(instagram_media('{"shortcode_media":{',code),{})
+
+    def test_short_links_survive_publishing(self):
+        from ..model import render_record, ready
+        for plan in ['individual','business']:
+            url='https://www.youtube.com/shorts/UsI5U9WBMyU'
+            card=draft(dict(theme='t002',name='Example',email='a@example.org',
+                            posts=[dict(title='Test',number='007',url=url)]),plan)
+            ready(card,plan)
+            self.assertEqual(render_record('8K2M7X',plan,card,'')['items'][0]['url'],url)

@@ -1,0 +1,41 @@
+/* The same square unit underlies photos, two-row films and two-column films. */
+#card .grid-posts.motion-wall{
+  grid-auto-rows:minmax(var(--row),auto);
+  align-content:start;gap:3px
+}
+#card .motion-wall .tile,#card .motion-wall .tile.featured{
+  grid-column:span 1;grid-row:span 1;height:auto;align-self:stretch
+}
+#card .motion-wall .tile[data-shape="wide"]{grid-column:span 2}
+#card .motion-wall .tile[data-shape="tall"]{grid-row:span 2}
+#card .motion-wall .tile[data-film="youtube"][data-shape="wide"]{min-height:calc(200px + var(--rail))}
+#card .motion-wall .tile[data-shape="tall"] .clip-code,
+#card .motion-wall .tile[data-shape="tall"] .clip-info svg{display:none}
+#card .motion-wall .tile[data-shape="tall"] .clip-name{font-size:13px}
+#card .motion-wall .tile[data-shape="tall"] .clip-rail{padding-left:8px}
+#card .motion-wall.single{width:100%;margin-inline:auto;max-width:740px}
+#card .motion-wall.single.portrait-only{max-width:min(380px,46svh)}
+#card .motion-wall.single:has(.tile[data-shape="square"]){max-width:480px}
+#card .motion-wall .picture.ready{position:relative;isolation:isolate;background:#141419}
+#card .motion-wall .picture.ready:before{
+  content:"";position:absolute;inset:-12%;background:var(--still) center/cover no-repeat;
+  filter:blur(16px) brightness(.62);z-index:-1
+}
+#card .motion-wall .tile .picture.ready img,#card .motion-wall .tile .tile-video{
+  object-fit:contain;transform:none
+}
+#card .motion-wall .tile:not(.playing) .open-post:hover .picture.ready img{transform:none}
+#card .motion-wall .tile[data-shape="tall"] .youtube-photo .padded-short{object-fit:cover}
+#card .motion-wall .tile.playing .picture img{visibility:hidden}
+#card .motion-wall .tile.playing .picture:before{visibility:visible}
+#card .motion-wall .tile.playing .open-post:after{background:none}
+#card .motion-wall .tile.playing video{z-index:0}
+#card .motion-wall .tile .corner{z-index:1}
+#card .motion-wall .album{position:absolute;right:10px;top:10px;width:15px;height:15px;color:white;
+  background:currentColor;box-shadow:2px 2px 0 0 #2227,4px 4px 0 0 currentColor;
+  border-radius:3px;filter:drop-shadow(0 1px 3px #0007)}
+#card .menu .more-posts{display:flex;align-items:center;justify-content:center;gap:10px;margin:20px auto 6px;
+  padding:11px 24px;background:var(--green);color:var(--cream);min-height:46px;border-radius:28px}
+#card .menu .more-posts[hidden]{display:none}
+#card .menu .more-posts:focus-visible{outline:3px solid var(--green);outline-offset:3px}
+#card .menu .more-posts svg{width:18px;height:18px}

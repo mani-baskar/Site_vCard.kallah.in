@@ -29,6 +29,8 @@ Under **Colours**, choose a preset or enter a six-digit hex value. The editor ke
 
 In **Products** or **Showcase**, paste a public YouTube, Instagram, Facebook or LinkedIn post URL or embed into **Post link or embed code**. The editor keeps a recognised URL and discards HTML. YouTube and Facebook video embeds request autoplay. Instagram and LinkedIn use muted inline previews when public media is available. A blocked player can fall back to the preview image or original post. Third-party video bytes are not stored on the server.
 
+The grid shows six matching posts at first. **Load more** appends six and category or platform changes reset the page. Search still covers the full catalogue. Shorts and Reels use two rows, landscape clips use two columns and photos can fill a free cell. When a public Instagram post identifies a single video, the editor can normalise a new `/p/` entry to `/reel/`. A carousel retains its post URL even if it contains videos. Private or unrecognised media keep their original link. Keep the explicit Shorts path when sharing vertical YouTube videos.
+
 ## Local build and tests
 
 Use Python 3.12 and libwebp 1.6.0 to reproduce the 27 December 2026 DEV package. From the repository root, in a virtual environment, run the following commands in a POSIX shell. The build reads only local files. Use a fresh output directory outside this checkout.
@@ -40,6 +42,7 @@ PYTHONPATH="$PWD/studio/api" \
 VCARD_ASSETS="$PWD/../kallah-vcard-dev-build/private/assets" \
 VCARD_SCHEMA="$PWD/studio/api/vCard/tests/fixture.ddl" \
 python -m unittest vCard.tests.test_vcard
+node studio/api/vCard/tests/mosaic.cjs
 ```
 
 The build checks the local packer and verifies [all 172 output hashes](release.sha256) before keeping the output. These cover 155 assets, 14 runtime files, the PHP handler, DEV marker and domain entry. If the source intentionally changes, review the resulting differences before updating the release manifest and any changed packer hash. Tests run against temporary SQLite databases with a local test issuer. The fixture contains no accounts or keys.

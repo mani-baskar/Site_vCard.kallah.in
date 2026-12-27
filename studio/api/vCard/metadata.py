@@ -47,6 +47,58 @@ class Meta(HTMLParser):
                     break
 
 
+def instagram_media(page, shortcode):
+    """Read only the requested top-level post. An album can itself contain clips."""
+    # Some embeds carry the media object in a JSON string inside the HTML.
+    for depth in range(2):
+        m=re.search(r'"shortcode_media"\s*:\s*\{',page)
+        if m:
+            try:
+                media=json.JSONDecoder().raw_decode(page[m.end()-1:])[0]
+            except (ValueError,RecursionError):
+                return {}
+            if media.get('shortcode') != shortcode:
+                return {}
+            break
+        if depth==0 and r'\"shortcode_media\"' in page:
+            page=page.replace(r'\"','"').replace('\\\\','\\')
+        else:
+            return {}
+    else:
+        return {}
+    result={}
+    def unescape(value):
+        if isinstance(value,str) and value.startswith(r'https:\/\/'):
+            try:
+                return json.loads('"'+value+'"')
+            except ValueError:
+                return None
+        return value
+    poster=unescape(media.get('display_url'))
+    if isinstance(poster,str) and re.fullmatch(r'https://[a-zA-Z0-9.-]+\.(?:cdninstagram\.com|fbcdn\.net)/[^\s"<>\\]{1,4000}',poster):
+        result['src']=poster
+    kind=media.get('__typename')
+    if kind=='GraphSidecar' or media.get('edge_sidecar_to_children'):
+        return dict(result,mode='photo',kind='carousel')
+    if kind=='GraphImage' or media.get('is_video') is False:
+        return dict(result,mode='photo',kind='photo')
+    if kind!='GraphVideo' and media.get('is_video') is not True:
+        return result
+    result.update(kind='video',canonical=post_url('https://www.instagram.com/reel/'+shortcode+'/'))
+    dims=media.get('dimensions')
+    if isinstance(dims,dict):
+        w,h=dims.get('width'),dims.get('height')
+        if type(w) is int and type(h) is int and 0<min(w,h)<=max(w,h)<=32768:
+            result.update(width=w,height=h)
+    if 'Watch on Instagram' in page:
+        return dict(result,mode='external')
+    url=unescape(media.get('video_url'))
+    if isinstance(url,str) and len(url)<=4096 and re.fullmatch(
+            r'https://[a-zA-Z0-9.-]+\.cdninstagram\.com/[^?#\s\\]+\.mp4(?:\?[^\\\s"<>]+)?',url):
+        result.update(mode='clip',video=url)
+    return result
+
+
 def public_reel(post):
     """Use only a playable source supplied by this exact public embed."""
     from requests import get
@@ -66,22 +118,9 @@ def public_reel(post):
                     return {}
                 chunks.append(part)
         page=b''.join(chunks).decode('utf8','replace')
-        if m[2] not in page:
-            return {}
-        if 'Watch on Instagram' in page:
-            return {'mode':'external'}
-        for tag,escaped in [(r'\"video_url\":\"',True),('"video_url":"',False)]:
-            if tag not in page:
-                continue
-            raw=page.split(tag,1)[1][:4400].split(r'\"' if escaped else '"',1)[0]
-            if escaped:
-                raw=json.loads('"'+raw+'"')
-            video=json.loads('"'+raw+'"')
-            if len(video)<=4096 and re.fullmatch(r'https://[a-zA-Z0-9.-]+\.cdninstagram\.com/[^?#\s\\]+\.mp4(?:\?[^\\\s"]+)?',video):
-                return {'mode':'clip','video':video}
+        return instagram_media(page,m[2])
     except Exception:
         return {}
-    return {}
 
 
 @lru_cache(320)
@@ -96,6 +135,8 @@ def lookup(url, window):
     result={'mode':'unknown','post':url}
     if host=='www.instagram.com':
         result.update(public_reel(url))
+        if result.get('src') and result.get('kind'):
+            return result
     try:
         with get('https://'+host+u.path+('?' + u.query if u.query else ''),timeout=(1.4,2),
                  allow_redirects=False,stream=True,headers={'Accept':'text/html'}) as r:
@@ -152,7 +193,7 @@ def metadata(site, session_id, route, headers):
     obj=None
     if cache:
         cache.mkdir(mode=0o700,exist_ok=True)
-        path=cache/hashlib.sha256(('player2:'+url if 'linkedin.com/embed/' in url else url).encode()).hexdigest()
+        path=cache/hashlib.sha256(('ig3:'+url if urlsplit(url).hostname in ('instagram.com','www.instagram.com','m.instagram.com') else 'player2:'+url if 'linkedin.com/embed/' in url else url).encode()).hexdigest()
         try:
             saved=json.loads(path.read_text())
             ttl=1200 if saved.get('mode')=='clip' else 90
