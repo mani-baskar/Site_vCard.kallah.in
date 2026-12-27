@@ -1,0 +1,39 @@
+{
+  "categories": [
+    {"id":"stands","name":"QR stands"},
+    {"id":"keys","name":"Keychains"},
+    {"id":"cards","name":"Wallet cards"}
+  ],
+  "items": [
+    {
+      "id":"violet", "category":"stands", "name":"Violet Stand",
+      "finish":"Glossy acrylic", "price":399,
+      "detail":"Keep your VCard within reach at the billing counter. The upright sign faces customers as they check out."
+    },
+    {
+      "id":"coral", "category":"keys", "name":"Coral Keychain",
+      "finish":"Peach acrylic · Silver ring", "price":149,
+      "detail":"Clip a pocket-sized QR to your keys or work bag. The flat face makes it easy to hold still for a scan."
+    },
+    {
+      "id":"onyx", "category":"stands", "name":"Onyx Stand",
+      "finish":"Black acrylic · Gold trim", "price":599,
+      "detail":"Give visitors a clear place to scan at a reception desk, salon or showroom. A warm gold edge frames the black face."
+    },
+    {
+      "id":"pocket", "category":"cards", "name":"Pocket Card",
+      "finish":"Ivory PVC · Violet detail", "price":199,
+      "detail":"Carry a single reusable visiting card in your wallet. Show the QR at meetings so people can open your VCard on their phone."
+    },
+    {
+      "id":"arch", "category":"stands", "name":"Arch Stand",
+      "finish":"Clear acrylic · Wood base", "price":499,
+      "detail":"A curved tabletop sign for a café table, studio or front desk. The clear panel keeps the surface behind it visible."
+    },
+    {
+      "id":"orbit", "category":"keys", "name":"Orbit Keychain",
+      "finish":"Violet acrylic · Silver ring", "price":179,
+      "detail":"Carry your VCard on site visits. A round tag with a silver split ring fits on a key set or lanyard."
+    }
+  ]
+}

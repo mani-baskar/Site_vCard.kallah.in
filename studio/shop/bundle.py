@@ -1,0 +1,87 @@
+"""Create a separate, self-contained Studio entry page with the optional QR shop."""
+import argparse
+import ast
+import base64
+import hashlib
+import json
+import re
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+STUDIO = HERE.parent
+
+
+def source(name):
+    manifest = dict(line.split("  ", 1)[::-1] for line in
+                    (STUDIO / "release.sha256").read_text().splitlines())
+    data = (STUDIO / name).read_bytes()
+    if hashlib.sha256(data).hexdigest() != manifest[name]:
+        raise ValueError("Expected the verified Studio source for " + name)
+    return data.decode("utf8")
+
+
+def prices():
+    tree = ast.parse(source("api/vCard/model.py"))
+    for node in tree.body:
+        if isinstance(node, ast.Assign) and getattr(node.targets[0], "id", "") == "PRICES":
+            raw = ast.literal_eval(node.value)
+            return {plan: {1: raw[plan][1], 3: raw[plan][2]}
+                    for plan in ("individual", "business")}
+    raise ValueError("Missing VCard prices")
+
+
+def image(sku):
+    data = (HERE / "images" / (sku + ".webp")).read_bytes()
+    if data[:4] != b"RIFF" or data[8:12] != b"WEBP":
+        raise ValueError("Expected WebP for " + sku)
+    return "data:image/webp;base64," + base64.b64encode(data).decode("ascii")
+
+
+def validate(config):
+    for group in ("categories", "items"):
+        seen = set()
+        for obj in config[group]:
+            key = obj["id"]
+            if (not re.fullmatch("[a-z][a-z0-9-]*", key) or key in seen
+                    or key in ("all", "cover") or not obj["name"].strip()):
+                raise ValueError("Invalid or duplicate catalogue entry " + key)
+            seen.add(key)
+        if not seen:
+            raise ValueError("Empty catalogue")
+    if {p["category"] for p in config["items"]} != {c["id"] for c in config["categories"]}:
+        raise ValueError("Unmatched categories")
+    for p in config["items"]:
+        if (type(p["price"]) != int or not 0 < p["price"] <= 1000000
+                or not p["finish"].strip() or not p["detail"].strip()):
+            raise ValueError("Check item details and INR price")
+
+
+def render():
+    shell = source("api/vCard/web/index.html")
+    config = json.loads((HERE / "catalog.json").read_text(encoding="utf8"))
+    validate(config)
+    config["plans"] = prices()
+    config["cover"] = image("cover")
+    for p in config["items"]:
+        p["image"] = image(p["id"])
+    payload = json.dumps(config, separators=(",", ":"), sort_keys=True)
+    for c in "<>&@":
+        payload = payload.replace(c, "\\u%04x" % ord(c))
+    css = (HERE / "shop.css").read_text(encoding="utf8")
+    js = (HERE / "shop.js").read_text(encoding="utf8")
+    if shell.count("</body>") != 1 or "</script" in js.lower() or "</style" in css.lower():
+        raise ValueError("Check embed boundaries")
+    module = ('<style id="ks-css">' + css + '</style>'
+              '<script type="application/json" id="ks-data">' + payload + '</script>'
+              '<script>' + js + '</script>')
+    return shell.replace("</body>", module + "</body>").encode("utf8")
+
+
+if __name__ == "__main__":
+    args = argparse.ArgumentParser(description=__doc__)
+    args.add_argument("output", type=Path, help="New HTML file, e.g. shop-index.html")
+    dest = args.parse_args().output
+    content = render()
+    with dest.open("xb") as f:
+        f.write(content)
+    print(hashlib.sha256(content).hexdigest(), dest)
