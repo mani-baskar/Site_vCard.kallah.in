@@ -87,11 +87,15 @@ def link(src, key):
     return v
 
 
+SLOTS = ('banner_url','profile_url','logo_url','accent_url','footer_url')
+ART_STATE = (*SLOTS,'favicon','framing')
+
+
 def photo(src, key):
     value=src.get(key,'')
     if not value or (isinstance(value,str) and value.startswith('https://') and key!='favicon'):
         return link(src,key)
-    limit={'banner_url':330000,'profile_url':155000,'logo_url':90000,'favicon':28000}[key]
+    limit={'banner_url':330000,'accent_url':150000,'footer_url':150000,'profile_url':155000,'logo_url':90000,'favicon':28000}[key]
     prefix='data:image/'+('png' if key=='favicon' else 'webp')+';base64,'
     check(isinstance(value,str) and len(value)<=limit and value.startswith(prefix),'PHOTO')
     try:
@@ -113,7 +117,7 @@ def photo(src, key):
         else:
             check(raw[12:16]==b'VP8X' and not raw[20]&2,'PHOTO')
             w,h=read(24,3)+1,read(27,3)+1
-        check(0<max(w,h)<={'banner_url':1800,'profile_url':900,'logo_url':600}[key] and min(w,h)>0,'PHOTO')
+        check(0<max(w,h)<={'banner_url':1800,'accent_url':1200,'footer_url':1200,'profile_url':900,'logo_url':600}[key] and min(w,h)>0,'PHOTO')
     return value
 
 
@@ -126,7 +130,14 @@ def draft(src, plan):
         out[k] = text(src, k, {'about': 1500, 'address': 350, 'email': 254, 'name': 90}.get(k, 140))
     for k in 'website map_url review_url google_business_url'.split():
         out[k] = link(src, k)
-    for k in ('banner_url','profile_url','logo_url','favicon'):
+    frames = src.get('framing', {})
+    check(isinstance(frames,dict) and frames.keys() <= set(SLOTS), 'PHOTO')
+    out['framing'] = {}
+    for slot, opts in frames.items():
+        check(isinstance(opts,dict) and opts.get('fit') in ('cover','contain') and
+              all(type(opts.get(k)) is int and 0 <= opts[k] <= 100 for k in ('x','y')), 'PHOTO')
+        out['framing'][slot] = {k:opts[k] for k in ('fit','x','y')}
+    for k in (*SLOTS,'favicon'):
         out[k]=photo(src,k)
     if not out['logo_url']:
         out['favicon']=''
@@ -180,9 +191,11 @@ def ready(data, plan):
 
 def render_record(code, plan, data, address):
     """Project allowlisted public fields only. No owner, OTP, price or stock secrets."""
-    common = {k: v for k, v in data.items() if k not in ('posts', 'articles', 'theme', 'collection', 'social', 'company','defaults','favicon')}
+    common = {k: v for k, v in data.items() if k not in ('posts', 'articles', 'theme', 'collection', 'social', 'company','defaults','favicon','_artwork')}
     common['starter_banner']='banner_url' in data.get('defaults',[]) and not data.get('banner_url')
     common['starter_logo']='logo_url' in data.get('defaults',[]) and not data.get('logo_url')
+    for part in ('accent','footer'):
+        common['starter_'+part] = part+'_url' in data.get('defaults',[]) and not data.get(part+'_url')
     common['languages'] = ['English', 'Tamil']
     common['social_links'] = [dict(id=k, platform=k, label=k.capitalize(), url=v) for k, v in data['social'].items()]
     common['hours'] = [{'time':data['hours']}] if data.get('hours') else []
@@ -196,7 +209,7 @@ def render_record(code, plan, data, address):
             continue
         key = 'p' + p['number']
         items.append(dict(id=key, title=p['title'], url=p['url'], display='auto', kind='video',
-                          description=p['category'], tags=['product:' + p['number']],
+                          description=p['category'], tags=['product:' + p['number']] if plan=='business' else [],
                           facts=[dict(label='Details', value=p['details'])] if p['details'] else []))
         if p['category']:
             groups.setdefault(p['category'], []).append(key)

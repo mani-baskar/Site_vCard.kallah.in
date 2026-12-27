@@ -225,3 +225,65 @@ class VCardTests(unittest.TestCase):
                 doc['defaults']=[x for x in doc['defaults'] if x not in ('name','about')]
                 changed=retheme(doc,starter(assets,'t021',plan))
                 self.assertEqual((changed['name'],changed['about'],changed['posts']),('Custom','',[]))
+
+    def test_artwork_stays_with_card_and_design(self):
+        code=self.buy()
+        current=self.call('me')['cards'][0]
+        def edit(action,**args):
+            nonlocal current
+            current=self.call(action,code=code,revision=current['revision'],**args)
+            self.assertNotIn('_artwork',current['data'])
+            return current['data']
+        urls={k+'_url':'https://example.com/'+k+'.jpg' for k in ('banner','accent','footer','logo','profile')}
+        crop={'banner_url':dict(x=18,y=75,fit='contain')}
+        edit('save',data=dict(current['data'],name='Asha',phone='9876543210',framing=crop,defaults=[],**urls))
+        changed=edit('design',theme='t021')
+        self.assertTrue(all(not changed[k] for k in urls))
+        self.assertEqual(changed['name'],'Asha')
+        self.assertFalse(changed['framing'])
+        self.assertNotIn('example.com/banner',json.dumps(self.db.record(self.sid,code,True)))
+        # New photos are scoped, too. An incoming archive must be ignored.
+        edit('save',data=dict(changed,banner_url='https://example.com/new.png',_artwork={'t001':{}}))
+        edit('publish')
+        with self.db.transaction() as q:
+            row=q.one('SELECT snapshot FROM vc_cards WHERE code=?',code.replace('-',''))
+            self.assertNotIn('_artwork',row['snapshot'])
+            self.assertNotIn('example.com/banner',row['snapshot'])
+        restored=edit('design',theme='t001')
+        self.assertEqual(restored['framing'],crop)
+        for k,v in urls.items():
+            self.assertEqual(restored[k],v)
+        self.assertEqual(edit('design',theme='t021')['banner_url'],'https://example.com/new.png')
+
+    def test_bad_framing(self):
+        for invalid in ({'x':-1,'y':40,'fit':'cover'},{'x':40,'y':None,'fit':'contain'},
+                        {'x':40,'y':40,'fit':'url(https://example.com/)'}):
+            with self.assertRaisesRegex(Denied,'PHOTO'):
+                draft(dict(theme='t001',framing={'accent_url':invalid}),'individual')
+
+    def test_all_image_references_and_showcase(self):
+        import os
+        if not os.getenv('VCARD_ASSETS'):
+            self.skipTest('Set VCARD_ASSETS to test image guides')
+        from ..starter import starter,retheme
+        from ..model import SLOTS,render_record
+        assets=Path(os.environ['VCARD_ASSETS'])
+        for n in range(1,22):
+            theme=f't{n:03}'
+            refs=json.loads((assets/theme/'guides.json').read_text())
+            self.assertEqual(set(refs),set(SLOTS))
+            for key,ref in refs.items():
+                self.assertTrue((assets/theme/ref['file']).is_file())
+                self.assertIn(theme,ref['text'])
+                self.assertTrue(ref['prompt'].startswith(ref['file']+'.'))
+            initial=starter(assets,theme,'individual')
+            initial['banner_url']='https://example.com/custom.jpg'
+            initial['defaults'].remove('banner_url')
+            target='t001' if n==21 else 't021'
+            preview=retheme(initial,starter(assets,target,'individual'))
+            self.assertFalse(preview['banner_url'])
+            self.assertIn('banner_url',preview['defaults'])
+            doc=render_record('8K2M7X','individual',preview,'https://example.com/')
+            self.assertNotIn('custom.jpg',json.dumps(doc))
+            self.assertEqual(doc['outbound']['default_plan'],'showcase')
+            self.assertTrue(all(not item['tags'] and not item['facts'] for item in doc['items']))

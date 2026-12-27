@@ -15,6 +15,16 @@ Maintain the website for [vcard.kallah.in](https://vcard.kallah.in/) in this dir
 | [private/stage](private/stage) | DEV stage marker only |
 | [api/app](api/app) | Reference copy of the shared V05 app mount at the time of this release |
 
+## Editing a design
+
+Open **My cards**, then **Edit card**. Select text on the canvas and type directly. Select a social icon, article or post to edit that entry. Use the toolbar to add missing elements. Business cards have product numbers, details and quotes. Showcase cards present the portfolio without ordering controls.
+
+In **Themes**, compare the original sample with your own card before choosing. Text, contacts, links and edited lists follow the card. Each design keeps its own images and framing. Older uploads stay with the design active on the first upgrade. Use **Reset to theme** to restore just one image. Switching back restores earlier uploads. Unselected image sets are stored only in the private draft. A release contains the selected set only.
+
+Each [theme](themes) includes a `src/images/slots.json` map for the main cover, secondary image, logo, portrait and footer. The two bakery layouts use the secondary image for the opposite edge of the cover. For each position the matching prompt sits beside its reference file. An optional empty position uses a labelled colour reference. Keep the prompts, dimensions and filenames in sync when editing these assets. The packer inlines [artwork.js](api/vCard/web/artwork.js) and [artwork.css](api/vCard/web/artwork.css) in every rendered theme.
+
+Under **Images**, select a position to download its reference and prompt together or separately. Attach the reference first and your photo second to your chosen image editor. Upload the result and adjust the focus or choose **Show whole image**. No image is automatically sent to an AI provider. Social thumbnails remain platform links.
+
 ## Local build and tests
 
 Use Python 3.12 and libwebp 1.6.0 to reproduce the 27 December 2026 DEV package. From the repository root, in a virtual environment, run the following commands in a POSIX shell. The build reads only local files. Use a fresh output directory outside this checkout.
@@ -28,7 +38,7 @@ VCARD_SCHEMA="$PWD/studio/api/vCard/tests/fixture.ddl" \
 python -m unittest vCard.tests.test_vcard
 ```
 
-The build checks the local packer and verifies [all 105 output hashes](release.sha256) before keeping the output. These cover 90 assets, 12 runtime files, the PHP handler, DEV marker and domain entry. If the source intentionally changes, review the resulting differences before updating the release manifest and any changed packer hash. Tests run against temporary SQLite databases with a local test issuer. The fixture contains no accounts or keys.
+The build checks the local packer and verifies [all 170 output hashes](release.sha256) before keeping the output. These cover 155 assets, 12 runtime files, the PHP handler, DEV marker and domain entry. If the source intentionally changes, review the resulting differences before updating the release manifest and any changed packer hash. Tests run against temporary SQLite databases with a local test issuer. The fixture contains no accounts or keys.
 
 ## Hosting boundary
 

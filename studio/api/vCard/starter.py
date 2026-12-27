@@ -1,9 +1,9 @@
 """Editable examples. An absent or cleared field on a saved draft stays empty."""
 import json
 import re
-from .model import draft, SOCIAL
+from .model import draft, SOCIAL, ART_STATE, SLOTS
 
-ART = ('banner_url','logo_url')
+ART = SLOTS
 
 
 def paths(obj, prefix=''):
@@ -48,11 +48,24 @@ def starter(assets, theme, plan):
 
 
 def retheme(old, new):
+    """Only owner content travels. Keep the other designs' artwork on the server."""
+    history = dict(old.get('_artwork', {}))
+    defaults = set(old.get('defaults', []))
+    state = {k:old.get(k, {} if k=='framing' else '') for k in ART_STATE}
+    state['defaults'] = sorted(defaults.intersection(SLOTS))
+    history[old['theme']] = state
+    target = history.pop(new['theme'], None)
+    if target:
+        for key in ART_STATE:
+            new[key] = target[key]
+        new['defaults'] = [k for k in new['defaults'] if k not in SLOTS] + target['defaults']
+    if history:
+        new['_artwork'] = history
     # Replace untouched examples only. Edited or shortened lists keep their order and IDs.
     original = set(old.get('defaults',[]))
     fresh = set(new['defaults'])
     for key,value in old.items():
-        if key in ('theme','defaults'):
+        if key in ('theme','defaults','_artwork',*ART_STATE):
             continue
         if key=='social':
             for platform in SOCIAL:

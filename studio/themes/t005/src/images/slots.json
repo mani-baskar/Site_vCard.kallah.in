@@ -1,0 +1,47 @@
+{
+  "banner_url": {
+    "file": "hero.webp",
+    "prompt": "hero.webp.banner.prompt.txt",
+    "label": "Right cover",
+    "original": true,
+    "width": 1600,
+    "height": 758,
+    "placement": "This is the right side of the masthead. Put the main subject slightly to the right of centre. Keep the left edge quiet for the fade to the name. Protect the face or main product in the middle 60% for mobile crops. Keep every gemstone, prong, hallmark and reflection true to the source."
+  },
+  "accent_url": {
+    "file": "offer.webp",
+    "prompt": "offer.webp.accent.prompt.txt",
+    "label": "Story image",
+    "original": true,
+    "width": 1080,
+    "height": 542,
+    "placement": "Small editorial detail next to the introduction. Frame a single detail in the central two thirds so it survives the rounded crop."
+  },
+  "logo_url": {
+    "file": "logo.webp",
+    "prompt": "logo.webp.logo.prompt.txt",
+    "label": "Logo",
+    "original": true,
+    "width": 560,
+    "height": 346,
+    "placement": "Small brand mark above the name and in the browser tab. Preserve my lettering, colours, clear space and geometry exactly. Use transparency around the mark, with no background plate. Do not redraw it."
+  },
+  "profile_url": {
+    "file": "hero.webp",
+    "prompt": "hero.webp.profile.prompt.txt",
+    "label": "Portrait",
+    "original": false,
+    "width": 850,
+    "height": 850,
+    "placement": "Circular portrait next to the identity. Keep both eyes level, hair and chin visible and 15% breathing room. Background only may be softened."
+  },
+  "footer_url": {
+    "file": "hero.webp",
+    "prompt": "hero.webp.footer.prompt.txt",
+    "label": "Footer image",
+    "original": false,
+    "width": 1080,
+    "height": 720,
+    "placement": "Compact landscape illustration or photo beside the contact details. Keep recognisable details central. Blend the edges with the theme. Add no signage or text."
+  }
+}

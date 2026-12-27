@@ -30,32 +30,132 @@ function input([key,title,hint='',type='text'],src=work,path=key){
 }
 function entries(){
  const posts=section==='posts',biz=active.plan==='business';
- let html=posts?input(['collection','Section heading',biz?'Products':'My work']):'';
+ let html=posts&&entryIndex===null?input(['collection','Section heading',biz?'Products':'My work']):'';
  return html+work[section].map((obj,i)=>{
+ if(entryIndex!==null&&entryIndex!==i)return '';
  const field=(...a)=>input(a,obj,section+'.'+i+'.'+a[0]);
- return '<div class="entry stack"><div class="between"><strong>'+(posts?'Post':'Article')+' '+(i+1)+'</strong>'+btn('Remove','remove:'+i,'plain remove')+'</div>'+
+ return '<div class="entry stack"><div class="between"><strong>'+(posts?(biz?'Product':'Post'):'Article')+' '+(i+1)+'</strong>'+btn('Remove','remove:'+i,'plain remove')+'</div>'+
  field('title',posts?(biz?'Product name':'Post title'):'Headline')+field('url',posts?'Post link':'Article link','https://')+
  (posts?'<div class="'+(biz?'two':'')+'">'+field('category','Category','e.g. Cakes')+(biz?field('number','Product no.','007'):'')+'</div>'+(biz?field('details','Product details','Sizes, materials or custom options','textarea'):''):'')+'</div>'
- }).join('')+btn(posts?'Add post':'Add article','add','wide','plus')
+ }).join('')+btn(posts?(biz?'Add product':'Add post'):'Add article','add','wide','plus')
 }
-function editor(code,tab='profile'){
- active=cardFor(code);work=structuredClone(active.data);dirty=false;section=tab;problem='';
- screen('editor','<div class="wrap"><div class="ribbon"><div>'+btn('My cards','home','plain','back')+' <strong>'+esc(active.code)+'</strong> <span class="tag">'+cap(active.plan)+'</span></div><div class="tools"><small id="state">Saved</small>'+btn('Save','save')+btn('Preview','preview','','preview')+btn('Publish','release','primary','next')+'</div></div>'+
- '<div class="editor"><div class="side"></div><div class="panel" id="form"></div><div class="device"><small>'+icon('edit')+' Tap a detail on the card to edit it</small><iframe id="design" allow="autoplay; fullscreen" title="Current design"></iframe><div id="quickEdit" hidden></div></div></div></div>');
- showFields();refreshCard();
- $('#form').onchange=e=>{if(e.target.dataset.image)upload(e.target)};
- $('.editor').oninput=e=>{
-  const k=e.target.dataset.field;if(!k)return;
-  const keys=k.split('.'),last=keys.pop();let src=work;for(const n of keys)src=src[n];src[last]=e.target.value;markEdited(k);e.target.classList.remove('example');liveText(k,e.target.value);changed()
- }
+let focusPath='', entryIndex=null, guides={}, pendingRefresh=false;
+const slots={
+ banner_url:['Cover',1800,175000], accent_url:['Story image',1200,85000],
+ logo_url:['Logo',600,47000], profile_url:['Portrait',900,74000], footer_url:['Footer image',1200,80000]
+};
+const exampleHint='<small class="legend">Gold marks an editable example</small>';
+function editor(code){
+ active=cardFor(code);work=structuredClone(active.data);
+ dirty=pendingRefresh=false;version++;problem='';guides={};focusPath='';entryIndex=null;
+ const biz=active.plan==='business';
+ const compact=matchMedia('(max-width:650px)').matches;
+ const tools=[['profile','Profile','user'],['photo','Images','photo'],['contact','Contact','link'],['social',compact?'Social':'Social links','link'],
+              ['posts',biz?'Products':'Showcase','theme'],['articles','Articles','news']];
+ screen('editor','<div class="workbench">'+
+   '<div class="editbar">'+btn('My cards','home','plain','back')+
+   '<b>'+esc(active.code)+'</b><span class="mode">'+(biz?'Business':'Showcase')+'</span>'+
+   '<div id="state" role="status">Saved</div>'+btn('Save','save','')+btn('Preview','preview','','preview')+btn('Publish','release','primary')+'</div>'+
+   '<div class="editor"><nav class="rail" aria-label="Editing tools">'+btn('Themes','themes:'+code,'link','theme')+
+   tools.map(([k,label,glyph])=>btn(label,'tab:'+k,'plain',glyph)).join('')+
+   btn(compact?'Meta':'Meta information','tab:meta','plain','news')+'</nav>'+
+   '<div class="canvas"><div class="coach">'+icon('edit')+'<span>Tap text to type. Select a photo, link or '+(biz?'product':'post')+' to change it.</span></div>'+
+   '<iframe id="design" title="Edit your card" allow="autoplay; fullscreen"></iframe></div>'+
+   '<aside id="inspector" aria-label="Edit selection" hidden><div class="between panelbar"><h2 id="panel-title"></h2>'+btn('Done','done','primary')+'</div>'+
+   '<div id="form"></div></aside></div><p id="problem" role="alert"></p></div>');
+ const form=$('#form');
+ form.onchange=e=>{if(e.target.dataset.image)upload(e.target)};
+ form.oninput=e=>{
+  const k=e.target.dataset.field;
+  if(e.target.dataset.frame)return frameInput(e.target);
+  if(!k)return;
+  const keys=k.split('.'),last=keys.pop();let src=work;
+  for(const n of keys)src=src[n];
+  src[last]=e.target.value;markEdited(k);
+  e.target.classList.remove('example');liveText(k,e.target.value);changed()
+ };
+ refreshCard();
+ const current=work;
+ fetch(new URL('artwork/'+work.theme,base)).then(async r=>{
+  if(!r.ok)throw Error('Reference files unavailable');
+  const data=await r.json();
+  if(current!==work||currentScreen!=='editor')return;
+  guides=data.slots;
+  for(const ref of Object.values(guides))ref.src=data.images[ref.file];
+  if(section==='photo'&&!$('#inspector').hidden&&!photoWork)showFields()
+ }).catch(()=>{if(current===work)tell('Image guides unavailable. Reopen the editor to retry.')});
+}
+function closeTools(){
+ $('#inspector').hidden=true;$('#form').replaceChildren();
+ document.querySelectorAll('.rail .on').forEach(el=>el.classList.remove('on'));
+ focusPath='';entryIndex=null;
+}
+function editAt(tab,path='',index=null){
+ section=tab;focusPath=path;entryIndex=index;
+ $('#inspector').hidden=false;
+ showFields();
+ const field=path&&$('#form [data-field="'+CSS.escape(path)+'"]');
+ if(field){field.focus({preventScroll:true});field.select()}
 }
 function showFields(){
- const quick=$('#quickEdit');
- if(quick){quick.hidden=true;quick.replaceChildren()}
- $('.side').innerHTML=Object.entries(groups).filter(([k])=>k!=='meta').map(([k,[name,glyph]])=>btn(name,'tab:'+k,k===section?'on':'',glyph)).join('')+btn('Designs','themes:'+active.code,'link','theme');
- $('.side .on')?.scrollIntoView({block:'nearest',inline:'nearest'});
- $('#form').innerHTML='<div class="section-title"><h2>'+groups[section][0]+'</h2><p>'+groups[section][2]+'</p>'+(section!=='meta'&&work.defaults?.some(k=>!k.endsWith('.edited')&&!k.startsWith('social.skip.')&&k!=='social.new')?'<small class="legend">Tinted fields contain sample details</small>':'')+'</div><div class="stack">'+(section==='photo'?photos():fields[section]?fields[section].map(a=>section==='social'?input(a,work.social,'social.'+a[0]):input(a)).join(''):entries())+'<p role="alert" id="problem">'+esc(problem)+'</p></div>'
+ const biz=active.plan==='business', group=groups[section];
+ document.querySelectorAll('.rail button').forEach(b=>b.classList.toggle('on',b.dataset.go==='tab:'+section));
+ $('#panel-title').textContent=section==='posts'?(biz?'Products':'Showcase'):group[0];
+ const full=section==='photo'||section==='posts'||section==='articles';
+ let items=full?[]:fields[section].filter(a=>!focusPath||a[0]===focusPath.split('.').pop());
+ let content=section==='photo'?photos():full?entries():items.map(a=>section==='social'?input(a,work.social,'social.'+a[0]):input(a)).join('');
+ const hint=section==='posts'?(biz?'Each product has a unique number for quotes.':'Add a title, category and public post link. Visitors see your work without shopping controls.'):group[2];
+ $('#form').innerHTML='<div class="stack">'+(!focusPath&&section!=='photo'?'<p>'+esc(hint)+'</p>':'')+
+  (section!=='photo'&&content.includes('class="example"')?exampleHint:'')+content+
+  (focusPath||entryIndex!==null?btn('All '+$('#panel-title').textContent.toLowerCase(),'tab:'+section,'link','back'):'')+'</div>';
+ $('#form').scrollTop=0
 }
+function photos(){
+ if(!focusPath||!slots[focusPath]){
+  return '<p>Only this design changes. Choose a position to replace its image or get the original and AI prompt.</p>'+
+   Object.keys(slots).map(k=>{
+    const g=guides[k],url=work[k]||(isExample(k)&&g?.original?g.src:'');
+    const sample=url&&!work[k];
+    return '<button class="part" data-go="image:'+k+'">'+(url?'<img alt="" src="'+esc(url)+'">':icon('plus'))+
+     '<span>'+esc(g?.label||slots[k][0])+'<small>'+(sample?'Theme original':url?'Your image':'Add image')+'</small></span>'+icon('next')+'</button>'
+   }).join('')
+ }
+ const k=focusPath,g=guides[k],src=work[k]||(g?.original&&isExample(k)?g.src:'');
+ const frame=work.framing?.[k]||{x:50,y:50,fit:['footer_url','logo_url'].includes(k)?'contain':'cover'};
+ const name=g?.label||slots[k][0];
+ return '<div class="between"><strong>'+esc(name)+'</strong><small>'+esc(g?g.width+' × '+g.height+' px':'')+'</small></div>'+
+  '<div class="upload">'+(src?'<img alt="Current '+esc(name)+'" src="'+esc(src)+'">':'')+
+   (g?btn('Image + AI prompt (.zip)','kit:'+k,'wide'):'')+
+   '<label class="btn primary">'+icon('photo')+(src?'Replace image':'Upload image')+
+   '<input type="file" aria-label="'+esc(name)+'" accept="image/jpeg,image/png,image/webp" data-image="'+k+'"></label>'+
+   (k==='logo_url'?'<small>Your uploaded logo also becomes the tab icon.</small>':'')+
+   (src?'<div class="framing"><label>Fit<select data-frame="fit"><option value="cover" '+(frame.fit==='cover'?'selected':'')+'>Fill area</option><option value="contain" '+(frame.fit==='contain'?'selected':'')+'>Show whole image</option></select></label>'+
+    ['x','y'].map((a,i)=>'<label>'+(i?'Vertical focus':'Horizontal focus')+'<input type="range" min="0" max="100" value="'+frame[a]+'" data-frame="'+a+'"></label>').join('')+'</div>':'')+
+   '<div class="between">'+(src?btn('Remove','clear:'+k,'plain remove'):'')+btn('Reset to theme','restore:'+k,'link')+'</div></div>'+
+   (g?'<div class="guide stack"><strong>'+(g.original?'Theme original':'Theme colour reference')+'</strong><img src="'+g.src+'" alt="Original reference">'+
+   '<small>'+esc(g.placement)+'</small><div class="two"><a class="btn" download="'+work.theme+'-'+g.file+'" href="'+g.src+'">↓ '+(g.original?'Original':'Reference')+'</a>'+
+   '<a class="btn" download="'+work.theme+'-'+g.prompt+'" href="data:text/plain;charset=utf-8,'+encodeURIComponent(g.text)+'">↓ AI prompt</a></div>'+
+   '<small>Attach the reference first and your photo second in your image editor. Paste the prompt, then upload the result here.</small>'+
+   '<details><summary>Read prompt</summary><p>'+esc(g.text)+'</p></details>'+btn('Copy prompt','copyPrompt:'+k,'plain','link')+'</div>':'<p>Loading original and AI prompt…</p>')
+}
+function frameInput(input){
+ const k=focusPath;if(!slots[k])return;
+ const value=q=>$('#form [data-frame="'+q+'"]').value;
+ const options={x:Number(value('x')),y:Number(value('y')),fit:value('fit')};
+ (work.framing??={})[k]=options;
+ const img=$('#design').contentDocument?.querySelector('[data-slot="'+k+'"]');
+ if(img){img.style.objectFit=options.fit;img.style.objectPosition=options.x+'% '+options.y+'%'}
+ changed()
+}
+function updateSlot(k,restore){
+ if(!slots[k])return;
+ work[k]='';markEdited(k);
+ if(k==='logo_url')work.favicon='';
+ if(work.framing)delete work.framing[k];
+ if(restore)work.defaults.push(k);
+ showFields();changed()
+}
+
 function changed(){
  dirty=true;version++;$('#state').textContent='Unsaved';clearTimeout(delay);
  delay=setTimeout(()=>save().catch(()=>{}),1050)
@@ -75,19 +175,9 @@ function deleteEntry(index){
   if(group!==section||!key||Number(n)<index)return [path];
   return Number(n)===index?[]:[group+'.'+(Number(n)-1)+'.'+key]
  });
- showFields();changed()
+ entryIndex=null;focusPath='';showFields();changed()
 }
-const slots={banner_url:['Wide banner',1800,235000],profile_url:['Portrait',900,110000],logo_url:['Company logo',600,63000]};
-function photos(){
- return Object.entries(slots).map(([path,[title]])=>{
-  const def=isExample(path),src=work[path]||$('#design')?.contentDocument?.querySelector(path==='banner_url'?'.hero-frame':'.emblem')?.src;
-  const image=work[path]||(def&&src?.startsWith('data:image/')?src:'');
-  return '<div class="upload '+(def?'example':'')+'"><div class="between"><strong>'+title+'</strong>'+((def||image)?btn('Remove','clear:'+path,'plain remove'):'')+'</div>'+
-   (image?'<img alt="'+title+'" src="'+esc(image)+'">':'')+
-   '<label class="btn">'+icon('photo')+' '+(def||image?'Replace':'Choose image')+'<input type="file" aria-label="'+title+'" accept="image/jpeg,image/png,image/webp" data-image="'+path+'"></label>'+
-   (path==='logo_url'?'<small>Also used for the browser tab.</small>':'')+'</div>'
- }).join('')
-}
+
 async function compress(file,path){
  if(!file||!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>20*1024*1024)throw Error('PHOTO');
  const img=await createImageBitmap(file).catch(()=>{throw Error('PHOTO')});
@@ -123,64 +213,94 @@ function upload(input){
  $('#state').textContent='Optimising…';
  photoWork=compress(input.files[0],path).then(patch=>{
   if(c!==active)return;
-  Object.assign(work,patch);markEdited(path);
-  showFields();changed();
+  Object.assign(work,patch);markEdited(path);if(work.framing)delete work.framing[path];
+  if(!$('#inspector').hidden)showFields();changed();
   tell(slots[path][0]+' · '+Math.ceil(work[path].length*.75/1024)+' KB')
  }).catch(e=>{$('#state').textContent=dirty?'Unsaved':'Saved';fail(e)}).finally(()=>{photoWork=null})
 }
-const textNodes={name:'h1,.details h2',headline:'.role',company:'.identity .company',about:'.about',location:'.local',collection:'.menu-title'};
-function liveText(key,value){
+const textNodes={name:'h1,.details h2',headline:'.role',company:'.identity .company,.practice>strong',about:'.about',location:'.local',collection:'.menu-title'};
+function liveText(key,value,skip=null){
  const doc=$('#design')?.contentDocument;
  if(!doc||!textNodes[key])return;
  for(const el of doc.querySelectorAll(textNodes[key])){
+  if(el===skip)continue;
   const svgs=[...el.children].filter(x=>x.tagName.toLowerCase()==='svg');
   el.replaceChildren(...svgs.slice(0,1),doc.createTextNode(value),...svgs.slice(1))
  }
 }
-function editAt(tab,path){
- section=tab;showFields();
- const field=$('#form [data-field="'+path+'"]')||$('#form [data-image="'+path+'"]')?.closest('.upload')||$('#form');
- const compact=matchMedia('(max-width:720px)').matches&&field.matches('input,textarea');
- if(compact){
-  const quick=$('#quickEdit');
-  quick.hidden=false;quick.innerHTML=btn('Done','done','primary');
-  quick.prepend(field.closest('label'));
-  $('.device').scrollIntoView({block:'start',behavior:'instant'})
- }else field.scrollIntoView({block:'center',behavior:'instant'});
- if(field.matches('input,textarea')){field.focus({preventScroll:true});field.select()}
- field.classList.add('highlighted');
- setTimeout(()=>field.classList.remove('highlighted'),1400)
+function typeOnCard(doc,el,key){
+ if(doc.querySelector('.in-place'))return;
+ closeTools();
+ const value=work[key]||'', input=doc.createElement(key==='about'?'textarea':'input');
+ input.className='in-place';input.value=value;
+ input.setAttribute('aria-label',key==='collection'?'Section heading':key);
+ input.maxLength=({name:90,about:1500,address:350})[key]||140;
+ el.replaceChildren(input);
+ const resize=()=>{
+  if(input.tagName==='TEXTAREA'){input.style.height='auto';input.style.height=input.scrollHeight+4+'px'}
+ };
+ const change=()=>{
+  work[key]=input.value;markEdited(key);liveText(key,input.value,el);
+  resize();changed()
+ };
+ input.oninput=change;
+ const previous=isExample(key);
+ input.onkeydown=e=>{
+  e.stopPropagation();
+  if(e.key==='Escape'){
+   input.value=value;change();if(previous)work.defaults.push(key);
+   input.blur()
+  }else if(e.key==='Enter'&&(key!=='about'||!e.shiftKey)){
+   e.preventDefault();input.blur()
+  }
+ };
+ input.onblur=()=>{
+  if(!el.isConnected)return;
+  el.textContent=work[key]||'Edit '+key;
+  if(dirty)save().catch(fail);
+  else if(pendingRefresh||!inProgress)refreshCard()
+ };
+ resize();input.focus({preventScroll:true});input.select()
 }
 function prepareCanvas(frame,scroll){
  const doc=frame.contentDocument;
- if(!doc?.querySelector('#card')||doc.body.dataset.editable)return;
- doc.body.dataset.editable='1';
- frame.contentWindow.scrollTo(0,scroll);
+ if(!doc?.querySelector('#card h1')||doc.body.dataset.editable)return;
+ doc.body.dataset.editable='1';frame.contentWindow.scrollTo(0,scroll);
  const style=doc.createElement('style');
- const mapping={'h1':'name','.identity .role':'headline','.identity .company':'company','.local':'location','.about':'about',
+ const mapping={'h1':'name','.identity .role':'headline','.identity .company':'company','.practice>strong':'company','.local':'location','.about':'about',
  '.menu-title':'collection','.dial':'phone','.save-contact':'phone','.quick .btn:not(.jump)':'whatsapp',
- '.details h2':'name','.details .line':'address','.details a':'map_url','.portrait':'profile_url',
- '.brand-lockup':'logo_url','.identity .emblem':'logo_url','header':'banner_url'};
- const hot=Object.keys(mapping).concat(['.tile','.networks .social','.reading-link','.profile-link']).join(',');
- style.textContent=':is('+hot+'):hover:not(:has(:is('+hot+'):hover)){cursor:text;outline:2px dashed #795de2;outline-offset:-2px} .tile:hover,.networks a:hover,header:hover{cursor:pointer} .tile iframe{pointer-events:none}';
+ '.details h2':'name','.details .line':'address','.details a':'map_url','.reach .btn':'whatsapp'};
+ const hot=Object.keys(mapping).concat(['[data-slot]','.tile','.networks .social','.reading-link','.profile-link']).join(',');
+ style.textContent=':is('+hot+'):hover:not(:has(:is('+hot+'):hover)){cursor:pointer;outline:2px dashed #8667ef;outline-offset:-2px} .tile iframe{pointer-events:none} #card header{cursor:pointer} #card .in-place{display:block;width:100%;min-width:4ch;min-height:1.3em;box-sizing:border-box;outline:2px solid #8864ea;outline-offset:3px;border:0;border-radius:2px;background:#a58eff30;color:inherit;padding:0;font:inherit;text-align:inherit;letter-spacing:inherit;text-transform:inherit;resize:vertical} #card :has(>.in-place){cursor:text;min-width:min(90%,220px)} #card :is(.local,.role):has(>.in-place){display:flex;flex:1} #card textarea.in-place{min-height:3em} #card .identity h1:hover,#card .about:hover{cursor:text}';
  doc.head.append(style);
  doc.addEventListener('click',e=>{
+  if(e.target.closest('.in-place,.tools,.jump'))return;
+  // The background layer sits behind the identity, so hit-test its actual bounds.
   const el=e.target.closest(hot);
-  if(!el)return;
-  if(el.matches('header')&&e.target.closest('.tools,.jump'))return;
+  if(!el&&!e.target.closest('header'))return;
   e.preventDefault();e.stopImmediatePropagation();
+  if(!el){
+   const img=[...doc.querySelectorAll('header .landscape [data-slot]')].find(node=>{
+    const b=node.getBoundingClientRect();
+    return e.clientX>=b.left&&e.clientX<b.right&&e.clientY>=b.top&&e.clientY<b.bottom
+   });
+   return editAt('photo',img?.dataset.slot||'banner_url')
+  }
+  if(el.dataset.slot)return editAt('photo',el.dataset.slot);
   if(el.matches('.social'))return editAt('social','social.'+el.dataset.platform);
   if(el.matches('.tile,.reading-link')){
    const posts=el.matches('.tile'),tab=posts?'posts':'articles';
-   const i=work[tab].findIndex(x=>posts?('p'+x.number===el.entry?.id):x.url===el.getAttribute('href')||x.url===el.href);
-   return editAt(tab,tab+'.'+Math.max(0,i)+'.'+(posts?'url':'title'))
+   const i=work[tab].findIndex(x=>posts?('p'+x.number===el.dataset.item):x.url===el.getAttribute('href')||x.url===el.href);
+   return i<0?editAt(tab):editAt(tab,tab+'.'+i+'.title',i)
   }
   if(el.matches('.profile-link'))return editAt('contact',['google_business_url','review_url','website'].find(x=>work[x]===el.href||work[x]===el.getAttribute('href'))||'website');
   let path=mapping[Object.keys(mapping).find(k=>el.matches(k))];
-  if(el.matches('.details .line')&&work.hours&&el.textContent.includes(work.hours))path='hours';
-  editAt(slots[path]?'photo':path==='collection'?'posts':fields.profile.some(x=>x[0]===path)?'profile':'contact',path)
- },true);
- if(section==='photo'&&!photoWork)showFields()
+  if(el.matches('.details .line')){
+   path=work.hours&&el.textContent.includes(work.hours)?'hours':work.address?'address':'location'
+  }
+  if(textNodes[path]||['hours','address'].includes(path))return typeOnCard(doc,el,path);
+  editAt('contact',path==='whatsapp'?'':path)
+ },true)
 }
 addEventListener('message',event=>{
  const frame=$('#design');
@@ -189,18 +309,22 @@ addEventListener('message',event=>{
 });
 function refreshCard(){
  const frame=$('#design');if(!frame)return;
+ if(frame.contentDocument?.querySelector('.in-place')){pendingRefresh=true;return}
+ pendingRefresh=false;
  const scroll=frame.contentWindow?.scrollY||0;
  frame.dataset.scroll=String(scroll);
  frame.onload=()=>prepareCanvas(frame,scroll);
  frame.src='draft/'+active.code+'?r='+active.revision
 }
 
-
 async function save(){
  if(photoWork)await photoWork;
  clearTimeout(delay);
  if(inProgress)await inProgress;
  if(!dirty)return;
+ if(new TextEncoder().encode(JSON.stringify(work)).length>895000){
+  $('#problem').textContent='The card is too large. Remove a photo or shorten your posts before saving.';throw Error('SIZE')
+ }
  const v=version;const c=active;$('#state').textContent='Saving…';
  inProgress=api('save',{data:work,code:c.code,revision:c.revision}).then(fresh=>{
   Object.assign(c,fresh);
@@ -228,14 +352,31 @@ function confirmRelease(){
 }
 async function handle(action){
  const [a,id]=action.split(':');
- if(currentScreen==='editor'&&['home','themes','preview','release','save'].includes(a))await save();
- if(a==='clear'&&slots[id]){
+ if(currentScreen==='editor'&&['home','themes','preview','release','save','logout'].includes(a))await save();
+ if(a==='image')return editAt('photo',id);
+ if(a==='kit'&&guides[id]){
+  const themeId=work.theme;
+  const r=await fetch(new URL('kit/'+themeId+'/'+id,base));
+  if(!r.ok)throw Error(r.status===403?'LOCKED':'Could not load this reference.');
+  const {zip}=await r.json();
+  const link=document.createElement('a');
+  link.download=themeId+'-'+id.split('_')[0]+'.zip';
+  link.href=URL.createObjectURL(new Blob([Uint8Array.from(atob(zip),ch=>ch.charCodeAt(0))],{type:'application/zip'}));
+  link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000);return
+ }
+ if(a==='copyPrompt'){await navigator.clipboard.writeText(guides[id].text);tell('Prompt copied');return}
+ if(a==='compare'){
+  const f=$('#stage iframe'),b=$('[data-go="compare:'+id+'"]');
+  const sample=f.getAttribute('src').startsWith('sample/');
+  f.src=sample?'try/'+themeFor+'/'+id:'sample/'+id;
+  b.textContent=sample?'Original':'My card';return
+ }
+ if((a==='clear'||a==='restore')&&slots[id]){
   if(photoWork)await photoWork;
-  work[id]='';markEdited(id);if(id==='logo_url')work.favicon='';
-  showFields();changed();return
+  updateSlot(id,a==='restore');return
  }
  if(a==='hide'||a==='showbar'){stage.classList.toggle('immersive',a==='hide');return}
- if(a==='done'){await save();showFields();$('.device').scrollIntoView({block:'start'});return}
+ if(a==='done'){await save();closeTools();return}
  if(a==='return'){history.replaceState(null,'',location.pathname);leaveView();return}
  if(a==='close')return closeSheet();
  if(a==='home')return dashboard();
@@ -277,16 +418,18 @@ async function handle(action){
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([qrArt(cardFor(id).permanent)],{type:'image/svg+xml'}));
   a.download='KALLAH-DEV-'+id+'.svg';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);return
  }
- if(a==='tab'){section=id;showFields();$('#form').scrollIntoView({block:'start'});return}
+ if(a==='tab'){if(!$('#inspector').hidden&&id===section&&!focusPath&&!entryIndex)return closeTools();return editAt(id)}
  if(a==='add'){
   const r={title:'',url:''};
   if(section==='posts'){
    let no=1;while(work.posts.some(x=>Number(x.number)===no))no++;
    Object.assign(r,{category:'',details:'',number:String(no).padStart(3,'0')})
   }
-  markEdited(section);work[section].push(r);showFields();changed();const els=$('#form').querySelectorAll('.entry');els[els.length-1].querySelector('input').focus();return
+  if(work[section].length>=60)return tell('You can add up to 60 items.');
+  markEdited(section);work[section].push(r);const n=work[section].length-1;
+  editAt(section,section+'.'+n+'.title',n);changed();return
  }
- if(a==='remove'){deleteEntry(Number(id));return}
+ if(a==='remove'){entryIndex=null;focusPath='';deleteEntry(Number(id));return}
  if(a==='save'){tell('Draft saved');return}
  if(a==='preview')return fullView();
  if(a==='release')return confirmRelease();

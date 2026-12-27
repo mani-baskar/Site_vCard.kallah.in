@@ -1,0 +1,6 @@
+Adapt my second attachment for the story image in KALLAH VCard t020, a community trust design.
+Use the first attachment as a reference for framing and lighting only. The second attachment is my own photo or artwork. If either attachment is missing, ask me for it before proceeding.
+The page background uses #fff1ce with #702312 typography. Echo these colours subtly in the background and reflected light. Preserve the subject's actual colours.
+Small editorial detail next to the introduction. Frame a single detail in the central two thirds so it survives the rounded crop.
+Keep the original subject, identity, expression, skin texture, age, proportions, product construction and authentic markings. Do as little editing as possible. No face swap, beauty retouching, reshaping, synthetic skin, new objects, invented details or content copied from the reference. Adjust framing, exposure and background edges only where necessary.
+Return only the finished 1080 by 823 pixel image in PNG or WebP. Respect transparency in the supplied artwork. Do not generate a website, screenshot, buttons, text overlays, borders, watermarks or mockup.

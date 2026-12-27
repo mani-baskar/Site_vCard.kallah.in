@@ -28,12 +28,34 @@ def pack(src, gallery, images, out):
         assert r['template_id']==t
         shutil.copyfile(gallery/'previews'/(t+'.jpg'),out/(t+'.jpg'))
         (out/(t+'.json')).write_text(json.dumps(r,ensure_ascii=False))
-        art=json.loads(re.search('const art=(.+?);',s)[1])
-        for k in ['banner','emblem']:
-            if art.get(k):
-                a=images/t/art[k]
-                (out/t).mkdir(exist_ok=True)
-                shutil.copyfile(a,out/t/a.name)
+        match=re.search('const art=(.+?);',s)
+        art=json.loads(match[1])
+        folder=images/t/'src/images'
+        guides=json.loads((folder/'slots.json').read_text())
+        assert set(guides)=={'banner_url','accent_url','logo_url','profile_url','footer_url'}
+        (out/t).mkdir(exist_ok=True)
+        for slot,guide in guides.items():
+            ref=folder/guide['file']
+            prompt=folder/guide['prompt']
+            assert ref.parent==folder and prompt.parent==folder and prompt.name.startswith(ref.name+'.')
+            assert t in prompt.read_text()
+            guide['text']=prompt.read_text()
+            shutil.copyfile(ref,out/t/ref.name)
+            if guide['original']:
+                key='emblem' if slot=='logo_url' else slot[:-4]
+                art[key]='src/images/'+ref.name
+        art['dual']=t in ('t002','t021')
+        (out/t/'guides.json').write_text(json.dumps(guides,ensure_ascii=False))
+        s=s[:match.start(1)]+json.dumps(art,ensure_ascii=False)+s[match.end(1):]
+        web=Path(__file__).resolve().parent/'web'
+        s=s.replace('</head>','<style>'+ (web/'artwork.css').read_text()+'</style></head>')
+        a=s.index('  const banner=web(common.banner_url)')
+        b=s.index('  const selector=button(',a)
+        s=s[:a]+'  decorateHeader(h,back,intro);\n'+s[b:]
+        s=s.replace('function header(){',(web/'artwork.js').read_text()+'\nfunction header(){')
+        s=s.replace("lang==='en'&&sample&&art.split","lang==='en'&&art.split")
+        s=s.replace("  root.replaceChildren(header(),main,footer());",
+                    "  const foot=footer(); finishArt(main,foot); root.replaceChildren(header(),main,foot);")
         if t=='t001':
             (out/'qr.js').write_text(s[s.index('/* QRCode for JavaScript,'):s.index('// A shared link never')])
         a=s.index('<script type="application/json" id="vcard-data">')
@@ -62,13 +84,6 @@ header.plain .byline{flex-wrap:wrap}
 setTimeout(expire,Math.max(1,kEnd-Date.now()+250));addEventListener('pageshow',expire)</script></head>""")
         s=s.replace('!source?.common?.name||','!source?.common||')
         s=s.replace('document.title=[common.name,role.title]', 'document.title=common.meta_title||[common.name,role.title]')
-        s=s.replace('const banner=web(common.banner_url),portrait=web(common.profile_url),brand=web(common.logo_url);',"""
-  const picture=v=>v?.startsWith('data:image/webp;base64,')?v:web(v);
-  const banner=picture(common.banner_url),portrait=picture(common.profile_url),brand=picture(common.logo_url);""")
-        s=s.replace("banner||(sample?art.banner:'')","banner||((sample||common.starter_banner)?art.banner:'')")
-        s=s.replace('!banner&&!portrait&&sample?art.emblem','!portrait&&(sample||common.starter_logo)?art.emblem')
-        s=s.replace('if(sample&&art.mark','if((sample||common.starter_logo)&&art.mark')
-        s=s.replace("lang==='en'&&sample&&art.split","lang==='en'&&(sample||common.starter_banner)&&art.split")
         s=s.replace('link.append(icon(glyph));nav.append(link);','link.dataset.platform=key;link.append(icon(glyph));nav.append(link);')
         s=s.replace("const pendingClips=new Map()", """for(const item of source.items){
   if(['instagram','linkedin','facebook'].includes(platform(item))&&!sourceFor(item))
@@ -129,8 +144,9 @@ const pendingClips=new Map()""")
   }
   function syncItems(){""")
         s=s.replace("const moving=!stopLoops&&(state==='playing'||","const moving=!stopLoops&&(state==='playing'||root.querySelector('.moving-yt')||")
-        s=s.replace("  root.replaceChildren(header(),main,footer());", """  root.replaceChildren(header(),main,footer());
+        s=s.replace("root.replaceChildren(header(),main,foot);", """root.replaceChildren(header(),main,foot);
   if(parent!==window&&location.pathname.includes('/draft/'))parent.postMessage('vcard:ready',location.origin);""")
+        assert 'vcard:ready' in s and 'decorateHeader(h,back,intro)' in s
         assert 'const requestPlan=null' in s and '@@RECORD@@' in s and 'metaPath(' in s
         (out/(t+'.html')).write_text(s)
 

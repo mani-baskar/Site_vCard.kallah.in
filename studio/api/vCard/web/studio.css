@@ -127,7 +127,7 @@ body[data-screen=viewer] iframe{flex:1;min-height:0;width:100%}
 .upload{display:grid;gap:9px;border:1px solid var(--line);padding:14px;border-radius:16px}
 .upload img{width:100%;height:120px;object-fit:contain}
 .upload label{cursor:pointer;position:relative;overflow:hidden}
-.upload input{cursor:pointer;position:absolute;inset:0;opacity:0;width:100%}
+.upload input[type=file]{cursor:pointer;position:absolute;inset:0;opacity:0;width:100%}
 .upload label:focus-within,.highlighted{outline:3px solid #9883f6;outline-offset:2px}
 .device>small{display:flex;align-items:center;gap:6px;justify-content:center;font-size:13px;color:white;padding:4px 0 10px}
 .device>small svg{width:15px;height:15px}
@@ -153,4 +153,87 @@ body[data-screen=editor] .bar [data-go=home]{display:none}
  #quickEdit textarea{min-height:70px;height:85px}
  .device:has(#quickEdit:not([hidden])) iframe{height:clamp(180px,32dvh,330px)}
  #quickEdit .example{background:#fff7e3;border-color:#e6c783;color:#704916}
+}
+/* Card first, contextual inspector second. The iframe has the visitor's width. */
+body[data-screen=editor]{overflow:hidden}
+body[data-screen=editor] :is(#top,#foot){display:none}
+.workbench{height:100vh;height:100dvh;display:flex;flex-direction:column}
+.editbar,.rail,.coach{display:flex;align-items:center;background:white}
+.editbar{padding:9px 18px;gap:10px;border-bottom:1px solid var(--line)}
+.editbar b{padding-inline:18px 4px;border-left:1px solid var(--line);letter-spacing:.07em;font-size:14px}
+.mode{padding:5px 12px;border-radius:24px;background:#e5f8eb;color:#14633b;font-size:13px;font-weight:700}
+#state{margin-left:auto;font-size:13px;color:var(--muted)}
+.workbench .editor{display:flex;flex:1;flex-flow:column;align-items:stretch;gap:0;min-height:0}
+.rail{gap:6px;padding:7px 12px;justify-content:center;border-bottom:1px solid var(--line);overflow:auto;scrollbar-width:thin}
+.rail button{white-space:nowrap;flex:none;font-size:14px;min-height:42px;padding:8px 13px;border-radius:11px}
+.rail button.on,.rail button:hover{background:#eee9ff;color:#512db0}
+.rail button:last-child{margin-left:auto}
+.rail svg{width:18px}
+.canvas{flex:1;display:flex;flex-direction:column;min-height:0}
+.coach{justify-content:center;background:#f0ecfd;color:#4a377c;padding:6px 12px;gap:8px;font-size:13px}
+.coach svg{width:16px;height:16px}
+.canvas iframe{flex:1;height:0;min-height:0}
+.workbench #problem:not(:empty){margin:0;padding:10px 20px;background:#fff2ee}
+#inspector{background:white;display:flex;flex-direction:column;min-height:0;box-shadow:0 -10px 40px #18113112}
+.panelbar{padding:12px 18px;border-bottom:1px solid var(--line)}
+.panelbar h2{font-size:22px}
+#form{padding:18px 18px 32px;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+#form p{font-size:14px}
+#form .stack{gap:14px}
+#form .part{justify-content:start;gap:14px;text-align:left;padding:10px}
+#form .part img{background:#f6f4fa;width:66px;height:50px;object-fit:contain;border-radius:7px}
+#form .part>svg:last-child{margin-left:auto}
+.part small{display:block;font-weight:400;font-size:13px}
+#form .framing{display:grid;gap:10px}
+#form .framing input{position:static;opacity:1;padding:0;height:24px;accent-color:var(--violet)}
+#form .framing select{padding:8px}
+#form .guide{padding:14px;background:#f6f4ff;border-radius:18px}
+#form .guide img{width:100%;height:115px;object-fit:contain}
+.guide a.btn{font-size:14px;padding:9px;background:white}
+.guide summary{cursor:pointer;font-size:14px;font-weight:600}
+.guide details p{margin-top:10px;white-space:pre-line}
+@media(min-width:901px){
+ .workbench .editor:has(#inspector:not([hidden])){display:grid;grid-template-columns:minmax(0,1fr) clamp(335px,29vw,430px);grid-template-rows:auto minmax(0,1fr)}
+ .rail{grid-column:1 / -1}
+ #inspector{border-left:1px solid var(--line)}
+ .workbench .canvas{height:100%}
+}
+@media(max-width:1100px){
+ .rail{justify-content:start}
+ .rail button{padding:7px 10px}
+}
+@media(max-width:900px){
+ #inspector{flex:0 1 51%;border-top:1px solid var(--line)}
+ .panelbar{padding:6px 14px}
+ .panelbar h2{font-size:18px}
+ .editbar,.rail{padding:5px 9px;gap:4px}
+ .editbar button{font-size:14px;padding:9px 10px}
+ #form{padding:12px 14px 22px}
+ #form input,#form textarea,#form select{font-size:16px}
+ .canvas:has(+ #inspector:not([hidden])) .coach{display:none}
+ .rail{scrollbar-width:none}
+ .rail button{min-height:42px;gap:6px}
+}
+@media(max-width:650px){
+ .editbar b,.mode,.editbar button svg,.coach svg{display:none}
+ .editbar{padding:5px 7px}
+ .editbar button{font-size:13px;padding:8px}
+ #state{font-size:12px;text-align:center}
+ .coach{font-size:12px;line-height:1.35;text-align:center}
+ .workbench .rail{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;padding:4px 6px}
+ .rail button{justify-content:center;min-height:40px;font-size:13px;padding:4px;width:100%;letter-spacing:-.3px;white-space:normal;line-height:1.13}
+ .rail svg{display:none}
+ .viewbar:has([data-go^="compare:"]) {gap:2px;padding:5px;flex-wrap:wrap}
+ .viewbar:has([data-go^="compare:"]) .row{gap:2px;flex-wrap:wrap}
+ .viewbar:has([data-go^="compare:"]) button{padding:6px;font-size:13px}
+ .viewbar:has([data-go^="compare:"]) .hidebar{font-size:0;gap:0}
+ .viewbar:has([data-go^="compare:"]) .hidebar svg{display:block}
+ body[data-screen=editor] #notice{bottom:10px}
+}
+@media(max-width:365px){
+ .editbar button{font-size:12px;padding:8px 6px}
+ .editbar [data-go="home"]{font-size:0;gap:0}
+ .editbar [data-go="home"] svg{display:block}
+ .rail button{font-size:12px}
+ .guide .two{gap:6px}
 }

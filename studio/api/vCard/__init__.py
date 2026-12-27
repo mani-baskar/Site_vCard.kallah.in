@@ -96,9 +96,11 @@ class Site:
         if record.get('favicon'):
             head+='<link rel="icon" type="image/png" sizes="64x64" href="'+escape(record['favicon'])+'">'
         shell=shell.replace('<title>VCard</title>',head)
-        if record['card_id']=='preview_'+theme or common.get('starter_banner') or common.get('starter_logo'):
+        if (self.assets/theme).is_dir():
             for file in (self.assets/theme).iterdir():
-                uri='data:'+TYPES[file.suffix[1:]]+';base64,'+base64.b64encode(file.read_bytes()).decode()
+                if file.suffix not in ('.webp','.png','.jpg','.svg'):
+                    continue
+                uri='data:'+('image/svg+xml' if file.suffix=='.svg' else TYPES[file.suffix[1:]])+';base64,'+base64.b64encode(file.read_bytes()).decode()
                 shell=shell.replace('@@BASE@@assets/'+theme+'/'+file.name,uri)
         return (shell.replace('@@BASE@@', self.base).replace('@@ENDS@@', str(ends))
                 .replace('@@RECORD@@', encode(record)))
@@ -171,6 +173,31 @@ class Site:
                     raise
                 return 'html',self.page('gate.html')
             ends=session['expires']
+            if route.startswith('kit/'):
+                from io import BytesIO
+                from zipfile import ZipFile
+                parts=route.split('/')
+                check(len(parts)==3 and parts[1] in THEMES,'NOT_FOUND',404)
+                folder=self.assets/parts[1]
+                guide=json.loads((folder/'guides.json').read_text()).get(parts[2])
+                check(guide,'NOT_FOUND',404)
+                buf=BytesIO()
+                with ZipFile(buf,'w') as kit:
+                    kit.writestr(guide['file'],(folder/guide['file']).read_bytes())
+                    kit.writestr(guide['prompt'],guide['text'])
+                return 'json',{'zip':base64.b64encode(buf.getvalue()).decode()}
+            if route.startswith('artwork/'):
+                theme=route.split('/',1)[1]
+                check(theme in THEMES,'NOT_FOUND',404)
+                # Only the packed theme references, never a draft or uploaded image.
+                entries=json.loads((self.assets/theme/'guides.json').read_text())
+                images={}
+                for ref in entries.values():
+                    f=self.assets/theme/ref['file']
+                    mime='image/svg+xml' if f.suffix=='.svg' else TYPES[f.suffix[1:]]
+                    if f.name not in images:
+                        images[f.name]='data:'+mime+';base64,'+base64.b64encode(f.read_bytes()).decode()
+                return 'json',dict(slots=entries,images=images)
             if route.startswith('sample/'):
                 theme=route[7:]
                 check(theme in THEMES,'NOT_FOUND',404)
@@ -183,7 +210,7 @@ class Site:
                 parts=route.split('/')
                 check(len(parts)==3 and parts[2] in THEMES,'NOT_FOUND',404)
                 row=self.db.owned(q,session,parts[1])
-                data=retheme(self.db.current(row),starter(self.assets,parts[2],row['plan']))
+                data=retheme(self.db.current(row, with_artwork=True),starter(self.assets,parts[2],row['plan']))
                 doc=render_record(row['code'],row['plan'],data,self.db.address(row))
                 return 'html',self.render(doc,ends)
             if route.startswith('draft/'):

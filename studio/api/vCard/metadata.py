@@ -110,7 +110,7 @@ def metadata(site, session_id, route, headers):
         from .model import render_record
         with site.db.transaction() as q:
             row=site.db.owned(q,site.db.session(q,session_id),code)
-            data=retheme(site.db.current(row),starter(site.assets,view[3:],row['plan']))
+            data=retheme(site.db.current(row, with_artwork=True),starter(site.assets,view[3:],row['plan']))
             doc=render_record(row['code'],row['plan'],data,site.db.address(row))
     else:
         doc=site.db.record(session_id,code,view=='draft')

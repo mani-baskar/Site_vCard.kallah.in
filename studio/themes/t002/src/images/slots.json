@@ -1,0 +1,47 @@
+{
+  "banner_url": {
+    "file": "croissants.png",
+    "prompt": "croissants.png.banner.prompt.txt",
+    "label": "Right cover",
+    "original": true,
+    "width": 1264,
+    "height": 1600,
+    "placement": "This is the right side of the masthead. Put the main subject slightly to the right of centre. Keep the left edge quiet for the fade to the name. Protect the face or main product in the middle 60% for mobile crops. Keep the golden flaky edges crisp. Match the teal tabletop shadows."
+  },
+  "accent_url": {
+    "file": "coffee.png",
+    "prompt": "coffee.png.accent.prompt.txt",
+    "label": "Left cover",
+    "original": true,
+    "width": 841,
+    "height": 1080,
+    "placement": "A secondary object framing the left edge of the header. The inner edge fades towards the title. Keep the focal object separate from the outer crop."
+  },
+  "logo_url": {
+    "file": "mark.svg",
+    "prompt": "mark.svg.logo.prompt.txt",
+    "label": "Logo",
+    "original": true,
+    "width": 560,
+    "height": 345,
+    "placement": "Small brand mark above the name and in the browser tab. Preserve my lettering, colours, clear space and geometry exactly. Use transparency around the mark, with no background plate. Do not redraw it."
+  },
+  "profile_url": {
+    "file": "croissants.png",
+    "prompt": "croissants.png.profile.prompt.txt",
+    "label": "Portrait",
+    "original": false,
+    "width": 850,
+    "height": 850,
+    "placement": "Circular portrait next to the identity. Keep both eyes level, hair and chin visible and 15% breathing room. Background only may be softened."
+  },
+  "footer_url": {
+    "file": "rockfort.png",
+    "prompt": "rockfort.png.footer.prompt.txt",
+    "label": "Footer image",
+    "original": true,
+    "width": 1080,
+    "height": 413,
+    "placement": "Compact landscape illustration or photo beside the contact details. Keep recognisable details central. Blend the edges with the theme. Add no signage or text."
+  }
+}

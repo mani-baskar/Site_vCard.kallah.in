@@ -53,7 +53,7 @@ function avatar(c){return '<img alt="" src="'+c.preview+'">'}
 function gallery(code=''){
  themeFor=code;const change=Boolean(code);
  const list=['all','individual','business'];
- const hero=change?'<div class="between"><h1>Choose a design</h1>'+btn('Back','edit:'+code,'','back')+'</div><p style="margin-top:12px">'+esc(label(cardFor(code)))+' · Your details and printed QR stay the same.</p>':
+ const hero=change?'<div class="between"><h1>Choose a design</h1>'+btn('Back','edit:'+code,'','back')+'</div><p style="margin-top:12px">'+esc(label(cardFor(code)))+' · Your edits stay with you. Photos and cropping are saved separately for each design.</p>':
  '<div class="intro"><div class="eyebrow">Digital visiting cards</div><h1>One scan. <em>All of you.</em></h1><p>Pick a design for your work, your business or your next big idea.</p><div class="fan" aria-hidden="true"><i></i><i></i><i><b>K.</b><svg viewBox="0 0 24 24"><path d="M0 0h10v10H0zM14 0h10v10H14zM0 14h10v10H0zM14 14h4v4h-4zM20 14h4v10h-4zM14 20h4v4h-4z"/><path fill="white" d="M2 2h6v6H2zM16 2h6v6h-6zM2 16h6v6H2z"/></svg></i></div></div>';
  screen('gallery','<div class="wrap">'+hero+'<div class="filter"><div class="pills">'+list.map(k=>btn(cap(k),'kind:'+k,k===kind?'on':'')).join('')+'</div><select aria-label="Show profession first" id="profession"><option value="">All professions</option>'+catalogue.jobs.filter(j=>j.id!=='other'&&(kind==='all'||j.type===kind||j.type==='all')).sort((a,b)=>a.label[0].localeCompare(b.label[0])).map(j=>'<option value="'+esc(j.id)+'" '+(j.id===job?'selected':'')+'>'+esc(j.label[0])+'</option>').join('')+'<option value="other" '+(job==='other'?'selected':'')+'>Other</option></select></div><div class="labels"></div><div class="gallery"></div></div>');
  $('#profession').onchange=e=>{job=e.target.value;tiles()};tiles()
@@ -80,7 +80,7 @@ function fullView(id=''){
  const route=preview?'draft/'+active.code:themeFor?'try/'+themeFor+'/'+id:'sample/'+id;
  const button=(label,cmd,svg)=>'<button type="button" data-go="'+cmd+'" class="circle" aria-label="'+label+'" title="'+label+'">'+icon(svg)+'</button>';
  const controls=preview?btn('Edit','return','plain','back')+btn('Publish','release','primary','next'):
-  button('Previous','look:'+target(-1),'back')+btn('Next','look:'+target(1),'','next')+btn('Choose this','choose:'+id,'primary');
+  (themeFor?btn('Original','compare:'+id,'plain'):'')+button('Previous','look:'+target(-1),'back')+btn('Next','look:'+target(1),'','next')+btn('Choose this','choose:'+id,'primary');
  screen('viewer','<div class="viewbar">'+button('Back','return','close')+'<strong>'+esc(preview?'Private preview':theme(id).name[0])+'</strong><div class="row">'+controls+
   btn('Hide header','hide','plain hidebar','preview')+'</div></div>'+btn('Show header','showbar','showbar','preview')+
   '<iframe title="Card preview" allow="autoplay; fullscreen; clipboard-write" src="'+esc(route)+'"></iframe>')

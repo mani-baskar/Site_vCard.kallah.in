@@ -1,0 +1,56 @@
+/* Keep the original theme mask, alignment and typography on user artwork. */
+#card .wide-cover .brand-lockup{gap:12px;flex-wrap:wrap}
+#card .wide-cover .brand-lockup .emblem{width:auto;height:clamp(38px,5vw,64px);max-width:128px;object-fit:contain}
+#card .wide-cover .brand-lockup .portrait{width:clamp(54px,7vw,82px);height:auto;aspect-ratio:1;object-fit:cover}
+#card .profile-story .story-art{width:clamp(100px,19vw,225px);height:clamp(80px,11vw,135px);object-fit:cover;border-radius:var(--corner,12px);margin:0}
+#card .details,#card .practice{overflow-wrap:anywhere}
+#card .visit:has(.foot-art){display:flex;align-items:center;flex-wrap:wrap;gap:20px 5%}
+#card .visit:has(.foot-art) :is(.details,.practice,.reach){flex:1 1 185px}
+#card .visit .foot-art{width:clamp(135px,18vw,235px);height:112px;object-fit:contain;margin:0;order:3;border-radius:var(--corner,10px)}
+#card .portfolio .menu-title{text-wrap:balance}
+#card .portfolio .open-post .hover-title{display:-webkit-box;inset:auto 0 0;width:100%;height:auto;text-align:left;padding:26px 10px 10px;color:white;background:linear-gradient(transparent,#000b);opacity:1;font:600 clamp(12px,1.1vw,16px)/1.3 var(--font);-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;pointer-events:none}
+#card .portfolio .tile.playing .hover-title,#card .portfolio .featured .hover-title{display:none}
+#card header .edge-art{position:absolute;inset:0 0 0 auto;width:25%;height:100%;object-fit:cover;object-position:60% 30%;mask-image:linear-gradient(90deg,transparent,#000 45%);margin:0}
+.crumb #card header .edge-art{inset:0 auto 0 0;mask-image:linear-gradient(270deg,transparent,#000 45%)}
+#card header.paired .hero-frame{position:absolute;width:27%;height:100%;inset:0 auto 0 0;margin:0;mask-image:linear-gradient(90deg,#000 55%,transparent)}
+.crumb #card header.paired .hero-frame{inset:0 0 0 auto;mask-image:linear-gradient(270deg,#000 55%,transparent)}
+#card header.paired .landscape:after{display:none}
+#card header.paired .identity{margin:auto;width:100%;max-width:64%;text-align:center}
+#card header.paired .wide-cover{display:flex;justify-content:center}
+#card header.paired :is(.byline,.brand-lockup,.quick,.networks){justify-content:center;margin-inline:auto;max-width:100%}
+#card header.paired .connect{padding-inline:0;max-width:62%;margin-inline:auto}
+#card header.paired .name{font-size:clamp(38px,5vw,78px);text-wrap:balance}
+#card header.paired .connect .quick{flex-wrap:wrap}
+#card .identity .brand-lockup{max-width:100%}
+#card header.plain .brand-lockup{justify-content:center}
+@media(max-width:850px){
+ #card .visit:has(.foot-art) .reach{order:4}
+ #card .profile-story:has(.story-art){flex-wrap:wrap;gap:14px}
+ #card .profile-story .story-copy{flex:1 1 55%}
+ #card .profile-story .story-art{align-self:center}
+ #card header.paired .landscape{height:100%}
+ #card header.paired .connect{max-width:none;background:linear-gradient(transparent,var(--bg) 34%);padding-top:18px}
+ #card header.paired .identity{max-width:73%}
+ #card header.paired .name{font-size:clamp(33px,8.4vw,52px);line-height:1.05}
+ #card header.paired .role{font-size:clamp(13px,3vw,17px);letter-spacing:.08em}
+ #card header.paired :is(.hero-frame,.edge-art){width:23%}
+ #card header.paired .byline{flex-wrap:wrap;gap:6px 10px}
+ #card header.paired .local{font-size:14px}
+ #card header.paired .wide-cover{padding-block:54px 8px;min-height:200px}
+}
+@media(max-width:600px){
+ #card .visit .foot-art{width:32%;height:85px;order:0}
+ #card .visit:has(.foot-art) .reach{flex-basis:100%}
+ #card .profile-story .story-art{width:29%;max-height:116px}
+ #card header.paired .identity{max-width:78%}
+ #card .wide-cover .brand-lockup .emblem{max-width:90px}
+}
+
+@media(max-width:680px){
+ #card header.paired .landscape{height:min(77%,350px)}
+ #card header.paired .connect{background:linear-gradient(transparent,var(--bg) 40%)}
+ #card header.paired .identity :is(.local,.role){width:100%;justify-content:center;text-align:center}
+ #card header.paired .byline{justify-content:center;text-align:center}
+ #card header.paired .name{font-size:clamp(33px,9vw,54px);line-height:1.06}
+ #card header.paired .landscape::after{display:block;background:linear-gradient(0deg,var(--bg),transparent 32%)}
+}

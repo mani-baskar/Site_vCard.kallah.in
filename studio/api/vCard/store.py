@@ -10,7 +10,7 @@ import re
 import secrets
 import time
 import uuid
-from .model import (Denied, anniversary, check, code_of, display, draft, dump, quote,
+from .model import (ART_STATE, SLOTS, Denied, anniversary, check, code_of, display, draft, dump, quote,
                     ready, render_record, slug_of, text, token, THEMES)
 
 
@@ -98,8 +98,10 @@ class Store:
         op=json.loads(s['operation'] or '{}')
         return dump({'contact':op['contact']}) if s['owner_id'] and op.get('contact') else None
 
-    def current(self, row):
+    def current(self, row, with_artwork=False):
         data=json.loads(row['draft'])
+        if not with_artwork:
+            data.pop('_artwork', None)
         # Old unpublished drafts had no marker. Keep all nonempty owner values.
         if not row['snapshot'] and 'defaults' not in data:
             new=starter(self.assets,data['theme'],row['plan'])
@@ -260,22 +262,34 @@ class Store:
             if action=='design':
                 theme=text(b,'theme')
                 check(theme in THEMES,'THEME')
-                data=retheme(self.current(row),starter(self.assets,theme,row['plan']))
+                data=retheme(self.current(row, with_artwork=True),starter(self.assets,theme,row['plan']))
             else:
                 data = draft(b.get('data'), row['plan'])
+                original = json.loads(row['draft'])
+                # Legacy clients could send a new theme directly through save.
+                # Never transplant the old theme's images or accept a client archive.
+                if original['theme'] != data['theme']:
+                    selection = retheme(original,starter(self.assets,data['theme'],row['plan']))
+                    for field in ART_STATE:
+                        data[field] = selection[field]
+                    data['defaults'] = [k for k in data['defaults'] if k not in SLOTS] + [
+                        k for k in selection['defaults'] if k in SLOTS]
+                    original = selection
+                if original.get('_artwork'):
+                    data['_artwork'] = original['_artwork']
+            check(len(dump(data).encode()) < 15000000, 'SIZE', 413)
             if dump(data) != row['draft']:
                 q.execute('UPDATE vc_cards SET revision=?,draft=? WHERE code=?',rev+1,dump(data),row['code'])
         else:
             check(not row['expires'] or now < row['expires'], 'EXPIRED', 409)
             current=self.current(row)
             ready(current, row['plan'])
-            if dump(current)!=row['draft']:
-                q.execute('UPDATE vc_cards SET draft=? WHERE code=?',dump(current),row['code'])
+            snapshot=dump(current)
             if row['published_revision'] != rev:
-                q.execute('INSERT INTO vc_releases VALUES(?,?,?,?)',row['code'],rev,row['draft'],now)
-                q.execute("""UPDATE vc_cards SET snapshot=draft,published_revision=revision,
+                q.execute('INSERT INTO vc_releases VALUES(?,?,?,?)',row['code'],rev,snapshot,now)
+                q.execute("""UPDATE vc_cards SET snapshot=?,published_revision=revision,
                           first_publish=COALESCE(first_publish,?),expires=COALESCE(expires,?) WHERE code=?""",
-                          now,anniversary(now,row['years']),row['code'])
+                          snapshot,now,anniversary(now,row['years']),row['code'])
         return self.summary(self.owned(q,s,row['code']))
 
     def action(self, sid, action, b, ip):
