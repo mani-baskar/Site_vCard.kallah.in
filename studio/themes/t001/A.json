@@ -1,0 +1,479 @@
+{
+  "schema_version": "2.2.0",
+  "template_id": "t001",
+  "card_id": "preview_t001",
+  "default_locale": "en",
+  "common": {
+    "name": "Mayilthari Silks",
+    "headline": "Saree boutique",
+    "about": "At our Trichy boutique, we help you pair bridal silks, soft cottons and festive weaves with a blouse you’ll love.",
+    "location": "Trichy, Tamil Nadu",
+    "address": "Srirangam, Trichy",
+    "languages": [
+      "Tamil",
+      "English"
+    ],
+    "phone": "+919876543210",
+    "whatsapp": "+12025550143",
+    "email": "hello@mayilthari.example",
+    "map_url": "https://www.google.com/maps/search/?api=1&query=Mayilthari%20Silks%2C%20Srirangam%2C%20Trichy",
+    "hours": [
+      {
+        "days": "Mon–Sat",
+        "time": "10 am–8 pm",
+        "timezone": "Asia/Kolkata"
+      }
+    ],
+    "social_links": [
+      {
+        "id": "instagram",
+        "platform": "instagram",
+        "label": "Instagram",
+        "url": "https://www.instagram.com/"
+      },
+      {
+        "id": "facebook",
+        "platform": "facebook",
+        "label": "Facebook",
+        "url": "https://www.facebook.com/"
+      },
+      {
+        "id": "youtube",
+        "platform": "youtube",
+        "label": "YouTube",
+        "url": "https://www.youtube.com/"
+      },
+      {
+        "id": "pinterest",
+        "platform": "pinterest",
+        "label": "Pinterest",
+        "url": "https://www.pinterest.com/"
+      }
+    ],
+    "profile_alt": "Gold peacock emblem of Mayilthari Silks",
+    "banner_alt": "A woman in a teal silk saree with a gold border overlooking Trichy Rockfort."
+  },
+  "roles": [
+    {
+      "title": "Saree boutique",
+      "id": "main",
+      "profile_type": "BUSINESS",
+      "profession_id": "textile",
+      "field_ids": [
+        "materials",
+        "offerings",
+        "features"
+      ],
+      "highlights": [
+        "materials"
+      ],
+      "actions": [
+        "save",
+        "call",
+        "whatsapp",
+        "collection",
+        "directions",
+        "email",
+        "share",
+        "qr_download",
+        "website",
+        "review"
+      ],
+      "collection_label": {
+        "en": "The Saree Edit",
+        "ta": "சேலைத் தொகுப்பு"
+      }
+    }
+  ],
+  "primary_role_id": "main",
+  "answers": {
+    "materials": [
+      "Silk",
+      "Cotton"
+    ],
+    "offerings": [
+      "Bridal sarees",
+      "Cotton sarees",
+      "Festive sarees",
+      "Custom bridal embroidery"
+    ],
+    "features": [
+      "Blouse stitching",
+      "India-wide shipping"
+    ]
+  },
+  "field_meta": {
+    "materials": {
+      "input": "list",
+      "label": {
+        "en": "Materials or fabrics",
+        "ta": "பயன்படுத்தும் பொருட்கள்"
+      }
+    },
+    "offerings": {
+      "input": "list",
+      "label": {
+        "en": "Main offerings",
+        "ta": "முக்கிய தயாரிப்புகள் அல்லது சேவைகள்"
+      }
+    },
+    "features": {
+      "input": "list",
+      "label": {
+        "en": "Special features",
+        "ta": "தனிச்சிறப்புகள்"
+      }
+    }
+  },
+  "categories": [
+    {
+      "id": "all",
+      "title": "All",
+      "layout": "grid",
+      "item_ids": [
+        "film_01",
+        "film_03",
+        "film_05",
+        "film_07",
+        "film_02",
+        "film_04",
+        "film_06",
+        "film_08",
+        "story_01"
+      ]
+    },
+    {
+      "id": "bridal",
+      "title": "Bridal",
+      "layout": "grid",
+      "item_ids": [
+        "film_01",
+        "film_02",
+        "story_01"
+      ]
+    },
+    {
+      "id": "cotton",
+      "title": "Cotton",
+      "layout": "grid",
+      "item_ids": [
+        "film_03",
+        "film_04"
+      ]
+    },
+    {
+      "id": "festive",
+      "title": "Festive",
+      "layout": "grid",
+      "item_ids": [
+        "film_05",
+        "film_06"
+      ]
+    },
+    {
+      "id": "weaving",
+      "title": "Weaving",
+      "layout": "grid",
+      "item_ids": [
+        "film_07",
+        "film_08"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "film_01",
+      "title": "Kanchipuram bridal silks",
+      "kind": "video",
+      "display": "auto",
+      "url": "https://www.youtube.com/watch?v=3Ev17QAWWaE",
+      "description": "YouTube",
+      "facts": [
+        {
+          "label": "Original video",
+          "value": "Kanchipuram Bridal Silk Sarees – A Must-Have for Every Bride | Pothys Exclusive Collection 2025 💖"
+        }
+      ],
+      "tags": [
+        "product:001"
+      ]
+    },
+    {
+      "id": "film_02",
+      "title": "Bridal tissue silk",
+      "kind": "video",
+      "display": "auto",
+      "url": "https://www.youtube.com/watch?v=YhabqL49k78",
+      "description": "YouTube",
+      "facts": [
+        {
+          "label": "Original video",
+          "value": "Trending Kanchipuram Bridal Tissue Silk Sarees for Wedding"
+        }
+      ],
+      "tags": [
+        "product:005"
+      ]
+    },
+    {
+      "id": "film_03",
+      "title": "South Indian cottons",
+      "kind": "video",
+      "display": "auto",
+      "url": "https://www.youtube.com/watch?v=wT0n4kzgr6c",
+      "description": "YouTube",
+      "facts": [
+        {
+          "label": "Original video",
+          "value": "Cottons of South India | All About Selai by RmKV | Cotton Sarees Collection"
+        }
+      ],
+      "tags": [
+        "product:002"
+      ]
+    },
+    {
+      "id": "film_04",
+      "title": "Chettinad cotton",
+      "kind": "video",
+      "display": "auto",
+      "url": "https://www.youtube.com/watch?v=MjOkR07S8f8",
+      "description": "YouTube",
+      "facts": [
+        {
+          "label": "Original video",
+          "value": "Chettinad Cotton Sarees by Prashanti"
+        }
+      ],
+      "tags": [
+        "product:006"
+      ]
+    },
+    {
+      "id": "film_05",
+      "title": "Diwali silk edit",
+      "kind": "video",
+      "display": "auto",
+      "url": "https://www.youtube.com/watch?v=FjoiLZl5fUw",
+      "description": "YouTube",
+      "facts": [
+        {
+          "label": "Original video",
+          "value": "Saundarya 🪔 - Special Edition Diwali Kanchipuram Silk sarees designed by Nalli"
+        }
+      ],
+      "tags": [
+        "product:003"
+      ]
+    },
+    {
+      "id": "film_06",
+      "title": "Festive saree shopping",
+      "kind": "video",
+      "display": "auto",
+      "url": "https://www.youtube.com/watch?v=wOaZA6iajOE",
+      "description": "YouTube",
+      "facts": [
+        {
+          "label": "Original video",
+          "value": "Kanchipuram Saree Shopping with My Daughters 💖 | Diwali Special Vlog"
+        }
+      ],
+      "tags": [
+        "product:007"
+      ]
+    },
+    {
+      "id": "film_07",
+      "title": "Handloom silk weaving",
+      "kind": "video",
+      "display": "auto",
+      "url": "https://www.youtube.com/watch?v=qBcnyB-BbQQ",
+      "description": "YouTube",
+      "facts": [
+        {
+          "label": "Original video",
+          "value": "Kanchipuram Handloom Silk Saree Weaving Process"
+        }
+      ],
+      "tags": [
+        "product:004"
+      ]
+    },
+    {
+      "id": "film_08",
+      "title": "At the Kanchipuram loom",
+      "kind": "video",
+      "display": "auto",
+      "url": "https://www.youtube.com/watch?v=koi2n08EX68",
+      "description": "YouTube",
+      "facts": [
+        {
+          "label": "Original video",
+          "value": "Hayagrivas Weavers at Kanchipuram | Making a handloom Silk Saree | Weaving unit | Looms of Kanchi"
+        }
+      ],
+      "tags": [
+        "product:008"
+      ]
+    },
+    {
+      "id": "story_01",
+      "title": "Rajkumari brocade",
+      "kind": "post",
+      "display": "auto",
+      "url": "https://www.linkedin.com/posts/thezareevault_rich-bridal-luxury-the-rajkumari-brocade-activity-7507183329297846272-3SXP",
+      "description": "The Zaree Vault",
+      "tags": [
+        "product:009"
+      ]
+    }
+  ],
+  "custom_sections": [],
+  "translations": [
+    {
+      "locale": "ta",
+      "path": "/common/name",
+      "text": "மயில்தறி சில்க்ஸ்"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/headline",
+      "text": "சேலைக்கடை"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/about",
+      "text": "மணப்பட்டு முதல் மென்மையான பருத்திச் சேலைகள், விழாக்காலச் சேலைகள் வரை, உங்களுக்குப் பிடித்த சேலைக்கு ஏற்ற ரவிக்கையைத் தேர்ந்தெடுக்க எங்கள் திருச்சி கடையில் உதவுகிறோம்."
+    },
+    {
+      "locale": "ta",
+      "path": "/common/location",
+      "text": "திருச்சி, தமிழ்நாடு"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/address",
+      "text": "ஸ்ரீரங்கம், திருச்சி"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/hours/0/days",
+      "text": "திங்கள்–சனி"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/hours/0/time",
+      "text": "காலை 10 முதல் இரவு 8 வரை"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/profile_alt",
+      "text": "மயில்தறி சில்க்ஸின் தங்க நிற மயில் சின்னம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/banner_alt",
+      "text": "திருச்சி மலைக்கோட்டைப் பின்னணியில் தங்க ஜரிகையுடன் கூடிய மயில் நிறப் பட்டுச் சேலை அணிந்த பெண்."
+    },
+    {
+      "locale": "ta",
+      "path": "/roles/0/title",
+      "text": "சேலைக்கடை"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/materials/0",
+      "text": "பட்டு"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/materials/1",
+      "text": "பருத்தி"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/features/0",
+      "text": "ரவிக்கை தையல்"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/features/1",
+      "text": "இந்தியா முழுவதும் அனுப்புகிறோம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/offerings/0",
+      "text": "மணப்புடவைகள்"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/offerings/1",
+      "text": "பருத்திச் சேலைகள்"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/offerings/2",
+      "text": "விழாக்காலச் சேலைகள்"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/offerings/3",
+      "text": "மணப்பெண் ரவிக்கைக்கான சிறப்பு எம்பிராய்டரி"
+    },
+    {
+      "locale": "ta",
+      "path": "/categories/0/title",
+      "text": "எல்லாம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/categories/1/title",
+      "text": "முகூர்த்தம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/categories/2/title",
+      "text": "பருத்தி"
+    },
+    {
+      "locale": "ta",
+      "path": "/categories/3/title",
+      "text": "பண்டிகை"
+    },
+    {
+      "locale": "ta",
+      "path": "/categories/4/title",
+      "text": "நெசவு"
+    }
+  ],
+  "outbound": {
+    "share_platforms": [
+      "telegram",
+      "snapchat",
+      "x",
+      "threads",
+      "pinterest",
+      "sharechat"
+    ],
+    "allow_unaddressed_preview": true,
+    "card_url": "https://vcard.kallah.in/templates/t001/",
+    "whatsapp_preview": {
+      "enabled": true,
+      "title": "Mayilthari Silks · Saree boutique",
+      "description": "At our Trichy boutique, we help you pair bridal silks, soft cottons and festive weaves with a blouse you’ll love.",
+      "image_url": "https://vcard.kallah.in/templates/t001/share-cover.jpg"
+    },
+    "default_plan": "business"
+  },
+  "articles": [
+    {
+      "url": "https://thebetterindia.com/culture/traditional-weaving-india-handwoven-textiles-weaving-traditions-crafts-culture-handloom-heritage-10940211",
+      "title": "Explore India’s handloom traditions"
+    },
+    {
+      "url": "https://thebetterindia.com/180637/tamil-nadu-gi-tag-kancheepuram-sari-lawyer-sanjai-gandhi/",
+      "title": "The story behind Tamil Nadu’s heritage textiles"
+    }
+  ]
+}

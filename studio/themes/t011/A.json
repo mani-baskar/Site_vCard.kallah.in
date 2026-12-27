@@ -1,0 +1,441 @@
+{
+  "schema_version": "2.2.0",
+  "template_id": "t011",
+  "card_id": "preview_t011",
+  "default_locale": "en",
+  "common": {
+    "name": "YAZHINI",
+    "headline": "Singer & Songwriter",
+    "location": "Trichy, India",
+    "about": "I write songs in Tamil and perform with a small live band. My sessions bring together guitar, voice and the sounds of home.",
+    "email": "hello@yazhini.example",
+    "brand_color": "#A60F2D",
+    "languages": [
+      "Tamil",
+      "English"
+    ],
+    "social_links": [
+      {
+        "id": "instagram",
+        "platform": "instagram",
+        "label": "Instagram",
+        "url": "https://www.instagram.com/",
+        "role_ids": [
+          "main"
+        ]
+      },
+      {
+        "id": "youtube",
+        "platform": "youtube",
+        "label": "YouTube",
+        "url": "https://www.youtube.com/",
+        "role_ids": [
+          "main"
+        ]
+      },
+      {
+        "id": "spotify",
+        "platform": "spotify",
+        "label": "Spotify",
+        "url": "https://open.spotify.com/",
+        "role_ids": [
+          "main"
+        ]
+      },
+      {
+        "id": "facebook",
+        "platform": "facebook",
+        "label": "Facebook",
+        "url": "https://www.facebook.com/",
+        "role_ids": [
+          "main"
+        ]
+      }
+    ],
+    "phone": "+919876543210",
+    "whatsapp": "+12025550143"
+  },
+  "roles": [
+    {
+      "title": "Singer & Songwriter",
+      "id": "main",
+      "profile_type": "PUBLIC_PERSONALITY",
+      "profession_id": "artist",
+      "field_ids": [
+        "discipline",
+        "showreel_url",
+        "collab_email",
+        "activities"
+      ],
+      "highlights": [
+        "discipline",
+        "showreel_url"
+      ],
+      "actions": [
+        "save",
+        "call",
+        "whatsapp",
+        "collection",
+        "email",
+        "share",
+        "showreel_url",
+        "collab_email",
+        "qr_download"
+      ],
+      "collection_label": {
+        "en": "Inside the studio",
+        "ta": "ஒலிப்பதிவுக் கூடம்"
+      }
+    }
+  ],
+  "primary_role_id": "main",
+  "answers": {
+    "discipline": "Singer & Songwriter",
+    "showreel_url": "https://youtube.example/yazhini/showreel",
+    "collab_email": "hello@yazhini.example",
+    "activities": [
+      "Vocals",
+      "Lyrics",
+      "Live shows"
+    ]
+  },
+  "field_meta": {
+    "discipline": {
+      "input": "text",
+      "label": {
+        "en": "Art form or sport",
+        "ta": "கலை அல்லது விளையாட்டு"
+      }
+    },
+    "showreel_url": {
+      "input": "url",
+      "label": {
+        "en": "Highlights or showreel",
+        "ta": "சிறப்புக் காட்சிகள்"
+      }
+    },
+    "collab_email": {
+      "input": "email",
+      "label": {
+        "en": "Collaboration enquiries",
+        "ta": "ஒத்துழைப்புக்கான மின்னஞ்சல்"
+      }
+    },
+    "activities": {
+      "input": "list",
+      "label": {
+        "en": "Activities",
+        "ta": "செயல்பாடுகள்"
+      }
+    }
+  },
+  "categories": [
+    {
+      "id": "all",
+      "title": "All",
+      "layout": "grid",
+      "item_ids": [
+        "film_01",
+        "film_03",
+        "film_05",
+        "film_07",
+        "film_02",
+        "film_04",
+        "film_06",
+        "film_08"
+      ]
+    },
+    {
+      "id": "stage",
+      "title": "Stage",
+      "layout": "grid",
+      "item_ids": [
+        "film_01",
+        "film_02"
+      ]
+    },
+    {
+      "id": "studio",
+      "title": "Studio",
+      "layout": "grid",
+      "item_ids": [
+        "film_03",
+        "film_04"
+      ]
+    },
+    {
+      "id": "voice",
+      "title": "Voice",
+      "layout": "grid",
+      "item_ids": [
+        "film_05",
+        "film_06"
+      ]
+    },
+    {
+      "id": "recording",
+      "title": "Recording",
+      "layout": "grid",
+      "item_ids": [
+        "film_07",
+        "film_08"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "film_01",
+      "title": "Holding a microphone",
+      "kind": "video",
+      "display": "auto",
+      "url": "https://www.youtube.com/watch?v=Vk5jRAMzAnw",
+      "description": "YouTube",
+      "facts": [
+        {
+          "label": "Original video",
+          "value": "How to hold a microphone when speaking (right and wrong way)"
+        }
+      ],
+      "tags": [
+        "product:001"
+      ]
+    },
+    {
+      "id": "film_02",
+      "title": "On-stage microphone technique",
+      "kind": "video",
+      "display": "auto",
+      "url": "https://www.youtube.com/watch?v=aCK9VUPP_2Y",
+      "description": "YouTube",
+      "facts": [
+        {
+          "label": "Original video",
+          "value": "Mic Tips from a Producer: How to Hold a Handheld Microphone On Stage"
+        }
+      ],
+      "tags": [
+        "product:005"
+      ]
+    },
+    {
+      "id": "film_03",
+      "title": "Building a vocal booth",
+      "kind": "video",
+      "display": "auto",
+      "url": "https://www.youtube.com/watch?v=HdEYNdzi4kw",
+      "description": "YouTube",
+      "facts": [
+        {
+          "label": "Original video",
+          "value": "Studio SOS Team Build Acoustic Treatment For A Vocal Booth - Part 1: Bass Traps"
+        }
+      ],
+      "tags": [
+        "product:002"
+      ]
+    },
+    {
+      "id": "film_04",
+      "title": "Acoustic panels",
+      "kind": "video",
+      "display": "auto",
+      "url": "https://www.youtube.com/watch?v=U8oXmTpUT10",
+      "description": "YouTube",
+      "facts": [
+        {
+          "label": "Original video",
+          "value": "Studio SOS Team Build Acoustic Treatment For A Vocal Booth - Part 2: Acoustic Panels & Results"
+        }
+      ],
+      "tags": [
+        "product:006"
+      ]
+    },
+    {
+      "id": "film_05",
+      "title": "Voice care for singers",
+      "kind": "video",
+      "display": "auto",
+      "url": "https://www.youtube.com/watch?v=lGQllOqsCDs",
+      "description": "YouTube",
+      "facts": [
+        {
+          "label": "Original video",
+          "value": "Voice care, medical advice for singers. Professional voice"
+        }
+      ],
+      "tags": [
+        "product:003"
+      ]
+    },
+    {
+      "id": "film_06",
+      "title": "Looking after your voice",
+      "kind": "video",
+      "display": "auto",
+      "url": "https://www.youtube.com/watch?v=u-72j-WmA18",
+      "description": "YouTube",
+      "facts": [
+        {
+          "label": "Original video",
+          "value": "How to Take Care of Your Singing Voice — The Doctor Is In"
+        }
+      ],
+      "tags": [
+        "product:007"
+      ]
+    },
+    {
+      "id": "film_07",
+      "title": "Podcast essentials",
+      "kind": "video",
+      "display": "auto",
+      "url": "https://www.youtube.com/watch?v=1np3pFW8mU4",
+      "description": "YouTube",
+      "facts": [
+        {
+          "label": "Original video",
+          "value": "Podcast Setup: Beginners Guide."
+        }
+      ],
+      "tags": [
+        "product:004"
+      ]
+    },
+    {
+      "id": "film_08",
+      "title": "Recording a spoken voice",
+      "kind": "video",
+      "display": "auto",
+      "url": "https://www.youtube.com/watch?v=EYoNWWcfZ9M",
+      "description": "YouTube",
+      "facts": [
+        {
+          "label": "Original video",
+          "value": "How to Record the Perfect Podcast Voice"
+        }
+      ],
+      "tags": [
+        "product:008"
+      ]
+    }
+  ],
+  "custom_sections": [
+    {
+      "id": "bookings",
+      "heading": "Bookings & collaborations",
+      "text": "hello@yazhini.example",
+      "layout": "article",
+      "role_ids": [
+        "main"
+      ]
+    }
+  ],
+  "translations": [
+    {
+      "locale": "ta",
+      "path": "/common/name",
+      "text": "யாழினி"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/headline",
+      "text": "பாடகி மற்றும் பாடலாசிரியர்"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/location",
+      "text": "திருச்சி, இந்தியா"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/about",
+      "text": "தமிழில் பாடல்கள் எழுதி ஒரு சிறிய இசைக்குழுவுடன் மேடையில் பாடுகிறேன். என் இசையில் கிட்டார், குரல், வீட்டின் பரிச்சயமான ஒலிகள் ஒன்றாகக் கலக்கின்றன."
+    },
+    {
+      "locale": "ta",
+      "path": "/common/languages/0",
+      "text": "தமிழ்"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/languages/1",
+      "text": "ஆங்கிலம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/roles/0/title",
+      "text": "பாடகி மற்றும் பாடலாசிரியர்"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/discipline",
+      "text": "பாடகி மற்றும் பாடலாசிரியர்"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/activities/0",
+      "text": "குரல்"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/activities/1",
+      "text": "பாடல் வரிகள்"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/activities/2",
+      "text": "மேடை நிகழ்ச்சிகள்"
+    },
+    {
+      "locale": "ta",
+      "path": "/custom_sections/0/heading",
+      "text": "நிகழ்ச்சி முன்பதிவும் கூட்டுப்பணிகளும்"
+    },
+    {
+      "locale": "ta",
+      "path": "/categories/0/title",
+      "text": "எல்லாம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/categories/1/title",
+      "text": "மேடை"
+    },
+    {
+      "locale": "ta",
+      "path": "/categories/2/title",
+      "text": "அரங்கு"
+    },
+    {
+      "locale": "ta",
+      "path": "/categories/3/title",
+      "text": "குரல்"
+    },
+    {
+      "locale": "ta",
+      "path": "/categories/4/title",
+      "text": "ஒலிப்பதிவு"
+    }
+  ],
+  "outbound": {
+    "share_platforms": [
+      "telegram",
+      "snapchat",
+      "x",
+      "threads",
+      "pinterest",
+      "sharechat"
+    ],
+    "allow_unaddressed_preview": true,
+    "card_url": "https://vcard.kallah.in/templates/t011/",
+    "whatsapp_preview": {
+      "enabled": true,
+      "title": "YAZHINI · Singer & Songwriter",
+      "description": "I write songs in Tamil and perform with a small live band. My sessions bring together guitar, voice and the sounds of home.",
+      "image_url": "https://vcard.kallah.in/templates/t011/share-cover.jpg"
+    },
+    "default_plan": "showcase"
+  },
+  "articles": []
+}

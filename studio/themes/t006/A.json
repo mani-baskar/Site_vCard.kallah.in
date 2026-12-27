@@ -1,0 +1,459 @@
+{
+  "schema_version": "2.2.0",
+  "template_id": "t006",
+  "card_id": "preview_t006",
+  "default_locale": "en",
+  "common": {
+    "name": "Leela Rajan",
+    "headline": "Auditor",
+    "location": "Trichy, India",
+    "about": "I help small business owners organise their books, check supporting records and prepare for the questions that come up during an audit.",
+    "email": "hello@leelarajan.example",
+    "brand_color": "#152541",
+    "languages": [
+      "Tamil",
+      "English"
+    ],
+    "social_links": [
+      {
+        "id": "linkedin",
+        "platform": "linkedin",
+        "label": "LinkedIn",
+        "url": "https://www.linkedin.com/",
+        "role_ids": [
+          "main"
+        ]
+      },
+      {
+        "id": "facebook",
+        "platform": "facebook",
+        "label": "Facebook",
+        "url": "https://www.facebook.com/",
+        "role_ids": [
+          "main"
+        ]
+      },
+      {
+        "id": "instagram",
+        "platform": "instagram",
+        "label": "Instagram",
+        "url": "https://www.instagram.com/",
+        "role_ids": [
+          "main"
+        ]
+      },
+      {
+        "id": "youtube",
+        "platform": "youtube",
+        "label": "YouTube",
+        "url": "https://www.youtube.com/",
+        "role_ids": [
+          "main"
+        ]
+      }
+    ],
+    "phone": "+919876543210",
+    "whatsapp": "+12025550143",
+    "address": "Thillai Nagar, Trichy",
+    "map_url": "https://www.google.com/maps/search/?api=1&query=Leela%20Rajan%2C%20Thillai%20Nagar%2C%20Trichy"
+  },
+  "roles": [
+    {
+      "title": "Auditor",
+      "id": "main",
+      "profile_type": "PROFESSIONAL",
+      "profession_id": "auditor",
+      "field_ids": [
+        "services",
+        "industries",
+        "consult_modes",
+        "availability"
+      ],
+      "highlights": [
+        "services",
+        "industries"
+      ],
+      "actions": [
+        "save",
+        "call",
+        "whatsapp",
+        "collection",
+        "email",
+        "directions",
+        "share",
+        "qr_download",
+        "website",
+        "review"
+      ],
+      "collection_label": {
+        "en": "The accounting desk",
+        "ta": "கணக்கியல் குறிப்புகள்"
+      }
+    }
+  ],
+  "primary_role_id": "main",
+  "answers": {
+    "services": [
+      "Audit preparation",
+      "Bookkeeping review",
+      "Monthly reports"
+    ],
+    "industries": [
+      "Small businesses"
+    ],
+    "consult_modes": [
+      "Online & in person"
+    ],
+    "availability": [
+      {
+        "days": "Mon – Fri",
+        "time": "10 am – 5 pm",
+        "timezone": "Asia/Kolkata"
+      }
+    ]
+  },
+  "field_meta": {
+    "services": {
+      "input": "list",
+      "label": {
+        "en": "Services",
+        "ta": "சேவைகள்"
+      }
+    },
+    "industries": {
+      "input": "list",
+      "label": {
+        "en": "Industries served",
+        "ta": "வாடிக்கையாளர் துறைகள்"
+      }
+    },
+    "consult_modes": {
+      "input": "list",
+      "label": {
+        "en": "Consultation types",
+        "ta": "ஆலோசனை முறைகள்"
+      }
+    },
+    "availability": {
+      "input": "hours",
+      "label": {
+        "en": "Availability",
+        "ta": "சந்திக்கக்கூடிய நேரம்"
+      }
+    }
+  },
+  "categories": [
+    {
+      "id": "all",
+      "title": "All",
+      "layout": "grid",
+      "item_ids": [
+        "film_01",
+        "film_03",
+        "film_05",
+        "film_07",
+        "film_02",
+        "film_04",
+        "film_06",
+        "film_08"
+      ]
+    },
+    {
+      "id": "audit",
+      "title": "Audit",
+      "layout": "grid",
+      "item_ids": [
+        "film_01",
+        "film_02"
+      ]
+    },
+    {
+      "id": "books",
+      "title": "Books",
+      "layout": "grid",
+      "item_ids": [
+        "film_03",
+        "film_04"
+      ]
+    },
+    {
+      "id": "reports",
+      "title": "Reports",
+      "layout": "grid",
+      "item_ids": [
+        "film_05",
+        "film_06"
+      ]
+    },
+    {
+      "id": "tally",
+      "title": "Tally",
+      "layout": "grid",
+      "item_ids": [
+        "film_07",
+        "film_08"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "film_01",
+      "title": "Auditing financial statements",
+      "kind": "video",
+      "display": "auto",
+      "url": "https://www.youtube.com/watch?v=PTPgWrzPSOI",
+      "description": "YouTube",
+      "facts": [
+        {
+          "label": "Original video",
+          "value": "Audit of Items of Financial Statements Revision | CA Inter Audit | CA Shubham Keswani (AIR 8)"
+        }
+      ],
+      "tags": [
+        "product:001"
+      ]
+    },
+    {
+      "id": "film_02",
+      "title": "Audit revision",
+      "kind": "video",
+      "display": "auto",
+      "url": "https://www.youtube.com/watch?v=AOsY8mjZOj8",
+      "description": "YouTube",
+      "facts": [
+        {
+          "label": "Original video",
+          "value": "Audit of items of financial statements | Full revision | CA Mahamood Shaik"
+        }
+      ],
+      "tags": [
+        "product:005"
+      ]
+    },
+    {
+      "id": "film_03",
+      "title": "Bookkeeping basics",
+      "kind": "video",
+      "display": "auto",
+      "url": "https://www.youtube.com/watch?v=pKpdibyljR4",
+      "description": "YouTube",
+      "facts": [
+        {
+          "label": "Original video",
+          "value": "The BOOKKEEPING BASICS for BEGINNERS"
+        }
+      ],
+      "tags": [
+        "product:002"
+      ]
+    },
+    {
+      "id": "film_04",
+      "title": "Small business books",
+      "kind": "video",
+      "display": "auto",
+      "url": "https://www.youtube.com/watch?v=lDMOfUWypgA",
+      "description": "YouTube",
+      "facts": [
+        {
+          "label": "Original video",
+          "value": "How To Start Bookkeeping For Small Business"
+        }
+      ],
+      "tags": [
+        "product:006"
+      ]
+    },
+    {
+      "id": "film_05",
+      "title": "Company financials",
+      "kind": "video",
+      "display": "auto",
+      "url": "https://www.youtube.com/watch?v=uZMVdB0CKD4",
+      "description": "YouTube",
+      "facts": [
+        {
+          "label": "Original video",
+          "value": "Understanding Company Financials! | How to Read Financial Statements - EXPLAINED! | Warikoo Hindi"
+        }
+      ],
+      "tags": [
+        "product:003"
+      ]
+    },
+    {
+      "id": "film_06",
+      "title": "Reading a balance sheet",
+      "kind": "video",
+      "display": "auto",
+      "url": "https://www.youtube.com/watch?v=NBeWZNNAqlI",
+      "description": "YouTube",
+      "facts": [
+        {
+          "label": "Original video",
+          "value": "How to Read a Balance Sheet? | Fundamental Analysis of Stocks: Ch. 4 | IND Learn"
+        }
+      ],
+      "tags": [
+        "product:007"
+      ]
+    },
+    {
+      "id": "film_07",
+      "title": "Tally Prime with GST",
+      "kind": "video",
+      "display": "auto",
+      "url": "https://www.youtube.com/watch?v=QQUcccxcjn0",
+      "description": "YouTube",
+      "facts": [
+        {
+          "label": "Original video",
+          "value": "Tally Prime 7.0 Full Course With GST | Zero to Hero | Complete Practical Tutorial"
+        }
+      ],
+      "tags": [
+        "product:004"
+      ]
+    },
+    {
+      "id": "film_08",
+      "title": "Tally essentials",
+      "kind": "video",
+      "display": "auto",
+      "url": "https://www.youtube.com/watch?v=J71iOHYy-m8",
+      "description": "YouTube",
+      "facts": [
+        {
+          "label": "Original video",
+          "value": "Tally Tutorial for Beginners to Advance (हिंदी ) - Learn complete Basic Accounting in Tally Prime"
+        }
+      ],
+      "tags": [
+        "product:008"
+      ]
+    }
+  ],
+  "custom_sections": [],
+  "translations": [
+    {
+      "locale": "ta",
+      "path": "/common/name",
+      "text": "லீலா ராஜன்"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/headline",
+      "text": "தணிக்கையாளர்"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/location",
+      "text": "திருச்சி, இந்தியா"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/about",
+      "text": "சிறு தொழில் உரிமையாளர்கள் கணக்குகளை ஒழுங்குபடுத்தவும் ஆவணங்களைச் சரிபார்க்கவும் தணிக்கையின்போது எழும் கேள்விகளுக்குத் தயாராகவும் உதவுகிறேன்."
+    },
+    {
+      "locale": "ta",
+      "path": "/common/languages/0",
+      "text": "தமிழ்"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/languages/1",
+      "text": "ஆங்கிலம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/address",
+      "text": "தில்லை நகர், திருச்சி"
+    },
+    {
+      "locale": "ta",
+      "path": "/roles/0/title",
+      "text": "தணிக்கையாளர்"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/services/0",
+      "text": "தணிக்கைக்குத் தயாராதல்"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/services/1",
+      "text": "கணக்குப் பதிவுகள் சரிபார்ப்பு"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/services/2",
+      "text": "மாத அறிக்கைகள்"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/industries/0",
+      "text": "சிறு தொழில்கள்"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/consult_modes/0",
+      "text": "இணையவழியிலும் நேரிலும்"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/availability/0/days",
+      "text": "திங்கள் – வெள்ளி"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/availability/0/time",
+      "text": "காலை 10 – மாலை 5"
+    },
+    {
+      "locale": "ta",
+      "path": "/categories/0/title",
+      "text": "எல்லாம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/categories/1/title",
+      "text": "தணிக்கை"
+    },
+    {
+      "locale": "ta",
+      "path": "/categories/2/title",
+      "text": "கணக்கு"
+    },
+    {
+      "locale": "ta",
+      "path": "/categories/3/title",
+      "text": "அறிக்கை"
+    },
+    {
+      "locale": "ta",
+      "path": "/categories/4/title",
+      "text": "டேலி"
+    }
+  ],
+  "outbound": {
+    "share_platforms": [
+      "telegram",
+      "snapchat",
+      "x",
+      "threads",
+      "pinterest",
+      "sharechat"
+    ],
+    "allow_unaddressed_preview": true,
+    "card_url": "https://vcard.kallah.in/templates/t006/",
+    "whatsapp_preview": {
+      "enabled": true,
+      "title": "Leela Rajan · Auditor",
+      "description": "I help small business owners organise their books, check supporting records and prepare for the questions that come up during an audit.",
+      "image_url": "https://vcard.kallah.in/templates/t006/share-cover.jpg"
+    },
+    "default_plan": "showcase"
+  },
+  "articles": []
+}

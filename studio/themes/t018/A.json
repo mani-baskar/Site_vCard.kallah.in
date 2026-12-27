@@ -1,0 +1,452 @@
+{
+  "schema_version": "2.2.0",
+  "template_id": "t018",
+  "card_id": "preview_t018",
+  "default_locale": "en",
+  "common": {
+    "name": "Little Grove School",
+    "headline": "School",
+    "location": "Trichy, Tamil Nadu",
+    "about": "We teach through stories, experiments and time outdoors. Our pupils grow vegetables, build models and share what they discover with their class.",
+    "email": "hello@grove.example",
+    "brand_color": "#07328B",
+    "languages": [
+      "Tamil",
+      "English"
+    ],
+    "social_links": [
+      {
+        "id": "instagram",
+        "platform": "instagram",
+        "label": "Instagram",
+        "url": "https://www.instagram.com/",
+        "role_ids": [
+          "main"
+        ]
+      },
+      {
+        "id": "youtube",
+        "platform": "youtube",
+        "label": "YouTube",
+        "url": "https://www.youtube.com/",
+        "role_ids": [
+          "main"
+        ]
+      },
+      {
+        "id": "facebook",
+        "platform": "facebook",
+        "label": "Facebook",
+        "url": "https://www.facebook.com/",
+        "role_ids": [
+          "main"
+        ]
+      },
+      {
+        "id": "linkedin",
+        "platform": "linkedin",
+        "label": "LinkedIn",
+        "url": "https://www.linkedin.com/",
+        "role_ids": [
+          "main"
+        ]
+      }
+    ],
+    "phone": "+919876543210",
+    "whatsapp": "+12025550143",
+    "address": "K.K. Nagar, Trichy",
+    "map_url": "https://maps.example/grove/trichy"
+  },
+  "roles": [
+    {
+      "title": "School",
+      "id": "main",
+      "profile_type": "ORGANIZATION",
+      "profession_id": "school",
+      "field_ids": [
+        "curriculum",
+        "admissions",
+        "facilities",
+        "admissions_url"
+      ],
+      "highlights": [
+        "curriculum",
+        "admissions"
+      ],
+      "actions": [
+        "save",
+        "call",
+        "whatsapp",
+        "collection",
+        "email",
+        "directions",
+        "share",
+        "admissions_url",
+        "qr_download"
+      ],
+      "collection_label": {
+        "en": "Learning together",
+        "ta": "இணைந்து கற்போம்"
+      }
+    }
+  ],
+  "primary_role_id": "main",
+  "answers": {
+    "curriculum": [
+      "Early Years",
+      "Primary",
+      "Middle"
+    ],
+    "facilities": [
+      "Library",
+      "Science lab",
+      "Playground"
+    ],
+    "admissions": "Admissions 2027",
+    "admissions_url": "https://grove.example/admission/enquire"
+  },
+  "field_meta": {
+    "curriculum": {
+      "input": "list",
+      "label": {
+        "en": "Curriculum and grades",
+        "ta": "பாடத்திட்டமும் வகுப்புகளும்"
+      }
+    },
+    "facilities": {
+      "input": "list",
+      "label": {
+        "en": "Facilities",
+        "ta": "வசதிகள்"
+      }
+    },
+    "admissions": {
+      "input": "text",
+      "label": {
+        "en": "Admission information",
+        "ta": "சேர்க்கை விவரம்"
+      }
+    },
+    "admissions_url": {
+      "input": "url",
+      "label": {
+        "en": "Admissions page",
+        "ta": "சேர்க்கைப் பக்கம்"
+      }
+    }
+  },
+  "categories": [
+    {
+      "id": "all",
+      "title": "All",
+      "layout": "grid",
+      "item_ids": [
+        "film_01",
+        "film_03",
+        "film_05",
+        "film_07",
+        "film_02",
+        "film_04",
+        "film_06",
+        "film_08"
+      ]
+    },
+    {
+      "id": "early_years",
+      "title": "Early years",
+      "layout": "grid",
+      "item_ids": [
+        "film_01",
+        "film_02"
+      ]
+    },
+    {
+      "id": "primary",
+      "title": "Primary",
+      "layout": "grid",
+      "item_ids": [
+        "film_03",
+        "film_04"
+      ]
+    },
+    {
+      "id": "stem",
+      "title": "STEM",
+      "layout": "grid",
+      "item_ids": [
+        "film_05",
+        "film_06"
+      ]
+    },
+    {
+      "id": "reading",
+      "title": "Reading",
+      "layout": "grid",
+      "item_ids": [
+        "film_07",
+        "film_08"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "film_01",
+      "title": "Hands-on learning",
+      "kind": "video",
+      "display": "auto",
+      "url": "https://www.youtube.com/watch?v=hc2u48GAqBQ",
+      "description": "YouTube",
+      "facts": [
+        {
+          "label": "Original video",
+          "value": "Hands-on learning activities for toddlers & preschoolers! (Montessori-inspired shelf!)"
+        }
+      ],
+      "tags": [
+        "product:001"
+      ]
+    },
+    {
+      "id": "film_02",
+      "title": "Montessori activities",
+      "kind": "video",
+      "display": "auto",
+      "url": "https://www.youtube.com/watch?v=0ck1AJros1o",
+      "description": "YouTube",
+      "facts": [
+        {
+          "label": "Original video",
+          "value": "Preschool Inspired Montessori Activities June 2017"
+        }
+      ],
+      "tags": [
+        "product:005"
+      ]
+    },
+    {
+      "id": "film_03",
+      "title": "School science",
+      "kind": "video",
+      "display": "auto",
+      "url": "https://www.youtube.com/watch?v=3AQ1vuPLtI0",
+      "description": "YouTube",
+      "facts": [
+        {
+          "label": "Original video",
+          "value": "Science Class Experiment in School | Ellie's Educational Video for Children"
+        }
+      ],
+      "tags": [
+        "product:002"
+      ]
+    },
+    {
+      "id": "film_04",
+      "title": "Beaker experiments",
+      "kind": "video",
+      "display": "auto",
+      "url": "https://www.youtube.com/watch?v=9PUXNNjCapA",
+      "description": "YouTube",
+      "facts": [
+        {
+          "label": "Original video",
+          "value": "Primary Science Experiment for Kids from Beaker Creatures"
+        }
+      ],
+      "tags": [
+        "product:006"
+      ]
+    },
+    {
+      "id": "film_05",
+      "title": "A student STEM project",
+      "kind": "video",
+      "display": "auto",
+      "url": "https://www.youtube.com/watch?v=Y0IJTEFbTbs",
+      "description": "YouTube",
+      "facts": [
+        {
+          "label": "Original video",
+          "value": "Woodbridge Middle School students use STEM knowledge to build roller coasters"
+        }
+      ],
+      "tags": [
+        "product:003"
+      ]
+    },
+    {
+      "id": "film_06",
+      "title": "Middle school STEM",
+      "kind": "video",
+      "display": "auto",
+      "url": "https://www.youtube.com/watch?v=4vudBh01iBw",
+      "description": "YouTube",
+      "facts": [
+        {
+          "label": "Original video",
+          "value": "Middle School STEM Education Program Highlights"
+        }
+      ],
+      "tags": [
+        "product:007"
+      ]
+    },
+    {
+      "id": "film_07",
+      "title": "Reading aloud",
+      "kind": "video",
+      "display": "auto",
+      "url": "https://www.youtube.com/watch?v=8jejHynQPjI",
+      "description": "YouTube",
+      "facts": [
+        {
+          "label": "Original video",
+          "value": "Read Alouds in the Classroom // 3 tips for holding a read aloud in the classroom in first grade"
+        }
+      ],
+      "tags": [
+        "product:004"
+      ]
+    },
+    {
+      "id": "film_08",
+      "title": "Building better readers",
+      "kind": "video",
+      "display": "auto",
+      "url": "https://www.youtube.com/watch?v=UbZyJu3Xftw",
+      "description": "YouTube",
+      "facts": [
+        {
+          "label": "Original video",
+          "value": "Building Better Readers with Scaffolded Read Alouds"
+        }
+      ],
+      "tags": [
+        "product:008"
+      ]
+    }
+  ],
+  "custom_sections": [],
+  "translations": [
+    {
+      "locale": "ta",
+      "path": "/common/name",
+      "text": "லிட்டில் க்ரோவ் பள்ளி"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/headline",
+      "text": "பள்ளி"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/location",
+      "text": "திருச்சி, தமிழ்நாடு"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/about",
+      "text": "கதைகள், சோதனைகள், வெளிப்புறச் செயல்பாடுகள் மூலம் கற்பிக்கிறோம். மாணவர்கள் காய்கறிகளை வளர்த்து, மாதிரிகளை உருவாக்கி, கண்டறிந்தவற்றை வகுப்பில் பகிர்கிறார்கள்."
+    },
+    {
+      "locale": "ta",
+      "path": "/common/languages/0",
+      "text": "தமிழ்"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/languages/1",
+      "text": "ஆங்கிலம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/address",
+      "text": "கே.கே. நகர், திருச்சி"
+    },
+    {
+      "locale": "ta",
+      "path": "/roles/0/title",
+      "text": "பள்ளி"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/curriculum/0",
+      "text": "மழலையர்"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/curriculum/1",
+      "text": "தொடக்கநிலை"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/curriculum/2",
+      "text": "நடுநிலை"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/facilities/0",
+      "text": "நூலகம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/facilities/1",
+      "text": "அறிவியல் ஆய்வகம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/facilities/2",
+      "text": "விளையாட்டு மைதானம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/admissions",
+      "text": "மாணவர் சேர்க்கை 2027"
+    },
+    {
+      "locale": "ta",
+      "path": "/categories/0/title",
+      "text": "எல்லாம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/categories/1/title",
+      "text": "மழலையர்"
+    },
+    {
+      "locale": "ta",
+      "path": "/categories/2/title",
+      "text": "தொடக்கம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/categories/3/title",
+      "text": "அறிவியல்"
+    },
+    {
+      "locale": "ta",
+      "path": "/categories/4/title",
+      "text": "வாசிப்பு"
+    }
+  ],
+  "outbound": {
+    "share_platforms": [
+      "telegram",
+      "snapchat",
+      "x",
+      "threads",
+      "pinterest",
+      "sharechat"
+    ],
+    "allow_unaddressed_preview": true,
+    "card_url": "https://vcard.kallah.in/templates/t018/",
+    "whatsapp_preview": {
+      "enabled": true,
+      "title": "Little Grove School · School",
+      "description": "We teach through stories, experiments and time outdoors. Our pupils grow vegetables, build models and share what they discover with their class.",
+      "image_url": "https://vcard.kallah.in/templates/t018/share-cover.jpg"
+    },
+    "default_plan": "showcase"
+  },
+  "articles": []
+}

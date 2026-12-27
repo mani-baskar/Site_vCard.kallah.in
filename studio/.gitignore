@@ -1,0 +1,15 @@
+config.json
+front.key
+*.csv
+*.zip
+*.pem
+*.key
+*.db
+*.sql
+*.log
+.env*
+__pycache__/
+post-cache/
+assets/
+out/
+before/

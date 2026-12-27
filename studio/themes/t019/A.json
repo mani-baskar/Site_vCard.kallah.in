@@ -1,0 +1,484 @@
+{
+  "schema_version": "2.2.0",
+  "template_id": "t019",
+  "card_id": "preview_t019",
+  "default_locale": "en",
+  "common": {
+    "name": "Semmalar Temple",
+    "headline": "Temple",
+    "location": "Trichy, Tamil Nadu",
+    "about": "Our temple courtyard welcomes visitors for daily worship, seasonal festivals and quiet walks through the carved stone corridors.",
+    "email": "hello@semmalar.example",
+    "brand_color": "#6C121F",
+    "languages": [
+      "Tamil",
+      "English"
+    ],
+    "social_links": [
+      {
+        "id": "facebook",
+        "platform": "facebook",
+        "label": "Facebook",
+        "url": "https://www.facebook.com/",
+        "role_ids": [
+          "main"
+        ]
+      },
+      {
+        "id": "instagram",
+        "platform": "instagram",
+        "label": "Instagram",
+        "url": "https://www.instagram.com/",
+        "role_ids": [
+          "main"
+        ]
+      },
+      {
+        "id": "youtube",
+        "platform": "youtube",
+        "label": "YouTube",
+        "url": "https://www.youtube.com/",
+        "role_ids": [
+          "main"
+        ]
+      },
+      {
+        "id": "whatsapp_channel",
+        "platform": "whatsapp_channel",
+        "label": "WhatsApp",
+        "url": "https://www.whatsapp.com/channels/",
+        "role_ids": [
+          "main"
+        ]
+      }
+    ],
+    "phone": "+919876543210",
+    "whatsapp": "+12025550143",
+    "address": "Srirangam, Trichy",
+    "map_url": "https://maps.example/semmalar/trichy"
+  },
+  "roles": [
+    {
+      "title": "Temple",
+      "id": "main",
+      "profile_type": "ORGANIZATION",
+      "profession_id": "religious_institution",
+      "field_ids": [
+        "visiting",
+        "events"
+      ],
+      "highlights": [
+        "visiting",
+        "events"
+      ],
+      "actions": [
+        "save",
+        "call",
+        "whatsapp",
+        "collection",
+        "email",
+        "directions",
+        "share",
+        "qr_download"
+      ],
+      "collection_label": {
+        "en": "Temple heritage",
+        "ta": "கோயில் மரபு"
+      }
+    }
+  ],
+  "primary_role_id": "main",
+  "answers": {
+    "visiting": [
+      {
+        "days": "Morning",
+        "time": "6:00 – 11:30 am",
+        "timezone": "Asia/Kolkata"
+      },
+      {
+        "days": "Evening",
+        "time": "4:30 – 8:30 pm",
+        "timezone": "Asia/Kolkata"
+      }
+    ],
+    "events": [
+      {
+        "label": "Evening of lamps",
+        "value": "22 Jan · 6:00 pm"
+      },
+      {
+        "label": "Veena recital",
+        "value": "29 Jan · 6:00 pm"
+      },
+      {
+        "label": "Pillar walk",
+        "value": "7 Feb · 8:00 am"
+      }
+    ]
+  },
+  "field_meta": {
+    "visiting": {
+      "input": "hours",
+      "label": {
+        "en": "Visiting hours",
+        "ta": "பார்வையாளர் நேரம்"
+      }
+    },
+    "events": {
+      "input": "rows",
+      "label": {
+        "en": "Public events and dates",
+        "ta": "பொது நிகழ்ச்சிகளும் தேதிகளும்"
+      }
+    }
+  },
+  "categories": [
+    {
+      "id": "all",
+      "title": "All",
+      "layout": "grid",
+      "item_ids": [
+        "film_01",
+        "film_03",
+        "film_05",
+        "film_07",
+        "film_02",
+        "film_04",
+        "film_06",
+        "film_08"
+      ]
+    },
+    {
+      "id": "srirangam",
+      "title": "Srirangam",
+      "layout": "grid",
+      "item_ids": [
+        "film_01",
+        "film_02"
+      ]
+    },
+    {
+      "id": "thanjavur",
+      "title": "Thanjavur",
+      "layout": "grid",
+      "item_ids": [
+        "film_03",
+        "film_04"
+      ]
+    },
+    {
+      "id": "chola_art",
+      "title": "Chola art",
+      "layout": "grid",
+      "item_ids": [
+        "film_05",
+        "film_06"
+      ]
+    },
+    {
+      "id": "shore_temple",
+      "title": "Shore temple",
+      "layout": "grid",
+      "item_ids": [
+        "film_07",
+        "film_08"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "film_01",
+      "title": "Srirangam temple tour",
+      "kind": "video",
+      "display": "auto",
+      "url": "https://www.youtube.com/watch?v=W9IheC2Ey2k",
+      "description": "YouTube",
+      "facts": [
+        {
+          "label": "Original video",
+          "value": "Sri Ranganatha Swamy Temple Srirangam | Full Temple Tour & Inside Darshan | Trichy Vlog"
+        }
+      ],
+      "tags": [
+        "product:001"
+      ]
+    },
+    {
+      "id": "film_02",
+      "title": "A visit to Srirangam",
+      "kind": "video",
+      "display": "auto",
+      "url": "https://www.youtube.com/watch?v=E7MKIijkjkg",
+      "description": "YouTube",
+      "facts": [
+        {
+          "label": "Original video",
+          "value": "EP-8 Trichy to Madurai ,Srirangam temple near Trichy, Places to eat in Srirangam, Tiruchirappalli"
+        }
+      ],
+      "tags": [
+        "product:005"
+      ]
+    },
+    {
+      "id": "film_03",
+      "title": "Brihadeeswarar Temple",
+      "kind": "video",
+      "display": "auto",
+      "url": "https://www.youtube.com/watch?v=70Rm7Fm_EtI",
+      "description": "YouTube",
+      "facts": [
+        {
+          "label": "Original video",
+          "value": "Thanjavur Brihadeeswara Temple | Sadhguru"
+        }
+      ],
+      "tags": [
+        "product:002"
+      ]
+    },
+    {
+      "id": "film_04",
+      "title": "Thanjavur through time",
+      "kind": "video",
+      "display": "auto",
+      "url": "https://www.youtube.com/watch?v=GqxEp_94nB4",
+      "description": "YouTube",
+      "facts": [
+        {
+          "label": "Original video",
+          "value": "Thanjavur - The Treasure of Time | Take A Break | Episode 13"
+        }
+      ],
+      "tags": [
+        "product:006"
+      ]
+    },
+    {
+      "id": "film_05",
+      "title": "Temples of India",
+      "kind": "video",
+      "display": "auto",
+      "url": "https://www.youtube.com/watch?v=EY5jCYsd2js",
+      "description": "YouTube",
+      "facts": [
+        {
+          "label": "Original video",
+          "value": "Brihadeshwara Temple | Documentary | Temples Of India"
+        }
+      ],
+      "tags": [
+        "product:003"
+      ]
+    },
+    {
+      "id": "film_06",
+      "title": "Chola architecture",
+      "kind": "video",
+      "display": "auto",
+      "url": "https://www.youtube.com/watch?v=rlNw1j48ukY",
+      "description": "YouTube",
+      "facts": [
+        {
+          "label": "Original video",
+          "value": "Chola Art and Architecture || Sculpture || Painting || Literature || History Optional and History GS"
+        }
+      ],
+      "tags": [
+        "product:007"
+      ]
+    },
+    {
+      "id": "film_07",
+      "title": "Mahabalipuram rock carvings",
+      "kind": "video",
+      "display": "auto",
+      "url": "https://www.youtube.com/watch?v=4e5s8ibY5R8",
+      "description": "YouTube",
+      "facts": [
+        {
+          "label": "Original video",
+          "value": "Mahabalipuram, India🇮🇳 Ancient Temples and Rock Carvings Over 1300 Years Old (4K HDR)"
+        }
+      ],
+      "tags": [
+        "product:004"
+      ]
+    },
+    {
+      "id": "film_08",
+      "title": "The Shore Temple",
+      "kind": "video",
+      "display": "auto",
+      "url": "https://www.youtube.com/watch?v=0e9YmChTepo",
+      "description": "YouTube",
+      "facts": [
+        {
+          "label": "Original video",
+          "value": "Must-Visit UNESCO World Heritage Site in Tamil Nadu | Mamallapuram Shore Temple - TAMIL NADU TOURISM"
+        }
+      ],
+      "tags": [
+        "product:008"
+      ]
+    }
+  ],
+  "custom_sections": [
+    {
+      "id": "visit",
+      "heading": "Plan your visit",
+      "text": "Srirangam, Trichy",
+      "layout": "article",
+      "role_ids": [
+        "main"
+      ]
+    }
+  ],
+  "translations": [
+    {
+      "locale": "ta",
+      "path": "/common/name",
+      "text": "செம்மலர் கோயில்"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/headline",
+      "text": "திருக்கோயில்"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/location",
+      "text": "திருச்சி, தமிழ்நாடு"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/about",
+      "text": "தினசரி வழிபாட்டுக்கும் திருவிழாக்களுக்கும் சிற்பங்கள் நிறைந்த கல் மண்டபங்களில் அமைதியாக வலம் வரவும் அனைவரையும் வரவேற்கிறோம்."
+    },
+    {
+      "locale": "ta",
+      "path": "/common/languages/0",
+      "text": "தமிழ்"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/languages/1",
+      "text": "ஆங்கிலம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/address",
+      "text": "ஸ்ரீரங்கம், திருச்சி"
+    },
+    {
+      "locale": "ta",
+      "path": "/roles/0/title",
+      "text": "திருக்கோயில்"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/visiting/0/days",
+      "text": "காலை"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/visiting/0/time",
+      "text": "காலை 6:00 – 11:30"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/visiting/1/days",
+      "text": "மாலை"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/visiting/1/time",
+      "text": "மாலை 4:30 – இரவு 8:30"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/events/0/label",
+      "text": "தீபத் திருநாள்"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/events/0/value",
+      "text": "ஜனவரி 22 · மாலை 6"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/events/1/label",
+      "text": "வீணைக் கச்சேரி"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/events/1/value",
+      "text": "ஜனவரி 29 · மாலை 6"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/events/2/label",
+      "text": "தூண் சிற்ப உலா"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/events/2/value",
+      "text": "பிப்ரவரி 7 · காலை 8"
+    },
+    {
+      "locale": "ta",
+      "path": "/custom_sections/0/heading",
+      "text": "வருகையைத் திட்டமிடுங்கள்"
+    },
+    {
+      "locale": "ta",
+      "path": "/custom_sections/0/text",
+      "text": "ஸ்ரீரங்கம், திருச்சி"
+    },
+    {
+      "locale": "ta",
+      "path": "/categories/0/title",
+      "text": "எல்லாம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/categories/1/title",
+      "text": "ஸ்ரீரங்கம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/categories/2/title",
+      "text": "தஞ்சை"
+    },
+    {
+      "locale": "ta",
+      "path": "/categories/3/title",
+      "text": "சோழக் கலை"
+    },
+    {
+      "locale": "ta",
+      "path": "/categories/4/title",
+      "text": "கடற்கரை"
+    }
+  ],
+  "outbound": {
+    "share_platforms": [
+      "telegram",
+      "snapchat",
+      "x",
+      "threads",
+      "pinterest",
+      "sharechat"
+    ],
+    "allow_unaddressed_preview": true,
+    "card_url": "https://vcard.kallah.in/templates/t019/",
+    "whatsapp_preview": {
+      "enabled": true,
+      "title": "Semmalar Temple · Temple",
+      "description": "Our temple courtyard welcomes visitors for daily worship, seasonal festivals and quiet walks through the carved stone corridors.",
+      "image_url": "https://vcard.kallah.in/templates/t019/share-cover.jpg"
+    },
+    "default_plan": "showcase"
+  },
+  "articles": []
+}

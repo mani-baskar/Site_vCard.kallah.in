@@ -1,0 +1,454 @@
+{
+  "schema_version": "2.2.0",
+  "template_id": "t005",
+  "card_id": "preview_t005",
+  "default_locale": "en",
+  "common": {
+    "name": "Aaram Fine Jewels",
+    "headline": "Jewellery showroom",
+    "location": "Trichy, Tamil Nadu",
+    "about": "In our Trichy atelier, we pair traditional Tamil goldwork with coloured stones, from everyday studs to bridal pieces made to order.",
+    "email": "hello@aaram.example",
+    "brand_color": "#500C32",
+    "languages": [
+      "Tamil",
+      "English"
+    ],
+    "social_links": [
+      {
+        "id": "instagram",
+        "platform": "instagram",
+        "label": "Instagram",
+        "url": "https://www.instagram.com/",
+        "role_ids": [
+          "main"
+        ]
+      },
+      {
+        "id": "youtube",
+        "platform": "youtube",
+        "label": "YouTube",
+        "url": "https://www.youtube.com/",
+        "role_ids": [
+          "main"
+        ]
+      },
+      {
+        "id": "facebook",
+        "platform": "facebook",
+        "label": "Facebook",
+        "url": "https://www.facebook.com/",
+        "role_ids": [
+          "main"
+        ]
+      },
+      {
+        "id": "pinterest",
+        "platform": "pinterest",
+        "label": "Pinterest",
+        "url": "https://www.pinterest.com/",
+        "role_ids": [
+          "main"
+        ]
+      }
+    ],
+    "phone": "+919876543210",
+    "whatsapp": "+12025550143",
+    "address": "Thillai Nagar, Trichy",
+    "map_url": "https://www.google.com/maps/search/?api=1&query=Aaram%20Fine%20Jewels%2C%20Thillai%20Nagar%2C%20Trichy",
+    "hours": [
+      {
+        "days": "Mon – Sat",
+        "time": "10 am – 8 pm",
+        "timezone": "Asia/Kolkata"
+      }
+    ]
+  },
+  "roles": [
+    {
+      "title": "Jewellery showroom",
+      "id": "main",
+      "profile_type": "BUSINESS",
+      "profession_id": "business_owner",
+      "field_ids": [
+        "offerings",
+        "services"
+      ],
+      "highlights": [
+        "offerings",
+        "services"
+      ],
+      "actions": [
+        "save",
+        "call",
+        "whatsapp",
+        "collection",
+        "email",
+        "directions",
+        "share",
+        "qr_download",
+        "website",
+        "review"
+      ],
+      "collection_label": {
+        "en": "The jewellery edit",
+        "ta": "நகைத் தொகுப்பு"
+      }
+    }
+  ],
+  "primary_role_id": "main",
+  "answers": {
+    "offerings": [
+      "Earrings",
+      "Bangles",
+      "Rings"
+    ],
+    "services": [
+      "Custom designs",
+      "Private fittings"
+    ]
+  },
+  "field_meta": {
+    "offerings": {
+      "input": "list",
+      "label": {
+        "en": "Main offerings",
+        "ta": "முக்கிய தயாரிப்புகள் அல்லது சேவைகள்"
+      }
+    },
+    "services": {
+      "input": "list",
+      "label": {
+        "en": "Services",
+        "ta": "சேவைகள்"
+      }
+    }
+  },
+  "categories": [
+    {
+      "id": "all",
+      "title": "All",
+      "layout": "grid",
+      "item_ids": [
+        "film_01",
+        "film_03",
+        "film_05",
+        "film_07",
+        "film_02",
+        "film_04",
+        "film_06",
+        "film_08",
+        "story_01"
+      ]
+    },
+    {
+      "id": "earrings",
+      "title": "Earrings",
+      "layout": "grid",
+      "item_ids": [
+        "film_01",
+        "film_02",
+        "story_01"
+      ]
+    },
+    {
+      "id": "bangles",
+      "title": "Bangles",
+      "layout": "grid",
+      "item_ids": [
+        "film_03",
+        "film_04"
+      ]
+    },
+    {
+      "id": "rings",
+      "title": "Rings",
+      "layout": "grid",
+      "item_ids": [
+        "film_05",
+        "film_06"
+      ]
+    },
+    {
+      "id": "craft",
+      "title": "Craft",
+      "layout": "grid",
+      "item_ids": [
+        "film_07",
+        "film_08"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "film_01",
+      "title": "Gold jhumkas",
+      "kind": "video",
+      "display": "auto",
+      "url": "https://www.youtube.com/watch?v=zD9kEHWjyTo",
+      "description": "YouTube",
+      "facts": [
+        {
+          "label": "Original video",
+          "value": "Jhumka design gold |Gold jhumka designs with weight and price 2022"
+        }
+      ],
+      "tags": [
+        "product:001"
+      ]
+    },
+    {
+      "id": "film_02",
+      "title": "Jhumka designs",
+      "kind": "video",
+      "display": "auto",
+      "url": "https://www.youtube.com/watch?v=272Io0x8jGk",
+      "description": "YouTube",
+      "facts": [
+        {
+          "label": "Original video",
+          "value": "Gold Jhumka designs with price | Gold earring designs with weight & price"
+        }
+      ],
+      "tags": [
+        "product:005"
+      ]
+    },
+    {
+      "id": "film_03",
+      "title": "Gold & pearl pairings",
+      "kind": "video",
+      "display": "auto",
+      "url": "https://www.youtube.com/watch?v=j36zEPovq0Q",
+      "description": "YouTube",
+      "facts": [
+        {
+          "label": "Original video",
+          "value": "Universal Gold Bangles & Pearl Mala | Miriyam Cut, Kasu Bangles & Chandbali Locket Designs"
+        }
+      ],
+      "tags": [
+        "product:002"
+      ]
+    },
+    {
+      "id": "film_04",
+      "title": "Everyday bangles",
+      "kind": "video",
+      "display": "auto",
+      "url": "https://www.youtube.com/watch?v=OV4u_PdeA3s",
+      "description": "YouTube",
+      "facts": [
+        {
+          "label": "Original video",
+          "value": "21kt Daily wear Gold Bangles South Indian Designs || Beautiful Gold Bangles Collection"
+        }
+      ],
+      "tags": [
+        "product:006"
+      ]
+    },
+    {
+      "id": "film_05",
+      "title": "Solitaire rings",
+      "kind": "video",
+      "display": "auto",
+      "url": "https://www.youtube.com/watch?v=cIrZAs0Ehro",
+      "description": "YouTube",
+      "facts": [
+        {
+          "label": "Original video",
+          "value": "Tanishq Solitaire rings 💍 | Solitaire diamond 💎 rings | Diamond ring designs 💍😍"
+        }
+      ],
+      "tags": [
+        "product:003"
+      ]
+    },
+    {
+      "id": "film_06",
+      "title": "Diamond ring designs",
+      "kind": "video",
+      "display": "auto",
+      "url": "https://www.youtube.com/watch?v=IJnsmhdV0f0",
+      "description": "YouTube",
+      "facts": [
+        {
+          "label": "Original video",
+          "value": "Omg best solitaire diamond ring designs with price solitaire jewellery from Malabar gold & diamonds"
+        }
+      ],
+      "tags": [
+        "product:007"
+      ]
+    },
+    {
+      "id": "film_07",
+      "title": "Traditional gold work",
+      "kind": "video",
+      "display": "auto",
+      "url": "https://www.youtube.com/watch?v=zbJVeNaWUFM",
+      "description": "YouTube",
+      "facts": [
+        {
+          "label": "Original video",
+          "value": "Making Traditional 24k Gold Bangles! Indian Jewelry | Gold Jewelry Making | How it’s made | 4K Video"
+        }
+      ],
+      "tags": [
+        "product:004"
+      ]
+    },
+    {
+      "id": "film_08",
+      "title": "Making gold bangles",
+      "kind": "video",
+      "display": "auto",
+      "url": "https://www.youtube.com/watch?v=hTDnMcR9uuQ",
+      "description": "YouTube",
+      "facts": [
+        {
+          "label": "Original video",
+          "value": "24K Gold Bangles Making | How it's made | Gold Jewellery Making - Gold Smith Jack"
+        }
+      ],
+      "tags": [
+        "product:008"
+      ]
+    },
+    {
+      "id": "story_01",
+      "title": "The history of jhumkas",
+      "kind": "post",
+      "display": "auto",
+      "url": "https://www.linkedin.com/posts/jaina-jewellers_evolutionofjewellery-jhumkaheritage-jewellerydesignstory-activity-7494313081762697216-VjDC",
+      "description": "Jaina Jewellers",
+      "tags": [
+        "product:009"
+      ]
+    }
+  ],
+  "custom_sections": [],
+  "translations": [
+    {
+      "locale": "ta",
+      "path": "/common/name",
+      "text": "ஆரம் ஃபைன் ஜுவல்ஸ்"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/headline",
+      "text": "நகை மாளிகை"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/location",
+      "text": "திருச்சி, தமிழ்நாடு"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/about",
+      "text": "திருச்சியில் எங்களது பட்டறையில் பாரம்பரியத் தங்க வேலைப்பாடுகளுடன் வண்ணக் கற்களை இணைத்து, தோடு முதல் மணப்பெண் நகைகள் வரை விருப்பப்படி வடிவமைக்கிறோம்."
+    },
+    {
+      "locale": "ta",
+      "path": "/common/languages/0",
+      "text": "தமிழ்"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/languages/1",
+      "text": "ஆங்கிலம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/address",
+      "text": "தில்லை நகர், திருச்சி"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/hours/0/days",
+      "text": "திங்கள் – சனி"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/hours/0/time",
+      "text": "காலை 10 – இரவு 8"
+    },
+    {
+      "locale": "ta",
+      "path": "/roles/0/title",
+      "text": "நகை மாளிகை"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/offerings/0",
+      "text": "காதணிகள்"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/offerings/1",
+      "text": "வளையல்கள்"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/offerings/2",
+      "text": "மோதிரங்கள்"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/services/0",
+      "text": "விருப்ப வடிவமைப்புகள்"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/services/1",
+      "text": "தனிப்பட்ட சந்திப்புகள்"
+    },
+    {
+      "locale": "ta",
+      "path": "/categories/0/title",
+      "text": "எல்லாம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/categories/1/title",
+      "text": "கம்மல்"
+    },
+    {
+      "locale": "ta",
+      "path": "/categories/2/title",
+      "text": "வளையல்"
+    },
+    {
+      "locale": "ta",
+      "path": "/categories/3/title",
+      "text": "மோதிரம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/categories/4/title",
+      "text": "கைவினை"
+    }
+  ],
+  "outbound": {
+    "share_platforms": [
+      "telegram",
+      "snapchat",
+      "x",
+      "threads",
+      "pinterest",
+      "sharechat"
+    ],
+    "allow_unaddressed_preview": true,
+    "card_url": "https://vcard.kallah.in/templates/t005/",
+    "whatsapp_preview": {
+      "enabled": true,
+      "title": "Aaram Fine Jewels · Jewellery showroom",
+      "description": "In our Trichy atelier, we pair traditional Tamil goldwork with coloured stones, from everyday studs to bridal pieces made to order.",
+      "image_url": "https://vcard.kallah.in/templates/t005/share-cover.jpg"
+    },
+    "default_plan": "business"
+  },
+  "articles": []
+}

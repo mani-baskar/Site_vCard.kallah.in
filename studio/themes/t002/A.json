@@ -1,0 +1,2211 @@
+{
+  "schema_version": "2.2.0",
+  "template_id": "t002",
+  "card_id": "preview_t002",
+  "default_locale": "en",
+  "common": {
+    "name": "Kaveri Crumb",
+    "headline": "Artisan Bakery",
+    "about": "We fold butter into pastry each morning and brew strong filter coffee for the cake that made our little Trichy bakery a neighbourhood favourite.",
+    "location": "Thillai Nagar, Trichy",
+    "address": "Thillai Nagar, Trichy",
+    "languages": [
+      "Tamil",
+      "English"
+    ],
+    "phone": "+919876543210",
+    "whatsapp": "+12025550143",
+    "email": "hello@kavericrumb.example",
+    "map_url": "https://www.google.com/maps/search/?api=1&query=Kaveri%20Crumb%2C%20Thillai%20Nagar%2C%20Trichy",
+    "hours": [
+      {
+        "days": "Mon–Sat",
+        "time": "8 am–8 pm",
+        "timezone": "Asia/Kolkata"
+      }
+    ],
+    "social_links": [
+      {
+        "id": "instagram",
+        "platform": "instagram",
+        "label": "Instagram",
+        "url": "https://www.instagram.com/"
+      },
+      {
+        "id": "facebook",
+        "platform": "facebook",
+        "label": "Facebook",
+        "url": "https://www.facebook.com/"
+      },
+      {
+        "id": "youtube",
+        "platform": "youtube",
+        "label": "YouTube",
+        "url": "https://www.youtube.com/"
+      },
+      {
+        "id": "pinterest",
+        "platform": "pinterest",
+        "label": "Pinterest",
+        "url": "https://www.pinterest.com/"
+      }
+    ],
+    "profile_alt": "Orange croissant emblem with rising sun rays",
+    "banner_alt": "Golden croissants and a brass tumbler of filter coffee on a deep teal table."
+  },
+  "roles": [
+    {
+      "title": "Artisan Bakery",
+      "id": "main",
+      "profile_type": "BUSINESS",
+      "profession_id": "bakery",
+      "field_ids": [
+        "flavours",
+        "order_lead",
+        "customization",
+        "delivery"
+      ],
+      "highlights": [
+        "flavours",
+        "order_lead"
+      ],
+      "actions": [
+        "save",
+        "call",
+        "whatsapp",
+        "collection",
+        "directions",
+        "email",
+        "share",
+        "qr_download",
+        "website",
+        "review"
+      ],
+      "collection_label": {
+        "en": "From the Oven",
+        "ta": "அடுப்பிலிருந்து சுடச்சுட"
+      }
+    }
+  ],
+  "primary_role_id": "main",
+  "answers": {
+    "flavours": [
+      "Filter coffee and caramel",
+      "Coconut and cardamom",
+      "Potato and peas"
+    ],
+    "order_lead": "24h for custom cakes",
+    "customization": [
+      "Cake message",
+      "Cake size"
+    ],
+    "delivery": "Store pickup"
+  },
+  "field_meta": {
+    "flavours": {
+      "input": "list",
+      "label": {
+        "en": "Flavours or varieties",
+        "ta": "சுவைகள் அல்லது வகைகள்"
+      }
+    },
+    "order_lead": {
+      "input": "text",
+      "label": {
+        "en": "Advance order time",
+        "ta": "முன்பதிவுக்கான அவகாசம்"
+      }
+    },
+    "customization": {
+      "input": "list",
+      "label": {
+        "en": "Custom options",
+        "ta": "விருப்பத்திற்கேற்ற மாற்றங்கள்"
+      }
+    },
+    "delivery": {
+      "input": "text",
+      "label": {
+        "en": "Delivery or pickup",
+        "ta": "விநியோகம் அல்லது நேரடி பெறுதல்"
+      }
+    }
+  },
+  "categories": [
+    {
+      "id": "all",
+      "title": "All",
+      "layout": "grid",
+      "item_ids": [
+        "fudge",
+        "baklava",
+        "croissant",
+        "rolls",
+        "lemon",
+        "banana",
+        "almond_buns",
+        "marble",
+        "egg_puffs",
+        "apple_rose",
+        "tiramisu",
+        "suisse",
+        "curry_bun",
+        "chips",
+        "apple",
+        "double_choc",
+        "coffee_crumb",
+        "cream",
+        "cookie_cake",
+        "mini",
+        "tart",
+        "chip_cake",
+        "wheat",
+        "puff",
+        "velvet"
+      ]
+    },
+    {
+      "id": "cakes",
+      "title": "Cakes",
+      "layout": "grid",
+      "item_ids": [
+        "fudge",
+        "banana",
+        "marble",
+        "tiramisu",
+        "coffee_crumb",
+        "chip_cake",
+        "velvet"
+      ]
+    },
+    {
+      "id": "buns",
+      "title": "Buns",
+      "layout": "grid",
+      "item_ids": [
+        "almond_buns",
+        "rolls",
+        "curry_bun",
+        "cream"
+      ]
+    },
+    {
+      "id": "pastry",
+      "title": "Pastries",
+      "layout": "grid",
+      "item_ids": [
+        "baklava",
+        "apple_rose",
+        "egg_puffs",
+        "suisse",
+        "croissant",
+        "mini",
+        "tart",
+        "apple",
+        "puff"
+      ]
+    },
+    {
+      "id": "cookies",
+      "title": "Cookies",
+      "layout": "grid",
+      "item_ids": [
+        "double_choc",
+        "lemon",
+        "chips",
+        "cookie_cake",
+        "wheat"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "almond_buns",
+      "title": "Almond Buns",
+      "kind": "reel",
+      "display": "auto",
+      "url": "https://www.instagram.com/reel/DA3n5IevyUs/",
+      "description": "Arina Kysh",
+      "tags": [
+        "product:007"
+      ],
+      "facts": [
+        {
+          "label": "Our bake",
+          "value": "Pillowy buns with almond cream and a toasted, flaked almond top."
+        },
+        {
+          "label": "Pack",
+          "value": "Box of 2 or 4"
+        },
+        {
+          "label": "Options",
+          "value": "Plain or vanilla glaze"
+        },
+        {
+          "label": "Pickup",
+          "value": "Thillai Nagar, Trichy"
+        }
+      ]
+    },
+    {
+      "id": "fudge",
+      "title": "Strawberry Fudge Cake",
+      "kind": "reel",
+      "display": "auto",
+      "url": "https://www.instagram.com/reel/DT0X1tEAUsR/",
+      "description": "Soundarya Kakar",
+      "tags": [
+        "product:001"
+      ],
+      "facts": [
+        {
+          "label": "Our bake",
+          "value": "Layers of dark chocolate fudge and soft sponge, finished with fresh strawberries."
+        },
+        {
+          "label": "Size",
+          "value": "500 g or 1 kg"
+        },
+        {
+          "label": "Options",
+          "value": "Cake message and extra berries"
+        },
+        {
+          "label": "Custom orders",
+          "value": "24 hours ahead"
+        }
+      ]
+    },
+    {
+      "id": "baklava",
+      "title": "Baklava Croissant",
+      "kind": "post",
+      "display": "auto",
+      "url": "https://www.linkedin.com/posts/kokila-mullegama-7841b71a8_viennoiseries-croissant-pastries-activity-7184854893604577280-aVel",
+      "description": "Kokila Mullegama",
+      "tags": [
+        "product:002"
+      ],
+      "facts": [
+        {
+          "label": "Our bake",
+          "value": "Crisp croissant layers wrap a pistachio filling with a light drizzle of honey."
+        },
+        {
+          "label": "Pack",
+          "value": "Box of 2 or 4"
+        },
+        {
+          "label": "Options",
+          "value": "Pistachio or mixed nuts"
+        },
+        {
+          "label": "Pickup",
+          "value": "Thillai Nagar, Trichy"
+        }
+      ]
+    },
+    {
+      "id": "rolls",
+      "title": "Cinnamon Rolls",
+      "kind": "video",
+      "display": "auto",
+      "url": "https://www.youtube.com/watch?v=UsI5U9WBMyU",
+      "description": "Preppy Kitchen",
+      "tags": [
+        "product:004"
+      ],
+      "facts": [
+        {
+          "label": "Our bake",
+          "value": "Soft rolls with a swirl of cinnamon sugar and a ribbon of vanilla icing."
+        },
+        {
+          "label": "Pack",
+          "value": "Box of 4 or 6"
+        },
+        {
+          "label": "Options",
+          "value": "Vanilla glaze or cream cheese"
+        },
+        {
+          "label": "Pickup",
+          "value": "Thillai Nagar, Trichy"
+        }
+      ]
+    },
+    {
+      "id": "double_choc",
+      "title": "Double Chocolate Cookies",
+      "kind": "reel",
+      "display": "auto",
+      "url": "https://www.instagram.com/reel/DQbx9HIAZsc/",
+      "description": "Soundarya Kakar",
+      "tags": [
+        "product:016"
+      ],
+      "facts": [
+        {
+          "label": "Our bake",
+          "value": "A deep cocoa cookie with a soft centre and melted chocolate chunks."
+        },
+        {
+          "label": "Pack",
+          "value": "6 or 12 cookies"
+        },
+        {
+          "label": "Options",
+          "value": "Classic or sea salt finish"
+        },
+        {
+          "label": "Pickup",
+          "value": "Thillai Nagar, Trichy"
+        }
+      ]
+    },
+    {
+      "id": "banana",
+      "title": "Chocolate Banana Bread",
+      "kind": "video",
+      "display": "auto",
+      "url": "https://www.facebook.com/BunsInMyOven/videos/10154766238058456/",
+      "description": "Buns in My Oven",
+      "tags": [
+        "product:006"
+      ],
+      "facts": [
+        {
+          "label": "Our bake",
+          "value": "A moist banana loaf with pockets of melted chocolate in every slice."
+        },
+        {
+          "label": "Size",
+          "value": "350 g or 700 g"
+        },
+        {
+          "label": "Options",
+          "value": "Whole or sliced loaf"
+        },
+        {
+          "label": "Custom orders",
+          "value": "24 hours ahead"
+        }
+      ]
+    },
+    {
+      "id": "apple_rose",
+      "title": "Apple Roses",
+      "kind": "reel",
+      "display": "auto",
+      "url": "https://www.instagram.com/reel/Ci2pY1HAaT7/",
+      "description": "Garianne Gagliardi",
+      "tags": [
+        "product:010"
+      ],
+      "facts": [
+        {
+          "label": "Our bake",
+          "value": "Thin apple slices folded into pastry petals with a delicate cinnamon finish."
+        },
+        {
+          "label": "Pack",
+          "value": "Box of 4 or 6"
+        },
+        {
+          "label": "Options",
+          "value": "Apricot glaze or dusted sugar"
+        },
+        {
+          "label": "Pickup",
+          "value": "Thillai Nagar, Trichy"
+        }
+      ]
+    },
+    {
+      "id": "marble",
+      "title": "Marble Cake",
+      "kind": "reel",
+      "display": "auto",
+      "url": "https://www.instagram.com/reel/DcTmxTLT7C2/",
+      "description": "Esha",
+      "tags": [
+        "product:008"
+      ],
+      "facts": [
+        {
+          "label": "Our bake",
+          "value": "Vanilla and cocoa batters swirled together so each slice has its own pattern."
+        },
+        {
+          "label": "Size",
+          "value": "500 g or 1 kg"
+        },
+        {
+          "label": "Options",
+          "value": "Loaf or round cake"
+        },
+        {
+          "label": "Custom orders",
+          "value": "24 hours ahead"
+        }
+      ]
+    },
+    {
+      "id": "egg_puffs",
+      "title": "Kerala Egg Puffs",
+      "kind": "video",
+      "display": "auto",
+      "url": "https://www.youtube.com/watch?v=ksl_F103hqs",
+      "description": "Chef Binoj",
+      "tags": [
+        "product:009"
+      ],
+      "facts": [
+        {
+          "label": "Our bake",
+          "value": "Boiled egg and spiced onion masala tucked into a flaky pastry pocket."
+        },
+        {
+          "label": "Pack",
+          "value": "Box of 2 or 6"
+        },
+        {
+          "label": "Options",
+          "value": "Mild or extra pepper"
+        },
+        {
+          "label": "Pickup",
+          "value": "Thillai Nagar, Trichy"
+        }
+      ]
+    },
+    {
+      "id": "lemon",
+      "title": "Lemon Crinkle Cookies",
+      "kind": "reel",
+      "display": "auto",
+      "url": "https://www.instagram.com/reel/C-f9RQutdsv/",
+      "description": "Food with Style",
+      "tags": [
+        "product:005"
+      ],
+      "facts": [
+        {
+          "label": "Our bake",
+          "value": "Lemon zest brightens the soft centre under a crackled sugar crust."
+        },
+        {
+          "label": "Pack",
+          "value": "6 or 12 cookies"
+        },
+        {
+          "label": "Options",
+          "value": "Gift box with a note"
+        },
+        {
+          "label": "Pickup",
+          "value": "Thillai Nagar, Trichy"
+        }
+      ]
+    },
+    {
+      "id": "suisse",
+      "title": "Pain Suisse",
+      "kind": "post",
+      "display": "auto",
+      "url": "https://www.linkedin.com/posts/kokila-mullegama-7841b71a8_viennoiseries-croissant-pastries-activity-7182229930234048513-t413",
+      "description": "Kokila Mullegama",
+      "tags": [
+        "product:012"
+      ],
+      "facts": [
+        {
+          "label": "Our bake",
+          "value": "A folded French pastry with vanilla custard and little pieces of dark chocolate."
+        },
+        {
+          "label": "Pack",
+          "value": "Box of 2 or 4"
+        },
+        {
+          "label": "Options",
+          "value": "Dark or milk chocolate"
+        },
+        {
+          "label": "Pickup",
+          "value": "Thillai Nagar, Trichy"
+        }
+      ]
+    },
+    {
+      "id": "tiramisu",
+      "title": "Lemon Blueberry Tiramisu",
+      "kind": "reel",
+      "display": "auto",
+      "url": "https://www.instagram.com/reel/DU8bN2FAZAU/",
+      "description": "Soundarya Kakar",
+      "tags": [
+        "product:011"
+      ],
+      "facts": [
+        {
+          "label": "Our bake",
+          "value": "Lemon cream and blueberry compote layered with soft, syrup-soaked sponge."
+        },
+        {
+          "label": "Size",
+          "value": "2 cups or a 500 g tray"
+        },
+        {
+          "label": "Options",
+          "value": "Individual cups or a sharing tray"
+        },
+        {
+          "label": "Custom orders",
+          "value": "24 hours ahead"
+        }
+      ]
+    },
+    {
+      "id": "coffee_crumb",
+      "title": "Coffee Cake",
+      "kind": "video",
+      "display": "auto",
+      "url": "https://www.youtube.com/watch?v=hOhDXH1PXfc",
+      "description": "Preppy Kitchen",
+      "tags": [
+        "product:017"
+      ],
+      "facts": [
+        {
+          "label": "Our bake",
+          "value": "A tender coffee cake with a buttery crumb topping and a filter coffee glaze."
+        },
+        {
+          "label": "Size",
+          "value": "500 g or 1 kg"
+        },
+        {
+          "label": "Options",
+          "value": "Light or strong coffee flavour"
+        },
+        {
+          "label": "Custom orders",
+          "value": "24 hours ahead"
+        }
+      ]
+    },
+    {
+      "id": "chips",
+      "title": "Chocolate Chip Cookies",
+      "kind": "video",
+      "display": "auto",
+      "url": "https://www.facebook.com/dylanscoffeehouse1/videos/2622301261419227/",
+      "description": "Dylan’s Coffee House",
+      "tags": [
+        "product:014"
+      ],
+      "facts": [
+        {
+          "label": "Our bake",
+          "value": "Crisp edges, a chewy centre and generous chunks of chocolate."
+        },
+        {
+          "label": "Pack",
+          "value": "6 or 12 cookies"
+        },
+        {
+          "label": "Options",
+          "value": "Dark or milk chocolate chips"
+        },
+        {
+          "label": "Pickup",
+          "value": "Thillai Nagar, Trichy"
+        }
+      ]
+    },
+    {
+      "id": "curry_bun",
+      "title": "Japanese Curry Bun",
+      "kind": "post",
+      "display": "auto",
+      "url": "https://www.instagram.com/p/DTA-S7wjskR/",
+      "description": "Lisa Kitahara",
+      "tags": [
+        "product:013"
+      ],
+      "facts": [
+        {
+          "label": "Our bake",
+          "value": "A golden crumb coating gives way to a warm potato and vegetable curry filling."
+        },
+        {
+          "label": "Pack",
+          "value": "Box of 2 or 6"
+        },
+        {
+          "label": "Options",
+          "value": "Mild or spicy filling"
+        },
+        {
+          "label": "Pickup",
+          "value": "Thillai Nagar, Trichy"
+        }
+      ]
+    },
+    {
+      "id": "cream",
+      "title": "Cream Bun",
+      "kind": "video",
+      "display": "auto",
+      "url": "https://www.youtube.com/watch?v=A8bbtF-I7ig",
+      "description": "Chef YKU",
+      "tags": [
+        "product:018"
+      ],
+      "facts": [
+        {
+          "label": "Our bake",
+          "value": "A soft split bun piped with a generous swirl of vanilla cream."
+        },
+        {
+          "label": "Pack",
+          "value": "Box of 2 or 4"
+        },
+        {
+          "label": "Options",
+          "value": "Vanilla or chocolate cream"
+        },
+        {
+          "label": "Pickup",
+          "value": "Thillai Nagar, Trichy"
+        }
+      ]
+    },
+    {
+      "id": "croissant",
+      "title": "Butter Croissant",
+      "kind": "post",
+      "display": "auto",
+      "url": "https://www.instagram.com/p/DInnZORIM2R/",
+      "description": "Malek Noomen",
+      "tags": [
+        "product:003"
+      ],
+      "facts": [
+        {
+          "label": "Our bake",
+          "value": "A crisp golden shell opens into light, buttery layers. A favourite with filter coffee."
+        },
+        {
+          "label": "Pack",
+          "value": "Box of 2 or 6"
+        },
+        {
+          "label": "Options",
+          "value": "Classic or almond topping"
+        },
+        {
+          "label": "Pickup",
+          "value": "Thillai Nagar, Trichy"
+        }
+      ]
+    },
+    {
+      "id": "cookie_cake",
+      "title": "Cookie Cake",
+      "kind": "video",
+      "display": "auto",
+      "url": "https://www.youtube.com/watch?v=91GGIRt6Bzs",
+      "description": "Preppy Kitchen",
+      "tags": [
+        "product:019"
+      ],
+      "facts": [
+        {
+          "label": "Our bake",
+          "value": "A large chocolate chip cookie edged with piped buttercream for sharing."
+        },
+        {
+          "label": "Size",
+          "value": "6 or 8 inches"
+        },
+        {
+          "label": "Options",
+          "value": "Short message and icing colour"
+        },
+        {
+          "label": "Custom orders",
+          "value": "24 hours ahead"
+        }
+      ]
+    },
+    {
+      "id": "mini",
+      "title": "Mini Pastry Croissants",
+      "kind": "reel",
+      "display": "auto",
+      "url": "https://www.instagram.com/reel/C2MyZUroHSJ/",
+      "description": "Gery",
+      "tags": [
+        "product:020"
+      ],
+      "facts": [
+        {
+          "label": "Our bake",
+          "value": "Bite-sized croissants with delicate, crisp layers for a party platter."
+        },
+        {
+          "label": "Pack",
+          "value": "Box of 6 or 12"
+        },
+        {
+          "label": "Options",
+          "value": "Butter, chocolate or mixed box"
+        },
+        {
+          "label": "Pickup",
+          "value": "Thillai Nagar, Trichy"
+        }
+      ]
+    },
+    {
+      "id": "tart",
+      "title": "Ice Cream Tart",
+      "kind": "video",
+      "display": "auto",
+      "url": "https://www.facebook.com/NovitaPakistan/videos/243114823569276/",
+      "description": "Novita Pakistan",
+      "tags": [
+        "product:021"
+      ],
+      "facts": [
+        {
+          "label": "Our bake",
+          "value": "A crisp tart shell filled with ice cream and finished with chocolate sauce."
+        },
+        {
+          "label": "Pack",
+          "value": "4 or 6 mini tarts"
+        },
+        {
+          "label": "Options",
+          "value": "Vanilla or strawberry ice cream"
+        },
+        {
+          "label": "Pickup",
+          "value": "Thillai Nagar, Trichy"
+        }
+      ]
+    },
+    {
+      "id": "chip_cake",
+      "title": "Chocolate Chip Cake",
+      "kind": "video",
+      "display": "auto",
+      "url": "https://www.youtube.com/watch?v=8dCxOmY9nb4",
+      "description": "Preppy Kitchen",
+      "tags": [
+        "product:022"
+      ],
+      "facts": [
+        {
+          "label": "Our bake",
+          "value": "A vanilla sponge dotted with chocolate chips and topped with smooth ganache."
+        },
+        {
+          "label": "Size",
+          "value": "500 g or 1 kg"
+        },
+        {
+          "label": "Options",
+          "value": "Cake message and chocolate drizzle"
+        },
+        {
+          "label": "Custom orders",
+          "value": "24 hours ahead"
+        }
+      ]
+    },
+    {
+      "id": "wheat",
+      "title": "Whole Wheat Cookies",
+      "kind": "post",
+      "display": "auto",
+      "url": "https://www.linkedin.com/posts/artishomemade_our-whole-wheat-sugar-free-choco-chip-cookies-activity-7160888266500571136-zbNX",
+      "description": "Arti’s Homemade",
+      "tags": [
+        "product:023"
+      ],
+      "facts": [
+        {
+          "label": "Our bake",
+          "value": "Whole wheat cookies with a nutty flavour and a gentle crunch."
+        },
+        {
+          "label": "Pack",
+          "value": "200 g or 400 g"
+        },
+        {
+          "label": "Options",
+          "value": "Classic or cardamom"
+        },
+        {
+          "label": "Pickup",
+          "value": "Thillai Nagar, Trichy"
+        }
+      ]
+    },
+    {
+      "id": "apple",
+      "title": "Caramel Apple Pastry",
+      "kind": "reel",
+      "display": "auto",
+      "url": "https://www.instagram.com/reel/C92yPDTtpnI/",
+      "description": "pollypocketsy",
+      "tags": [
+        "product:015"
+      ],
+      "facts": [
+        {
+          "label": "Our bake",
+          "value": "Caramelised apple slices on golden puff pastry with a pinch of cinnamon."
+        },
+        {
+          "label": "Pack",
+          "value": "Box of 2 or 4"
+        },
+        {
+          "label": "Options",
+          "value": "Classic or salted caramel"
+        },
+        {
+          "label": "Pickup",
+          "value": "Thillai Nagar, Trichy"
+        }
+      ]
+    },
+    {
+      "id": "puff",
+      "title": "Flaky Puff Pastry",
+      "kind": "video",
+      "display": "auto",
+      "url": "https://www.youtube.com/watch?v=DVdA5CxYUGQ",
+      "description": "Preppy Kitchen",
+      "tags": [
+        "product:024"
+      ],
+      "facts": [
+        {
+          "label": "Our bake",
+          "value": "Light sheets of puff pastry baked until the edges turn golden and crisp."
+        },
+        {
+          "label": "Pack",
+          "value": "Box of 4 or 8"
+        },
+        {
+          "label": "Options",
+          "value": "Plain or cumin seasoned"
+        },
+        {
+          "label": "Pickup",
+          "value": "Thillai Nagar, Trichy"
+        }
+      ]
+    },
+    {
+      "id": "velvet",
+      "title": "Red Velvet Cake",
+      "kind": "post",
+      "display": "auto",
+      "url": "https://www.instagram.com/p/C28Z15JJqbr/",
+      "description": "Erika",
+      "tags": [
+        "product:025"
+      ],
+      "facts": [
+        {
+          "label": "Our bake",
+          "value": "Red cocoa sponge layered with tangy cream cheese frosting and fine cake crumbs."
+        },
+        {
+          "label": "Size",
+          "value": "500 g or 1 kg"
+        },
+        {
+          "label": "Options",
+          "value": "Cake message and border colour"
+        },
+        {
+          "label": "Custom orders",
+          "value": "24 hours ahead"
+        }
+      ]
+    }
+  ],
+  "custom_sections": [],
+  "translations": [
+    {
+      "locale": "ta",
+      "path": "/common/name",
+      "text": "காவேரி க்ரம்ப்"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/headline",
+      "text": "கைவண்ண பேக்கரி"
+    },
+    {
+      "locale": "ta",
+      "path": "/roles/0/title",
+      "text": "கைவண்ண பேக்கரி"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/location",
+      "text": "தில்லை நகர், திருச்சி"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/address",
+      "text": "தில்லை நகர், திருச்சி"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/about",
+      "text": "தினமும் காலையில் வெண்ணெயை மடிப்பு மாவில் அடுக்குவோம். எங்கள் திருச்சி பேக்கரிக்குத் தனிச் சுவை தரும் கேக்கிற்காகச் சுடச்சுட டிகிரி காபி தயாரிப்போம்."
+    },
+    {
+      "locale": "ta",
+      "path": "/common/profile_alt",
+      "text": "உதய சூரியக் கதிர்களுடன் ஆரஞ்சு நிற குரோசான் சின்னம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/banner_alt",
+      "text": "அடர் நீலப்பச்சை மேசையில் பொன்னிற குரோசான்களும் பித்தளை டம்ளரில் ஃபில்டர் காபியும்."
+    },
+    {
+      "locale": "ta",
+      "path": "/common/hours/0/days",
+      "text": "திங்கள்–சனி"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/hours/0/time",
+      "text": "காலை 8–இரவு 8"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/order_lead",
+      "text": "விருப்ப கேக்கிற்கு 24 மணி நேரம் முன்பதிவு"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/delivery",
+      "text": "கடையில் பெற்றுக்கொள்ளலாம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/customization/0",
+      "text": "கேக்கில் எழுத வேண்டிய வாசகம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/customization/1",
+      "text": "கேக் அளவு"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/flavours/0",
+      "text": "ஃபில்டர் காபியும் கேரமலும்"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/flavours/1",
+      "text": "தேங்காயும் ஏலக்காயும்"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/flavours/2",
+      "text": "உருளைக்கிழங்கும் பட்டாணியும்"
+    },
+    {
+      "locale": "ta",
+      "path": "/categories/0/title",
+      "text": "அனைத்தும்"
+    },
+    {
+      "locale": "ta",
+      "path": "/categories/1/title",
+      "text": "கேக்"
+    },
+    {
+      "locale": "ta",
+      "path": "/categories/2/title",
+      "text": "பன்"
+    },
+    {
+      "locale": "ta",
+      "path": "/categories/3/title",
+      "text": "பஃப்ஸ்"
+    },
+    {
+      "locale": "ta",
+      "path": "/categories/4/title",
+      "text": "குக்கீஸ்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/0/title",
+      "text": "பாதாம் பன்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/1/title",
+      "text": "ஸ்ட்ராபெர்ரி ஃபட்ஜ் கேக்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/2/title",
+      "text": "பக்லாவா குரோசான்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/3/title",
+      "text": "பட்டைச் சுருள் பன்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/4/title",
+      "text": "டபுள் சாக்லேட் குக்கீஸ்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/5/title",
+      "text": "சாக்லேட் வாழைப்பழ கேக்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/6/title",
+      "text": "ஆப்பிள் ரோஸ் பஃப்ஸ்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/7/title",
+      "text": "மார்பிள் கேக்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/8/title",
+      "text": "கேரளா முட்டை பஃப்ஸ்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/9/title",
+      "text": "எலுமிச்சை குக்கீஸ்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/10/title",
+      "text": "சாக்லேட் பேஸ்ட்ரி"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/11/title",
+      "text": "புளூபெர்ரி திராமிசு"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/12/title",
+      "text": "காபி கேக்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/13/title",
+      "text": "சாக்லேட் சிப் குக்கீஸ்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/14/title",
+      "text": "ஜப்பானிய கறி பன்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/15/title",
+      "text": "கிரீம் பன்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/16/title",
+      "text": "வெண்ணெய் குரோசான்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/17/title",
+      "text": "குக்கீ கேக்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/18/title",
+      "text": "மினி குரோசான்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/19/title",
+      "text": "ஐஸ்கிரீம் டார்ட்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/20/title",
+      "text": "சாக்லேட் சிப் கேக்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/21/title",
+      "text": "கோதுமை குக்கீஸ்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/22/title",
+      "text": "கேரமல் ஆப்பிள் பஃப்ஸ்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/23/title",
+      "text": "அடுக்குப் பஃப்ஸ்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/24/title",
+      "text": "ரெட் வெல்வெட் கேக்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/0/facts/0/label",
+      "text": "எங்கள் தயாரிப்பு"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/0/facts/0/value",
+      "text": "பாதாம் கிரீம் நிரப்பிய மென்மையான பன். மேலே வறுத்த பாதாம் சீவல்கள்."
+    },
+    {
+      "locale": "ta",
+      "path": "/items/0/facts/1/label",
+      "text": "அளவு"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/0/facts/1/value",
+      "text": "2 அல்லது 4 கொண்ட பெட்டி"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/0/facts/2/label",
+      "text": "விருப்பங்கள்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/0/facts/2/value",
+      "text": "ஐசிங் இல்லாமல் அல்லது வெனிலா ஐசிங்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/0/facts/3/label",
+      "text": "பெறுமிடம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/0/facts/3/value",
+      "text": "தில்லை நகர், திருச்சி"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/1/facts/0/label",
+      "text": "எங்கள் தயாரிப்பு"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/1/facts/0/value",
+      "text": "டார்க் சாக்லேட் ஃபட்ஜ், மென்மையான கேக் அடுக்குகள், மேலே புதிதாக நறுக்கிய ஸ்ட்ராபெர்ரி."
+    },
+    {
+      "locale": "ta",
+      "path": "/items/1/facts/1/label",
+      "text": "அளவு"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/1/facts/1/value",
+      "text": "500 கிராம் அல்லது 1 கிலோ"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/1/facts/2/label",
+      "text": "விருப்பங்கள்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/1/facts/2/value",
+      "text": "கேக் வாசகம், கூடுதல் ஸ்ட்ராபெர்ரி"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/1/facts/3/label",
+      "text": "முன்பதிவு"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/1/facts/3/value",
+      "text": "24 மணி நேரம் முன்பே"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/2/facts/0/label",
+      "text": "எங்கள் தயாரிப்பு"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/2/facts/0/value",
+      "text": "மொறுமொறுப்பான குரோசானில் பிஸ்தா பூரணம், மேலே சிறிதளவு தேன்."
+    },
+    {
+      "locale": "ta",
+      "path": "/items/2/facts/1/label",
+      "text": "அளவு"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/2/facts/1/value",
+      "text": "2 அல்லது 4 கொண்ட பெட்டி"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/2/facts/2/label",
+      "text": "விருப்பங்கள்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/2/facts/2/value",
+      "text": "பிஸ்தா அல்லது கலந்த பருப்பு வகைகள்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/2/facts/3/label",
+      "text": "பெறுமிடம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/2/facts/3/value",
+      "text": "தில்லை நகர், திருச்சி"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/3/facts/0/label",
+      "text": "எங்கள் தயாரிப்பு"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/3/facts/0/value",
+      "text": "பட்டைச் சர்க்கரை சேர்த்த மென்மையான சுருள் பன். மேலே வெனிலா ஐசிங்."
+    },
+    {
+      "locale": "ta",
+      "path": "/items/3/facts/1/label",
+      "text": "அளவு"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/3/facts/1/value",
+      "text": "4 அல்லது 6 கொண்ட பெட்டி"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/3/facts/2/label",
+      "text": "விருப்பங்கள்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/3/facts/2/value",
+      "text": "வெனிலா ஐசிங் அல்லது கிரீம் சீஸ்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/3/facts/3/label",
+      "text": "பெறுமிடம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/3/facts/3/value",
+      "text": "தில்லை நகர், திருச்சி"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/4/facts/0/label",
+      "text": "எங்கள் தயாரிப்பு"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/4/facts/0/value",
+      "text": "கோகோ மணத்துடன் உருகிய சாக்லேட் துண்டுகள் நிறைந்த மென்மையான குக்கீ."
+    },
+    {
+      "locale": "ta",
+      "path": "/items/4/facts/1/label",
+      "text": "அளவு"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/4/facts/1/value",
+      "text": "6 அல்லது 12 குக்கீஸ்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/4/facts/2/label",
+      "text": "விருப்பங்கள்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/4/facts/2/value",
+      "text": "சாதாரணம் அல்லது கடல் உப்பு தூவியது"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/4/facts/3/label",
+      "text": "பெறுமிடம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/4/facts/3/value",
+      "text": "தில்லை நகர், திருச்சி"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/5/facts/0/label",
+      "text": "எங்கள் தயாரிப்பு"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/5/facts/0/value",
+      "text": "நன்கு பழுத்த வாழைப்பழத்துடன் உருகிய சாக்லேட் துண்டுகள் நிறைந்த மென்மையான லோஃப்."
+    },
+    {
+      "locale": "ta",
+      "path": "/items/5/facts/1/label",
+      "text": "அளவு"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/5/facts/1/value",
+      "text": "350 அல்லது 700 கிராம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/5/facts/2/label",
+      "text": "விருப்பங்கள்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/5/facts/2/value",
+      "text": "முழுதாக அல்லது துண்டுகளாக"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/5/facts/3/label",
+      "text": "முன்பதிவு"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/5/facts/3/value",
+      "text": "24 மணி நேரம் முன்பே"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/6/facts/0/label",
+      "text": "எங்கள் தயாரிப்பு"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/6/facts/0/value",
+      "text": "மெல்லிய ஆப்பிள் துண்டுகளை ரோஜா இதழ்களாக அடுக்கிய பட்டை மணம் கொண்ட பேஸ்ட்ரி."
+    },
+    {
+      "locale": "ta",
+      "path": "/items/6/facts/1/label",
+      "text": "அளவு"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/6/facts/1/value",
+      "text": "4 அல்லது 6 கொண்ட பெட்டி"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/6/facts/2/label",
+      "text": "விருப்பங்கள்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/6/facts/2/value",
+      "text": "ஆப்ரிகாட் ஜாம் அல்லது சர்க்கரைத் தூள்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/6/facts/3/label",
+      "text": "பெறுமிடம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/6/facts/3/value",
+      "text": "தில்லை நகர், திருச்சி"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/7/facts/0/label",
+      "text": "எங்கள் தயாரிப்பு"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/7/facts/0/value",
+      "text": "வெனிலா, கோகோ இரண்டும் கலந்து ஒவ்வொரு துண்டிலும் தனி வடிவம் தரும் கேக்."
+    },
+    {
+      "locale": "ta",
+      "path": "/items/7/facts/1/label",
+      "text": "அளவு"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/7/facts/1/value",
+      "text": "500 கிராம் அல்லது 1 கிலோ"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/7/facts/2/label",
+      "text": "விருப்பங்கள்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/7/facts/2/value",
+      "text": "லோஃப் அல்லது வட்ட வடிவம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/7/facts/3/label",
+      "text": "முன்பதிவு"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/7/facts/3/value",
+      "text": "24 மணி நேரம் முன்பே"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/8/facts/0/label",
+      "text": "எங்கள் தயாரிப்பு"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/8/facts/0/value",
+      "text": "அடுக்குப் பஃப்ஸின் உள்ளே வேகவைத்த முட்டையும் வெங்காய மசாலாவும்."
+    },
+    {
+      "locale": "ta",
+      "path": "/items/8/facts/1/label",
+      "text": "அளவு"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/8/facts/1/value",
+      "text": "2 அல்லது 6 கொண்ட பெட்டி"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/8/facts/2/label",
+      "text": "விருப்பங்கள்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/8/facts/2/value",
+      "text": "குறைந்த காரம் அல்லது கூடுதல் மிளகு"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/8/facts/3/label",
+      "text": "பெறுமிடம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/8/facts/3/value",
+      "text": "தில்லை நகர், திருச்சி"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/9/facts/0/label",
+      "text": "எங்கள் தயாரிப்பு"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/9/facts/0/value",
+      "text": "வெடிப்புகள் நிறைந்த சர்க்கரைப் படலத்தின் கீழே எலுமிச்சைத் தோல் மணத்துடன் மென்மையான குக்கீ."
+    },
+    {
+      "locale": "ta",
+      "path": "/items/9/facts/1/label",
+      "text": "அளவு"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/9/facts/1/value",
+      "text": "6 அல்லது 12 குக்கீஸ்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/9/facts/2/label",
+      "text": "விருப்பங்கள்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/9/facts/2/value",
+      "text": "வாழ்த்து அட்டையுடன் பரிசுப் பெட்டி"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/9/facts/3/label",
+      "text": "பெறுமிடம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/9/facts/3/value",
+      "text": "தில்லை நகர், திருச்சி"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/10/facts/0/label",
+      "text": "எங்கள் தயாரிப்பு"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/10/facts/0/value",
+      "text": "வெனிலா கஸ்டர்டும் டார்க் சாக்லேட் துண்டுகளும் நிரம்பிய பிரெஞ்சு பேஸ்ட்ரி."
+    },
+    {
+      "locale": "ta",
+      "path": "/items/10/facts/1/label",
+      "text": "அளவு"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/10/facts/1/value",
+      "text": "2 அல்லது 4 கொண்ட பெட்டி"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/10/facts/2/label",
+      "text": "விருப்பங்கள்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/10/facts/2/value",
+      "text": "டார்க் அல்லது மில்க் சாக்லேட்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/10/facts/3/label",
+      "text": "பெறுமிடம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/10/facts/3/value",
+      "text": "தில்லை நகர், திருச்சி"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/11/facts/0/label",
+      "text": "எங்கள் தயாரிப்பு"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/11/facts/0/value",
+      "text": "எலுமிச்சை கிரீம், புளூபெர்ரி சாஸ், பாகில் ஊறிய கேக் அடுக்குகள்."
+    },
+    {
+      "locale": "ta",
+      "path": "/items/11/facts/1/label",
+      "text": "அளவு"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/11/facts/1/value",
+      "text": "2 கப் அல்லது 500 கிராம் ட்ரே"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/11/facts/2/label",
+      "text": "விருப்பங்கள்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/11/facts/2/value",
+      "text": "தனி கப் அல்லது குடும்பத்திற்கான ட்ரே"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/11/facts/3/label",
+      "text": "முன்பதிவு"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/11/facts/3/value",
+      "text": "24 மணி நேரம் முன்பே"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/12/facts/0/label",
+      "text": "எங்கள் தயாரிப்பு"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/12/facts/0/value",
+      "text": "வெண்ணெய் க்ரம்ப் தூவிய மென்மையான கேக். மேலே ஃபில்டர் காபி ஐசிங்."
+    },
+    {
+      "locale": "ta",
+      "path": "/items/12/facts/1/label",
+      "text": "அளவு"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/12/facts/1/value",
+      "text": "500 கிராம் அல்லது 1 கிலோ"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/12/facts/2/label",
+      "text": "விருப்பங்கள்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/12/facts/2/value",
+      "text": "மிதமான அல்லது தூக்கலான காபி சுவை"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/12/facts/3/label",
+      "text": "முன்பதிவு"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/12/facts/3/value",
+      "text": "24 மணி நேரம் முன்பே"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/13/facts/0/label",
+      "text": "எங்கள் தயாரிப்பு"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/13/facts/0/value",
+      "text": "ஓரங்கள் மொறுமொறுப்பாகவும் நடுப்பகுதி மென்மையாகவும் இருக்கும் சாக்லேட் சிப் குக்கீஸ்."
+    },
+    {
+      "locale": "ta",
+      "path": "/items/13/facts/1/label",
+      "text": "அளவு"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/13/facts/1/value",
+      "text": "6 அல்லது 12 குக்கீஸ்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/13/facts/2/label",
+      "text": "விருப்பங்கள்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/13/facts/2/value",
+      "text": "டார்க் அல்லது மில்க் சாக்லேட் சிப்ஸ்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/13/facts/3/label",
+      "text": "பெறுமிடம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/13/facts/3/value",
+      "text": "தில்லை நகர், திருச்சி"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/14/facts/0/label",
+      "text": "எங்கள் தயாரிப்பு"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/14/facts/0/value",
+      "text": "பொன்னிற ரொட்டித் துகள் பூச்சுக்குள் உருளைக்கிழங்கும் காய்கறிக் கறியும்."
+    },
+    {
+      "locale": "ta",
+      "path": "/items/14/facts/1/label",
+      "text": "அளவு"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/14/facts/1/value",
+      "text": "2 அல்லது 6 கொண்ட பெட்டி"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/14/facts/2/label",
+      "text": "விருப்பங்கள்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/14/facts/2/value",
+      "text": "மிதமான அல்லது காரமான பூரணம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/14/facts/3/label",
+      "text": "பெறுமிடம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/14/facts/3/value",
+      "text": "தில்லை நகர், திருச்சி"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/15/facts/0/label",
+      "text": "எங்கள் தயாரிப்பு"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/15/facts/0/value",
+      "text": "மென்மையான பன்னின் நடுவே நிறைய வெனிலா கிரீம்."
+    },
+    {
+      "locale": "ta",
+      "path": "/items/15/facts/1/label",
+      "text": "அளவு"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/15/facts/1/value",
+      "text": "2 அல்லது 4 கொண்ட பெட்டி"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/15/facts/2/label",
+      "text": "விருப்பங்கள்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/15/facts/2/value",
+      "text": "வெனிலா அல்லது சாக்லேட் கிரீம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/15/facts/3/label",
+      "text": "பெறுமிடம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/15/facts/3/value",
+      "text": "தில்லை நகர், திருச்சி"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/16/facts/0/label",
+      "text": "எங்கள் தயாரிப்பு"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/16/facts/0/value",
+      "text": "பொன்னிறத்தில் மொறுமொறுப்பான வெளிப்புறம், உள்ளே மென்மையான வெண்ணெய் அடுக்குகள். ஃபில்டர் காபியுடன் சுவைக்கலாம்."
+    },
+    {
+      "locale": "ta",
+      "path": "/items/16/facts/1/label",
+      "text": "அளவு"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/16/facts/1/value",
+      "text": "2 அல்லது 6 கொண்ட பெட்டி"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/16/facts/2/label",
+      "text": "விருப்பங்கள்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/16/facts/2/value",
+      "text": "சாதாரணம் அல்லது பாதாம் தூவியது"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/16/facts/3/label",
+      "text": "பெறுமிடம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/16/facts/3/value",
+      "text": "தில்லை நகர், திருச்சி"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/17/facts/0/label",
+      "text": "எங்கள் தயாரிப்பு"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/17/facts/0/value",
+      "text": "பகிர்ந்து சாப்பிட பெரிய சாக்லேட் சிப் குக்கீ. ஓரங்களில் பட்டர்கிரீம் அலங்காரம்."
+    },
+    {
+      "locale": "ta",
+      "path": "/items/17/facts/1/label",
+      "text": "அளவு"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/17/facts/1/value",
+      "text": "6 அல்லது 8 அங்குலம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/17/facts/2/label",
+      "text": "விருப்பங்கள்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/17/facts/2/value",
+      "text": "சிறிய வாசகம், ஐசிங் நிறம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/17/facts/3/label",
+      "text": "முன்பதிவு"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/17/facts/3/value",
+      "text": "24 மணி நேரம் முன்பே"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/18/facts/0/label",
+      "text": "எங்கள் தயாரிப்பு"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/18/facts/0/value",
+      "text": "விருந்துக்கு ஏற்ற மொறுமொறுப்பான சிறிய குரோசான்கள்."
+    },
+    {
+      "locale": "ta",
+      "path": "/items/18/facts/1/label",
+      "text": "அளவு"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/18/facts/1/value",
+      "text": "6 அல்லது 12 கொண்ட பெட்டி"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/18/facts/2/label",
+      "text": "விருப்பங்கள்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/18/facts/2/value",
+      "text": "வெண்ணெய், சாக்லேட் அல்லது கலவை"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/18/facts/3/label",
+      "text": "பெறுமிடம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/18/facts/3/value",
+      "text": "தில்லை நகர், திருச்சி"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/19/facts/0/label",
+      "text": "எங்கள் தயாரிப்பு"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/19/facts/0/value",
+      "text": "மொறுமொறுப்பான டார்ட்டில் ஐஸ்கிரீம் நிரப்பி மேலே சாக்லேட் சாஸ்."
+    },
+    {
+      "locale": "ta",
+      "path": "/items/19/facts/1/label",
+      "text": "அளவு"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/19/facts/1/value",
+      "text": "4 அல்லது 6 சிறிய டார்ட்டுகள்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/19/facts/2/label",
+      "text": "விருப்பங்கள்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/19/facts/2/value",
+      "text": "வெனிலா அல்லது ஸ்ட்ராபெர்ரி ஐஸ்கிரீம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/19/facts/3/label",
+      "text": "பெறுமிடம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/19/facts/3/value",
+      "text": "தில்லை நகர், திருச்சி"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/20/facts/0/label",
+      "text": "எங்கள் தயாரிப்பு"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/20/facts/0/value",
+      "text": "சாக்லேட் சிப்ஸ் கலந்த வெனிலா கேக்கின் மேல் மென்மையான சாக்லேட் கனாஷ்."
+    },
+    {
+      "locale": "ta",
+      "path": "/items/20/facts/1/label",
+      "text": "அளவு"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/20/facts/1/value",
+      "text": "500 கிராம் அல்லது 1 கிலோ"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/20/facts/2/label",
+      "text": "விருப்பங்கள்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/20/facts/2/value",
+      "text": "கேக் வாசகம், சாக்லேட் அலங்காரம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/20/facts/3/label",
+      "text": "முன்பதிவு"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/20/facts/3/value",
+      "text": "24 மணி நேரம் முன்பே"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/21/facts/0/label",
+      "text": "எங்கள் தயாரிப்பு"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/21/facts/0/value",
+      "text": "கோதுமையின் இயல்பான மணமும் மெல்லிய மொறுமொறுப்பும் கொண்ட குக்கீஸ்."
+    },
+    {
+      "locale": "ta",
+      "path": "/items/21/facts/1/label",
+      "text": "அளவு"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/21/facts/1/value",
+      "text": "200 அல்லது 400 கிராம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/21/facts/2/label",
+      "text": "விருப்பங்கள்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/21/facts/2/value",
+      "text": "சாதாரணம் அல்லது ஏலக்காய் சுவை"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/21/facts/3/label",
+      "text": "பெறுமிடம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/21/facts/3/value",
+      "text": "தில்லை நகர், திருச்சி"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/22/facts/0/label",
+      "text": "எங்கள் தயாரிப்பு"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/22/facts/0/value",
+      "text": "பட்டை மணம் கொண்ட கேரமல் ஆப்பிள் துண்டுகளுடன் பொன்னிற பஃப்ஸ்."
+    },
+    {
+      "locale": "ta",
+      "path": "/items/22/facts/1/label",
+      "text": "அளவு"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/22/facts/1/value",
+      "text": "2 அல்லது 4 கொண்ட பெட்டி"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/22/facts/2/label",
+      "text": "விருப்பங்கள்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/22/facts/2/value",
+      "text": "சாதாரண அல்லது உப்பு கலந்த கேரமல்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/22/facts/3/label",
+      "text": "பெறுமிடம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/22/facts/3/value",
+      "text": "தில்லை நகர், திருச்சி"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/23/facts/0/label",
+      "text": "எங்கள் தயாரிப்பு"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/23/facts/0/value",
+      "text": "வெண்ணெய் மணத்துடன் பொன்னிறமாகச் சுட்ட மெல்லிய பஃப்ஸ் அடுக்குகள்."
+    },
+    {
+      "locale": "ta",
+      "path": "/items/23/facts/1/label",
+      "text": "அளவு"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/23/facts/1/value",
+      "text": "4 அல்லது 8 கொண்ட பெட்டி"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/23/facts/2/label",
+      "text": "விருப்பங்கள்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/23/facts/2/value",
+      "text": "சாதாரணம் அல்லது சீரகம் தூவியது"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/23/facts/3/label",
+      "text": "பெறுமிடம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/23/facts/3/value",
+      "text": "தில்லை நகர், திருச்சி"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/24/facts/0/label",
+      "text": "எங்கள் தயாரிப்பு"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/24/facts/0/value",
+      "text": "சிவப்பு கோகோ கேக் அடுக்குகள், கிரீம் சீஸ் ஐசிங், மேலே கேக் துகள்கள்."
+    },
+    {
+      "locale": "ta",
+      "path": "/items/24/facts/1/label",
+      "text": "அளவு"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/24/facts/1/value",
+      "text": "500 கிராம் அல்லது 1 கிலோ"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/24/facts/2/label",
+      "text": "விருப்பங்கள்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/24/facts/2/value",
+      "text": "கேக் வாசகம், ஓர அலங்கார நிறம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/24/facts/3/label",
+      "text": "முன்பதிவு"
+    },
+    {
+      "locale": "ta",
+      "path": "/items/24/facts/3/value",
+      "text": "24 மணி நேரம் முன்பே"
+    }
+  ],
+  "outbound": {
+    "share_platforms": [
+      "telegram",
+      "snapchat",
+      "x",
+      "threads",
+      "pinterest",
+      "sharechat"
+    ],
+    "allow_unaddressed_preview": true,
+    "card_url": "https://vcard.kallah.in/templates/t002/",
+    "whatsapp_preview": {
+      "enabled": true,
+      "title": "Kaveri Crumb · Artisan Bakery",
+      "description": "We fold butter into pastry each morning and brew strong filter coffee for the cake that made our little Trichy bakery a neighbourhood favourite.",
+      "image_url": "https://vcard.kallah.in/templates/t002/share-cover.jpg"
+    },
+    "default_plan": "business"
+  },
+  "articles": [
+    {
+      "url": "https://www.kingarthurbaking.com/blog/2023/02/07/tips-for-better-bread",
+      "title": "Eight ways to improve your bread"
+    }
+  ]
+}

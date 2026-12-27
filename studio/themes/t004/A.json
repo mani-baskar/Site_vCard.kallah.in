@@ -1,0 +1,482 @@
+{
+  "schema_version": "2.2.0",
+  "template_id": "t004",
+  "card_id": "preview_t004",
+  "default_locale": "en",
+  "common": {
+    "name": "Ilai Tiffin House",
+    "headline": "South Indian restaurant",
+    "location": "Trichy, Tamil Nadu",
+    "about": "Our kitchen serves crisp dosas, soft idlis and strong filter coffee from the first breakfast rush to the last evening order.",
+    "email": "hello@ilai.example",
+    "brand_color": "#16551F",
+    "languages": [
+      "Tamil",
+      "English"
+    ],
+    "social_links": [
+      {
+        "id": "instagram",
+        "platform": "instagram",
+        "label": "Instagram",
+        "url": "https://www.instagram.com/",
+        "role_ids": [
+          "main"
+        ]
+      },
+      {
+        "id": "facebook",
+        "platform": "facebook",
+        "label": "Facebook",
+        "url": "https://www.facebook.com/",
+        "role_ids": [
+          "main"
+        ]
+      },
+      {
+        "id": "youtube",
+        "platform": "youtube",
+        "label": "YouTube",
+        "url": "https://www.youtube.com/",
+        "role_ids": [
+          "main"
+        ]
+      },
+      {
+        "id": "whatsapp_channel",
+        "platform": "whatsapp_channel",
+        "label": "WhatsApp",
+        "url": "https://www.whatsapp.com/channels/",
+        "role_ids": [
+          "main"
+        ]
+      }
+    ],
+    "phone": "+919876543210",
+    "whatsapp": "+12025550143",
+    "address": "Cantonment, Trichy",
+    "map_url": "https://www.google.com/maps/search/?api=1&query=Ilai%20Tiffin%20House%2C%20Cantonment%2C%20Trichy",
+    "hours": [
+      {
+        "days": "Daily",
+        "time": "7 am – 9 pm",
+        "timezone": "Asia/Kolkata"
+      }
+    ]
+  },
+  "roles": [
+    {
+      "title": "South Indian restaurant",
+      "id": "main",
+      "profile_type": "BUSINESS",
+      "profession_id": "restaurant",
+      "field_ids": [
+        "cuisine",
+        "facilities",
+        "offerings"
+      ],
+      "highlights": [
+        "cuisine"
+      ],
+      "actions": [
+        "save",
+        "call",
+        "whatsapp",
+        "collection",
+        "email",
+        "directions",
+        "share",
+        "qr_download",
+        "website",
+        "review"
+      ],
+      "collection_label": {
+        "en": "Tiffin favourites",
+        "ta": "சிற்றுண்டி வகைகள்"
+      }
+    }
+  ],
+  "primary_role_id": "main",
+  "answers": {
+    "offerings": [
+      "Dosa",
+      "Idli",
+      "Drinks"
+    ],
+    "cuisine": [
+      "South Indian"
+    ],
+    "facilities": [
+      "Dine in",
+      "Takeaway"
+    ]
+  },
+  "field_meta": {
+    "offerings": {
+      "input": "list",
+      "label": {
+        "en": "Main offerings",
+        "ta": "முக்கிய தயாரிப்புகள் அல்லது சேவைகள்"
+      }
+    },
+    "cuisine": {
+      "input": "list",
+      "label": {
+        "en": "Cuisine and food styles",
+        "ta": "உணவு வகைகள்"
+      }
+    },
+    "facilities": {
+      "input": "list",
+      "label": {
+        "en": "Facilities",
+        "ta": "வசதிகள்"
+      }
+    }
+  },
+  "categories": [
+    {
+      "id": "all",
+      "title": "All",
+      "layout": "grid",
+      "item_ids": [
+        "film_01",
+        "reel_1",
+        "film_03",
+        "film_05",
+        "film_07",
+        "film_02",
+        "film_04",
+        "film_06",
+        "film_08",
+        "story_01"
+      ]
+    },
+    {
+      "id": "dosa",
+      "title": "Dosa",
+      "layout": "grid",
+      "item_ids": [
+        "reel_1",
+        "film_01",
+        "film_02",
+        "story_01"
+      ]
+    },
+    {
+      "id": "idli",
+      "title": "Idli",
+      "layout": "grid",
+      "item_ids": [
+        "film_03",
+        "film_04"
+      ]
+    },
+    {
+      "id": "coffee",
+      "title": "Coffee",
+      "layout": "grid",
+      "item_ids": [
+        "film_05",
+        "film_06"
+      ]
+    },
+    {
+      "id": "vada",
+      "title": "Vada",
+      "layout": "grid",
+      "item_ids": [
+        "film_07",
+        "film_08"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "film_01",
+      "title": "Crisp masala dosa",
+      "kind": "video",
+      "display": "auto",
+      "url": "https://www.youtube.com/watch?v=2PT3lvVfuYY",
+      "description": "YouTube",
+      "facts": [
+        {
+          "label": "Original video",
+          "value": "How To Make Crispy MASALA DOSA South Indian Style (मसाला डोसा) | Breakfast Recipe | CookWithNisha"
+        }
+      ],
+      "tags": [
+        "product:001"
+      ]
+    },
+    {
+      "id": "film_02",
+      "title": "Breakfast masala dosa",
+      "kind": "video",
+      "display": "auto",
+      "url": "https://www.youtube.com/watch?v=Mdp4-6qGWf0",
+      "description": "YouTube",
+      "facts": [
+        {
+          "label": "Original video",
+          "value": "Crispy Masala Dosa Recipe | Best Breakfast Recipe Ever! | South Indian Style Crispy Masala Dosa"
+        }
+      ],
+      "tags": [
+        "product:005"
+      ]
+    },
+    {
+      "id": "film_03",
+      "title": "Soft idli batter",
+      "kind": "video",
+      "display": "auto",
+      "url": "https://www.youtube.com/watch?v=nRwZuhTWsjw",
+      "description": "YouTube",
+      "facts": [
+        {
+          "label": "Original video",
+          "value": "Idli recipe | soft idli | idli batter recipe | how to make soft idli | spongy idli South Indian food"
+        }
+      ],
+      "tags": [
+        "product:002"
+      ]
+    },
+    {
+      "id": "film_04",
+      "title": "Fluffy South Indian idli",
+      "kind": "video",
+      "display": "auto",
+      "url": "https://www.youtube.com/watch?v=0cYk_puQ1G0",
+      "description": "YouTube",
+      "facts": [
+        {
+          "label": "Original video",
+          "value": "Idli, Soft Idli, Fluffy Idli, South Indian Idli by Tarla Dalal"
+        }
+      ],
+      "tags": [
+        "product:006"
+      ]
+    },
+    {
+      "id": "film_05",
+      "title": "Filter coffee",
+      "kind": "video",
+      "display": "auto",
+      "url": "https://www.youtube.com/watch?v=BYLbf6JGZCQ",
+      "description": "YouTube",
+      "facts": [
+        {
+          "label": "Original video",
+          "value": "How to Make South Indian Filter Coffee | Filter Coffee In Tamil | CDK"
+        }
+      ],
+      "tags": [
+        "product:003"
+      ]
+    },
+    {
+      "id": "film_06",
+      "title": "From beans to coffee",
+      "kind": "video",
+      "display": "auto",
+      "url": "https://www.youtube.com/watch?v=d-xdlOUfdww",
+      "description": "YouTube",
+      "facts": [
+        {
+          "label": "Original video",
+          "value": "Filter Coffee making from Fresh Coffee Beans | Filter Coffee at home | Tamil Native Farmer"
+        }
+      ],
+      "tags": [
+        "product:007"
+      ]
+    },
+    {
+      "id": "film_07",
+      "title": "Medu vada & chutney",
+      "kind": "video",
+      "display": "auto",
+      "url": "https://www.youtube.com/watch?v=AA_BsMGPdzw",
+      "description": "YouTube",
+      "facts": [
+        {
+          "label": "Original video",
+          "value": "Medu Vada | मेदु वड़ा की विधि | Rasam Recipe | Coconut Chutney | South Indian Breakfast | Vada Recipe"
+        }
+      ],
+      "tags": [
+        "product:004"
+      ]
+    },
+    {
+      "id": "film_08",
+      "title": "South Indian medu vada",
+      "kind": "video",
+      "display": "auto",
+      "url": "https://www.youtube.com/watch?v=SQ96ScSXVlY",
+      "description": "YouTube",
+      "facts": [
+        {
+          "label": "Original video",
+          "value": "Medu Vada, South Indian Medu Vada Recipe  by Tarla Dalal"
+        }
+      ],
+      "tags": [
+        "product:008"
+      ]
+    },
+    {
+      "id": "story_01",
+      "title": "Masala dosa recipe",
+      "kind": "post",
+      "display": "auto",
+      "url": "https://www.linkedin.com/posts/rainbow-cookhouse_masala-dosa-recipe-httpslnkdindxgjbdi-activity-7223280220135428096-Fxr1",
+      "description": "Rainbow Cookhouse",
+      "tags": [
+        "product:009"
+      ]
+    },
+    {
+      "id": "reel_1",
+      "title": "Masala dosa on the griddle",
+      "kind": "reel",
+      "display": "auto",
+      "url": "https://www.instagram.com/reel/Da7Cu_Ssado/",
+      "description": "Shree Malhar Dosa",
+      "tags": [
+        "product:010"
+      ]
+    }
+  ],
+  "custom_sections": [],
+  "translations": [
+    {
+      "locale": "ta",
+      "path": "/common/name",
+      "text": "இலை டிபன் ஹவுஸ்"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/headline",
+      "text": "தென்னிந்திய உணவகம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/location",
+      "text": "திருச்சி, தமிழ்நாடு"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/about",
+      "text": "காலைச் சிற்றுண்டி முதல் மாலை வரை மொறுமொறு தோசை, மென்மையான இட்லி, மணக்கும் ஃபில்டர் காபி வழங்குகிறோம்."
+    },
+    {
+      "locale": "ta",
+      "path": "/common/languages/0",
+      "text": "தமிழ்"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/languages/1",
+      "text": "ஆங்கிலம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/address",
+      "text": "கண்டோன்மென்ட், திருச்சி"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/hours/0/days",
+      "text": "தினமும்"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/hours/0/time",
+      "text": "காலை 7 – இரவு 9"
+    },
+    {
+      "locale": "ta",
+      "path": "/roles/0/title",
+      "text": "தென்னிந்திய உணவகம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/offerings/0",
+      "text": "தோசை"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/offerings/1",
+      "text": "இட்லி"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/offerings/2",
+      "text": "பானங்கள்"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/cuisine/0",
+      "text": "தென்னிந்திய உணவு"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/facilities/0",
+      "text": "இங்கே சாப்பிடலாம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/facilities/1",
+      "text": "பார்சல்"
+    },
+    {
+      "locale": "ta",
+      "path": "/categories/0/title",
+      "text": "எல்லாம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/categories/1/title",
+      "text": "தோசை"
+    },
+    {
+      "locale": "ta",
+      "path": "/categories/2/title",
+      "text": "இட்லி"
+    },
+    {
+      "locale": "ta",
+      "path": "/categories/3/title",
+      "text": "காபி"
+    },
+    {
+      "locale": "ta",
+      "path": "/categories/4/title",
+      "text": "வடை"
+    }
+  ],
+  "outbound": {
+    "share_platforms": [
+      "telegram",
+      "snapchat",
+      "x",
+      "threads",
+      "pinterest",
+      "sharechat"
+    ],
+    "allow_unaddressed_preview": true,
+    "card_url": "https://vcard.kallah.in/templates/t004/",
+    "whatsapp_preview": {
+      "enabled": true,
+      "title": "Ilai Tiffin House · South Indian restaurant",
+      "description": "Our kitchen serves crisp dosas, soft idlis and strong filter coffee from the first breakfast rush to the last evening order.",
+      "image_url": "https://vcard.kallah.in/templates/t004/share-cover.jpg"
+    },
+    "default_plan": "business"
+  },
+  "articles": []
+}

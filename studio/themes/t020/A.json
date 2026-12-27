@@ -1,0 +1,510 @@
+{
+  "schema_version": "2.2.0",
+  "template_id": "t020",
+  "card_id": "preview_t020",
+  "default_locale": "en",
+  "common": {
+    "name": "Siragu Trust",
+    "headline": "Community learning",
+    "location": "Trichy, Tamil Nadu",
+    "about": "We bring books and hands-on activities to neighbourhoods in Trichy, working with families to make room for reading and play.",
+    "email": "hello@siragu.example",
+    "brand_color": "#762A43",
+    "languages": [
+      "Tamil",
+      "English"
+    ],
+    "social_links": [
+      {
+        "id": "instagram",
+        "platform": "instagram",
+        "label": "Instagram",
+        "url": "https://www.instagram.com/",
+        "role_ids": [
+          "main"
+        ]
+      },
+      {
+        "id": "facebook",
+        "platform": "facebook",
+        "label": "Facebook",
+        "url": "https://www.facebook.com/",
+        "role_ids": [
+          "main"
+        ]
+      },
+      {
+        "id": "youtube",
+        "platform": "youtube",
+        "label": "YouTube",
+        "url": "https://www.youtube.com/",
+        "role_ids": [
+          "main"
+        ]
+      },
+      {
+        "id": "linkedin",
+        "platform": "linkedin",
+        "label": "LinkedIn",
+        "url": "https://www.linkedin.com/",
+        "role_ids": [
+          "main"
+        ]
+      }
+    ],
+    "phone": "+919876543210",
+    "whatsapp": "+12025550143",
+    "address": "Woraiyur, Trichy",
+    "map_url": "https://maps.example/siragu/trichy"
+  },
+  "roles": [
+    {
+      "title": "Community learning",
+      "id": "main",
+      "profile_type": "ORGANIZATION",
+      "profession_id": "ngo",
+      "field_ids": [
+        "initiatives",
+        "areas",
+        "mission",
+        "programs"
+      ],
+      "highlights": [
+        "initiatives",
+        "areas"
+      ],
+      "actions": [
+        "save",
+        "call",
+        "whatsapp",
+        "collection",
+        "email",
+        "directions",
+        "share",
+        "qr_download"
+      ],
+      "collection_label": {
+        "en": "Community stories",
+        "ta": "சமூகப் பதிவுகள்"
+      }
+    }
+  ],
+  "primary_role_id": "main",
+  "answers": {
+    "areas": [
+      "Trichy"
+    ],
+    "initiatives": [
+      {
+        "label": "Books",
+        "value": "Books on wheels"
+      },
+      {
+        "label": "Art",
+        "value": "Colour club"
+      },
+      {
+        "label": "Nature",
+        "value": "Pocket gardens"
+      }
+    ],
+    "programs": [
+      {
+        "label": "Reading circles",
+        "value": "Saturdays"
+      },
+      {
+        "label": "Weekend workshops",
+        "value": "Art and gardening"
+      }
+    ],
+    "mission": "Make books and play accessible in local parks."
+  },
+  "field_meta": {
+    "areas": {
+      "input": "list",
+      "label": {
+        "en": "Areas served",
+        "ta": "சேவை வழங்கும் பகுதிகள்"
+      }
+    },
+    "initiatives": {
+      "input": "rows",
+      "label": {
+        "en": "Initiatives and outcomes",
+        "ta": "முயற்சிகளும் முடிவுகளும்"
+      }
+    },
+    "programs": {
+      "input": "rows",
+      "label": {
+        "en": "Programmes and activities",
+        "ta": "திட்டங்களும் செயல்பாடுகளும்"
+      }
+    },
+    "mission": {
+      "input": "long",
+      "label": {
+        "en": "Mission",
+        "ta": "நோக்கம்"
+      }
+    }
+  },
+  "categories": [
+    {
+      "id": "all",
+      "title": "All",
+      "layout": "grid",
+      "item_ids": [
+        "film_01",
+        "film_03",
+        "film_05",
+        "film_07",
+        "film_02",
+        "film_04",
+        "film_06",
+        "film_08",
+        "story_01"
+      ]
+    },
+    {
+      "id": "books",
+      "title": "Books",
+      "layout": "grid",
+      "item_ids": [
+        "film_01",
+        "film_02",
+        "story_01"
+      ]
+    },
+    {
+      "id": "art",
+      "title": "Art",
+      "layout": "grid",
+      "item_ids": [
+        "film_03",
+        "film_04"
+      ]
+    },
+    {
+      "id": "nature",
+      "title": "Nature",
+      "layout": "grid",
+      "item_ids": [
+        "film_05",
+        "film_06"
+      ]
+    },
+    {
+      "id": "volunteer",
+      "title": "Volunteer",
+      "layout": "grid",
+      "item_ids": [
+        "film_07",
+        "film_08"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "film_01",
+      "title": "A mobile library",
+      "kind": "video",
+      "display": "auto",
+      "url": "https://www.youtube.com/watch?v=wgXK92UuPts",
+      "description": "YouTube",
+      "facts": [
+        {
+          "label": "Original video",
+          "value": "Mobile Library"
+        }
+      ],
+      "tags": [
+        "product:001"
+      ]
+    },
+    {
+      "id": "film_02",
+      "title": "Books on wheels",
+      "kind": "video",
+      "display": "auto",
+      "url": "https://www.youtube.com/watch?v=GWFCVJ4X9G0",
+      "description": "YouTube",
+      "facts": [
+        {
+          "label": "Original video",
+          "value": "Books on Wheels: RDT Mobile Library Project"
+        }
+      ],
+      "tags": [
+        "product:005"
+      ]
+    },
+    {
+      "id": "film_03",
+      "title": "Mandala art workshop",
+      "kind": "video",
+      "display": "auto",
+      "url": "https://www.youtube.com/watch?v=Aggx0Ny3qSg",
+      "description": "YouTube",
+      "facts": [
+        {
+          "label": "Original video",
+          "value": "Home Studio – Mandala art workshop with Divdrisht Kaur Suri"
+        }
+      ],
+      "tags": [
+        "product:002"
+      ]
+    },
+    {
+      "id": "film_04",
+      "title": "Planning an art session",
+      "kind": "video",
+      "display": "auto",
+      "url": "https://www.youtube.com/watch?v=Iqk0o_Yhl9w",
+      "description": "YouTube",
+      "facts": [
+        {
+          "label": "Original video",
+          "value": "Planning for a painting session - art workshop for children"
+        }
+      ],
+      "tags": [
+        "product:006"
+      ]
+    },
+    {
+      "id": "film_05",
+      "title": "Each one, plant one",
+      "kind": "video",
+      "display": "auto",
+      "url": "https://www.youtube.com/watch?v=xgSv6_TsYKo",
+      "description": "YouTube",
+      "facts": [
+        {
+          "label": "Original video",
+          "value": "Each One, Plant One | Tree Plantation Drive | ESG Program by Movate"
+        }
+      ],
+      "tags": [
+        "product:003"
+      ]
+    },
+    {
+      "id": "film_06",
+      "title": "A community tree drive",
+      "kind": "video",
+      "display": "auto",
+      "url": "https://www.youtube.com/watch?v=CX47mg6mw-U",
+      "description": "YouTube",
+      "facts": [
+        {
+          "label": "Original video",
+          "value": "CARE GREEN DRIVE I Chettinad Health City I  Mega Tree Plantation Campaign I  300+ Trees"
+        }
+      ],
+      "tags": [
+        "product:007"
+      ]
+    },
+    {
+      "id": "film_07",
+      "title": "Teaching rural India",
+      "kind": "video",
+      "display": "auto",
+      "url": "https://www.youtube.com/watch?v=gqd91wvWZYg",
+      "description": "YouTube",
+      "facts": [
+        {
+          "label": "Original video",
+          "value": "Volunteer Today | Teach Rural India Online | eVidyaloka"
+        }
+      ],
+      "tags": [
+        "product:004"
+      ]
+    },
+    {
+      "id": "film_08",
+      "title": "Learning with volunteers",
+      "kind": "video",
+      "display": "auto",
+      "url": "https://www.youtube.com/watch?v=X_65Ia-dipA",
+      "description": "YouTube",
+      "facts": [
+        {
+          "label": "Original video",
+          "value": "Empowering Young Minds Across India | eVidyaloka"
+        }
+      ],
+      "tags": [
+        "product:008"
+      ]
+    },
+    {
+      "id": "story_01",
+      "title": "Mobile libraries in Bengal",
+      "kind": "post",
+      "display": "auto",
+      "url": "https://www.linkedin.com/posts/thebetterindia_they-rejected-the-us-to-help-50000-indian-activity-7464956043002007552-1NIx",
+      "description": "The Better India",
+      "tags": [
+        "product:009"
+      ]
+    }
+  ],
+  "custom_sections": [],
+  "translations": [
+    {
+      "locale": "ta",
+      "path": "/common/name",
+      "text": "சிறகு அறக்கட்டளை"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/headline",
+      "text": "சமூகக் கற்றல்"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/location",
+      "text": "திருச்சி, தமிழ்நாடு"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/about",
+      "text": "திருச்சியின் பல பகுதிகளுக்குப் புத்தகங்களையும் செயல்வழிக் கற்றலையும் கொண்டு செல்கிறோம். குடும்பங்களுடன் இணைந்து குழந்தைகள் படிக்கவும் விளையாடவும் இடம் அமைக்கிறோம்."
+    },
+    {
+      "locale": "ta",
+      "path": "/common/languages/0",
+      "text": "தமிழ்"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/languages/1",
+      "text": "ஆங்கிலம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/address",
+      "text": "உறையூர், திருச்சி"
+    },
+    {
+      "locale": "ta",
+      "path": "/roles/0/title",
+      "text": "சமூகக் கற்றல்"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/areas/0",
+      "text": "திருச்சி"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/initiatives/0/label",
+      "text": "புத்தகங்கள்"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/initiatives/0/value",
+      "text": "நடமாடும் நூலகம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/initiatives/1/label",
+      "text": "கலை"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/initiatives/1/value",
+      "text": "வண்ணக் குழு"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/initiatives/2/label",
+      "text": "இயற்கை"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/initiatives/2/value",
+      "text": "சிறு தோட்டங்கள்"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/programs/0/label",
+      "text": "வாசிப்பு வட்டங்கள்"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/programs/0/value",
+      "text": "சனிக்கிழமைகள்"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/programs/1/label",
+      "text": "வார இறுதிப் பயிலரங்குகள்"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/programs/1/value",
+      "text": "கலை மற்றும் தோட்டக்கலை"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/mission",
+      "text": "உள்ளூர்ப் பூங்காக்களில் புத்தகங்களும் விளையாட்டுகளும் அனைவருக்கும் கிடைக்கச் செய்வது."
+    },
+    {
+      "locale": "ta",
+      "path": "/categories/0/title",
+      "text": "எல்லாம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/categories/1/title",
+      "text": "நூல்கள்"
+    },
+    {
+      "locale": "ta",
+      "path": "/categories/2/title",
+      "text": "கலை"
+    },
+    {
+      "locale": "ta",
+      "path": "/categories/3/title",
+      "text": "இயற்கை"
+    },
+    {
+      "locale": "ta",
+      "path": "/categories/4/title",
+      "text": "தன்னார்வம்"
+    }
+  ],
+  "outbound": {
+    "share_platforms": [
+      "telegram",
+      "snapchat",
+      "x",
+      "threads",
+      "pinterest",
+      "sharechat"
+    ],
+    "allow_unaddressed_preview": true,
+    "card_url": "https://vcard.kallah.in/templates/t020/",
+    "whatsapp_preview": {
+      "enabled": true,
+      "title": "Siragu Trust · Community learning",
+      "description": "We bring books and hands-on activities to neighbourhoods in Trichy, working with families to make room for reading and play.",
+      "image_url": "https://vcard.kallah.in/templates/t020/share-cover.jpg"
+    },
+    "default_plan": "showcase"
+  },
+  "articles": [
+    {
+      "url": "https://timesofindia.indiatimes.com/city/trichy/20-mt-of-litter-removed-from-cauvery-in-trichy/articleshow/121697689.cms",
+      "title": "Volunteers clear litter from the Cauvery in Trichy"
+    }
+  ]
+}

@@ -1,0 +1,461 @@
+{
+  "schema_version": "2.2.0",
+  "template_id": "t012",
+  "card_id": "preview_t012",
+  "default_locale": "en",
+  "common": {
+    "name": "Tara Ilan",
+    "headline": "Style Creator",
+    "location": "Trichy, India",
+    "about": "I share ways to style local fabrics, take you inside Trichy shops and film the small details behind each outfit.",
+    "email": "hello@tarailan.example",
+    "brand_color": "#A40624",
+    "languages": [
+      "Tamil",
+      "English"
+    ],
+    "social_links": [
+      {
+        "id": "instagram",
+        "platform": "instagram",
+        "label": "Instagram",
+        "url": "https://www.instagram.com/",
+        "role_ids": [
+          "main"
+        ]
+      },
+      {
+        "id": "youtube",
+        "platform": "youtube",
+        "label": "YouTube",
+        "url": "https://www.youtube.com/",
+        "role_ids": [
+          "main"
+        ]
+      },
+      {
+        "id": "pinterest",
+        "platform": "pinterest",
+        "label": "Pinterest",
+        "url": "https://www.pinterest.com/",
+        "role_ids": [
+          "main"
+        ]
+      },
+      {
+        "id": "facebook",
+        "platform": "facebook",
+        "label": "Facebook",
+        "url": "https://www.facebook.com/",
+        "role_ids": [
+          "main"
+        ]
+      }
+    ],
+    "phone": "+919876543210",
+    "whatsapp": "+12025550143"
+  },
+  "roles": [
+    {
+      "title": "Style Creator",
+      "id": "main",
+      "profile_type": "PUBLIC_PERSONALITY",
+      "profession_id": "influencer",
+      "field_ids": [
+        "topics",
+        "collaborations",
+        "formats",
+        "media_kit_url",
+        "collab_email"
+      ],
+      "highlights": [
+        "topics",
+        "collaborations"
+      ],
+      "actions": [
+        "save",
+        "call",
+        "whatsapp",
+        "collection",
+        "email",
+        "share",
+        "media_kit_url",
+        "collab_email",
+        "qr_download"
+      ],
+      "collection_label": {
+        "en": "The style file",
+        "ta": "அலங்காரக் குறிப்புகள்"
+      }
+    }
+  ],
+  "primary_role_id": "main",
+  "answers": {
+    "topics": [
+      "Local fabrics",
+      "Accessories"
+    ],
+    "collaborations": [
+      "Brand stories",
+      "Styling"
+    ],
+    "formats": [
+      "Reels",
+      "Shorts",
+      "Photos"
+    ],
+    "media_kit_url": "https://tarailan.example/tarailan/kit",
+    "collab_email": "hello@tarailan.example"
+  },
+  "field_meta": {
+    "topics": {
+      "input": "list",
+      "label": {
+        "en": "Topics covered",
+        "ta": "உள்ளடக்கத் தலைப்புகள்"
+      }
+    },
+    "collaborations": {
+      "input": "list",
+      "label": {
+        "en": "Collaboration interests",
+        "ta": "இணைந்து பணியாற்றும் விருப்பங்கள்"
+      }
+    },
+    "formats": {
+      "input": "list",
+      "label": {
+        "en": "Content formats",
+        "ta": "உள்ளடக்க வடிவங்கள்"
+      }
+    },
+    "media_kit_url": {
+      "input": "url",
+      "label": {
+        "en": "Media kit",
+        "ta": "ஊடகத் தகவல் தொகுப்பு"
+      }
+    },
+    "collab_email": {
+      "input": "email",
+      "label": {
+        "en": "Collaboration enquiries",
+        "ta": "ஒத்துழைப்புக்கான மின்னஞ்சல்"
+      }
+    }
+  },
+  "categories": [
+    {
+      "id": "all",
+      "title": "All",
+      "layout": "grid",
+      "item_ids": [
+        "film_01",
+        "film_03",
+        "film_05",
+        "film_07",
+        "film_02",
+        "film_04",
+        "film_06",
+        "film_08"
+      ]
+    },
+    {
+      "id": "sarees",
+      "title": "Sarees",
+      "layout": "grid",
+      "item_ids": [
+        "film_01",
+        "film_02"
+      ]
+    },
+    {
+      "id": "dupattas",
+      "title": "Dupattas",
+      "layout": "grid",
+      "item_ids": [
+        "film_03",
+        "film_04"
+      ]
+    },
+    {
+      "id": "details",
+      "title": "Details",
+      "layout": "grid",
+      "item_ids": [
+        "film_05",
+        "film_06"
+      ]
+    },
+    {
+      "id": "kurtas",
+      "title": "Kurtas",
+      "layout": "grid",
+      "item_ids": [
+        "film_07",
+        "film_08"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "film_01",
+      "title": "The infinity drape",
+      "kind": "video",
+      "display": "auto",
+      "url": "https://www.youtube.com/watch?v=8FywoHDVhEU",
+      "description": "YouTube",
+      "facts": [
+        {
+          "label": "Original video",
+          "value": "Infinity Drape | How to wear Saree for Beginners | Easy Saree Draping Tutorial"
+        }
+      ],
+      "tags": [
+        "product:001"
+      ]
+    },
+    {
+      "id": "film_02",
+      "title": "Four saree drapes",
+      "kind": "video",
+      "display": "auto",
+      "url": "https://www.youtube.com/watch?v=la4Ply7w1ts",
+      "description": "YouTube",
+      "facts": [
+        {
+          "label": "Original video",
+          "value": "4 NEW Saree Draping Styles - How To Wear Sari Perfectly to Look SLIM & TALL | Anaysa"
+        }
+      ],
+      "tags": [
+        "product:005"
+      ]
+    },
+    {
+      "id": "film_03",
+      "title": "Setting a dupatta",
+      "kind": "video",
+      "display": "auto",
+      "url": "https://www.youtube.com/watch?v=BsfM6ADLXYA",
+      "description": "YouTube",
+      "facts": [
+        {
+          "label": "Original video",
+          "value": "Dupatta Style / दुपट्टा सेट करने का सही तरीका - monikazz kitchen"
+        }
+      ],
+      "tags": [
+        "product:002"
+      ]
+    },
+    {
+      "id": "film_04",
+      "title": "Dupatta styling ideas",
+      "kind": "video",
+      "display": "auto",
+      "url": "https://www.youtube.com/watch?v=Mz3yp0Y2ny4",
+      "description": "YouTube",
+      "facts": [
+        {
+          "label": "Original video",
+          "value": "Fashion tips | Styling tips for Women | How to style dupatta | Kurti Styling Tips | Urmila Nimbalkar"
+        }
+      ],
+      "tags": [
+        "product:006"
+      ]
+    },
+    {
+      "id": "film_05",
+      "title": "Draping essentials",
+      "kind": "video",
+      "display": "auto",
+      "url": "https://www.youtube.com/watch?v=zozfIsJ-Q_k",
+      "description": "YouTube",
+      "facts": [
+        {
+          "label": "Original video",
+          "value": "Saree Draping Must Have | Saree Tips | Must Buy Styling Items"
+        }
+      ],
+      "tags": [
+        "product:003"
+      ]
+    },
+    {
+      "id": "film_06",
+      "title": "Matching jewellery",
+      "kind": "video",
+      "display": "auto",
+      "url": "https://www.youtube.com/watch?v=zoGDjy6YMU8",
+      "description": "YouTube",
+      "facts": [
+        {
+          "label": "Original video",
+          "value": "How to choose jewelry on Saree? | Matching Jewellery  | Styling Tips | Urmila Nimbalkar"
+        }
+      ],
+      "tags": [
+        "product:007"
+      ]
+    },
+    {
+      "id": "film_07",
+      "title": "College kurtas",
+      "kind": "video",
+      "display": "auto",
+      "url": "https://www.youtube.com/watch?v=gK2m-Wuw9KA",
+      "description": "YouTube",
+      "facts": [
+        {
+          "label": "Original video",
+          "value": "Kurtas you can wear to COLLEGE! Styling guide for college girls"
+        }
+      ],
+      "tags": [
+        "product:004"
+      ]
+    },
+    {
+      "id": "film_08",
+      "title": "Kurtas with denim",
+      "kind": "video",
+      "display": "auto",
+      "url": "https://www.youtube.com/watch?v=yYhXYgbAEIc",
+      "description": "YouTube",
+      "facts": [
+        {
+          "label": "Original video",
+          "value": "How to Style Kurtis with jeans for college & office / ft. Aurelia kurti haul shopping with Vaishali"
+        }
+      ],
+      "tags": [
+        "product:008"
+      ]
+    }
+  ],
+  "custom_sections": [],
+  "translations": [
+    {
+      "locale": "ta",
+      "path": "/common/name",
+      "text": "தாரா இளன்"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/headline",
+      "text": "ஆடை அலங்காரப் படைப்பாளர்"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/location",
+      "text": "திருச்சி, இந்தியா"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/about",
+      "text": "உள்ளூர்த் துணிகளை அணியும் விதங்களைப் பகிர்ந்து, திருச்சிக் கடைகளுக்கு உங்களை அழைத்துச் சென்று, ஒவ்வோர் ஆடையின் நுணுக்கங்களையும் படமாக்குகிறேன்."
+    },
+    {
+      "locale": "ta",
+      "path": "/common/languages/0",
+      "text": "தமிழ்"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/languages/1",
+      "text": "ஆங்கிலம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/roles/0/title",
+      "text": "ஆடை அலங்காரப் படைப்பாளர்"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/topics/0",
+      "text": "உள்ளூர்த் துணிகள்"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/topics/1",
+      "text": "அணிகலன்கள்"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/collaborations/0",
+      "text": "பிராண்டுகளின் கதைகள்"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/collaborations/1",
+      "text": "ஆடை அலங்காரம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/formats/0",
+      "text": "ரீல்ஸ்"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/formats/1",
+      "text": "ஷார்ட்ஸ்"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/formats/2",
+      "text": "புகைப்படங்கள்"
+    },
+    {
+      "locale": "ta",
+      "path": "/categories/0/title",
+      "text": "எல்லாம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/categories/1/title",
+      "text": "சேலை"
+    },
+    {
+      "locale": "ta",
+      "path": "/categories/2/title",
+      "text": "துப்பட்டா"
+    },
+    {
+      "locale": "ta",
+      "path": "/categories/3/title",
+      "text": "அணிகலன்"
+    },
+    {
+      "locale": "ta",
+      "path": "/categories/4/title",
+      "text": "குர்தா"
+    }
+  ],
+  "outbound": {
+    "share_platforms": [
+      "telegram",
+      "snapchat",
+      "x",
+      "threads",
+      "pinterest",
+      "sharechat"
+    ],
+    "allow_unaddressed_preview": true,
+    "card_url": "https://vcard.kallah.in/templates/t012/",
+    "whatsapp_preview": {
+      "enabled": true,
+      "title": "Tara Ilan · Style Creator",
+      "description": "I share ways to style local fabrics, take you inside Trichy shops and film the small details behind each outfit.",
+      "image_url": "https://vcard.kallah.in/templates/t012/share-cover.jpg"
+    },
+    "default_plan": "showcase"
+  },
+  "articles": [
+    {
+      "url": "https://thebetterindia.com/culture/traditional-weaving-india-handwoven-textiles-weaving-traditions-crafts-culture-handloom-heritage-10940211",
+      "title": "Explore India’s handloom traditions"
+    }
+  ]
+}

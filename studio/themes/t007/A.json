@@ -1,0 +1,623 @@
+{
+  "schema_version": "2.2.0",
+  "template_id": "t007",
+  "card_id": "preview_t007",
+  "default_locale": "en",
+  "common": {
+    "name": "Dr. Nila Raman",
+    "headline": "Family Physician",
+    "about": "I care for families in Trichy and make short videos in Tamil about the questions I hear in my clinic.",
+    "location": "Trichy, Tamil Nadu",
+    "phone": "+919876543210",
+    "whatsapp": "+12025550143",
+    "email": "hello@vaan.example",
+    "languages": [
+      "Tamil",
+      "English"
+    ],
+    "brand_color": "#004D4B",
+    "profile_alt": "Dr. Nila Raman in a white coat with a stethoscope.",
+    "banner_alt": "A sunlit clinic with mint walls and indoor plants.",
+    "logo_alt": "A coral heart beside the Vaan Clinic name.",
+    "social_links": [
+      {
+        "id": "youtube",
+        "platform": "youtube",
+        "label": "YouTube",
+        "url": "https://www.youtube.com/",
+        "role_ids": [
+          "youtuber"
+        ]
+      },
+      {
+        "id": "instagram",
+        "platform": "instagram",
+        "label": "Instagram",
+        "url": "https://www.instagram.com/",
+        "role_ids": [
+          "youtuber"
+        ]
+      },
+      {
+        "id": "facebook",
+        "platform": "facebook",
+        "label": "Facebook",
+        "url": "https://www.facebook.com/",
+        "role_ids": [
+          "main"
+        ]
+      },
+      {
+        "id": "linkedin",
+        "platform": "linkedin",
+        "label": "LinkedIn",
+        "url": "https://www.linkedin.com/",
+        "role_ids": [
+          "main"
+        ]
+      }
+    ],
+    "map_url": "https://www.google.com/maps/search/?api=1&query=Dr.%20Nila%20Raman%2C%20Trichy%2C%20Tamil%20Nadu"
+  },
+  "roles": [
+    {
+      "company": "Vaan Clinic",
+      "title": "Family Physician",
+      "id": "main",
+      "profile_type": "PROFESSIONAL",
+      "profession_id": "doctor",
+      "field_ids": [
+        "specialties",
+        "clinic_locations",
+        "consult_modes",
+        "consult_url"
+      ],
+      "highlights": [
+        "specialties",
+        "clinic_locations"
+      ],
+      "actions": [
+        "save",
+        "call",
+        "whatsapp",
+        "collection",
+        "consult_url",
+        "directions",
+        "email",
+        "share",
+        "qr_download",
+        "website",
+        "review"
+      ],
+      "collection_label": {
+        "en": "Health library",
+        "ta": "நலக் குறிப்புகள்"
+      }
+    },
+    {
+      "title": "YouTuber",
+      "id": "youtuber",
+      "profile_type": "PUBLIC_PERSONALITY",
+      "profession_id": "youtuber",
+      "field_ids": [
+        "channel_name",
+        "channel_url",
+        "topics",
+        "featured_url"
+      ],
+      "highlights": [
+        "channel_name",
+        "channel_url"
+      ],
+      "actions": [
+        "collection",
+        "channel_url",
+        "featured_url",
+        "social.youtube",
+        "social.instagram",
+        "share",
+        "save",
+        "call",
+        "qr_download",
+        "website",
+        "review",
+        "directions"
+      ],
+      "collection_label": {
+        "en": "Ask Dr. Nila",
+        "ta": "டாக்டர் நிலாவிடம் கேளுங்கள்"
+      }
+    }
+  ],
+  "primary_role_id": "main",
+  "answers": {
+    "specialties": [
+      "Family medicine"
+    ],
+    "clinic_locations": [
+      {
+        "name": "Thillai Nagar",
+        "address": "Thillai Nagar, Trichy",
+        "map_url": "https://maps.example/vaan/thillai-nagar",
+        "hours": [
+          {
+            "days": "Mon – Fri",
+            "time": "5:00 – 8:00 pm",
+            "timezone": "Asia/Kolkata"
+          }
+        ]
+      },
+      {
+        "name": "Srirangam",
+        "address": "Srirangam, Trichy",
+        "map_url": "https://maps.example/vaan/srirangam",
+        "hours": [
+          {
+            "days": "Sat",
+            "time": "9:00 am – 1:00 pm",
+            "timezone": "Asia/Kolkata"
+          }
+        ]
+      }
+    ],
+    "consult_modes": [
+      "In-person visits"
+    ],
+    "consult_url": "https://vaan.example/appointments/thillai-nagar",
+    "channel_name": "Ask Dr. Nila",
+    "channel_url": "https://youtube.example/ask-dr-nila",
+    "topics": [
+      "Sleep",
+      "Food",
+      "Checkups"
+    ],
+    "featured_url": "https://youtube.example/ask-dr-nila/videos/wake-at-three"
+  },
+  "field_meta": {
+    "specialties": {
+      "input": "list",
+      "label": {
+        "en": "Specialties",
+        "ta": "சிறப்புத் துறைகள்"
+      }
+    },
+    "clinic_locations": {
+      "input": "places",
+      "label": {
+        "en": "Clinics and consultation hours",
+        "ta": "மருத்துவமனைகளும் ஆலோசனை நேரமும்"
+      }
+    },
+    "consult_modes": {
+      "input": "list",
+      "label": {
+        "en": "Consultation types",
+        "ta": "ஆலோசனை முறைகள்"
+      }
+    },
+    "consult_url": {
+      "input": "url",
+      "label": {
+        "en": "External consultation or appointment link",
+        "ta": "வெளிப்புற சந்திப்பு இணைப்பு"
+      }
+    },
+    "channel_name": {
+      "input": "text",
+      "label": {
+        "en": "Channel or programme name",
+        "ta": "சேனல் அல்லது நிகழ்ச்சியின் பெயர்"
+      }
+    },
+    "channel_url": {
+      "input": "url",
+      "label": {
+        "en": "Main channel",
+        "ta": "முதன்மை சேனல்"
+      }
+    },
+    "topics": {
+      "input": "list",
+      "label": {
+        "en": "Topics covered",
+        "ta": "உள்ளடக்கத் தலைப்புகள்"
+      }
+    },
+    "featured_url": {
+      "input": "url",
+      "label": {
+        "en": "Featured work",
+        "ta": "சிறப்புப் பதிவு"
+      }
+    }
+  },
+  "categories": [
+    {
+      "id": "all",
+      "title": "All",
+      "layout": "grid",
+      "item_ids": [
+        "film_01",
+        "film_03",
+        "film_05",
+        "film_07",
+        "film_02",
+        "film_04",
+        "film_06",
+        "film_08"
+      ]
+    },
+    {
+      "id": "sleep",
+      "title": "Sleep",
+      "layout": "grid",
+      "item_ids": [
+        "film_01",
+        "film_02"
+      ]
+    },
+    {
+      "id": "nutrition",
+      "title": "Nutrition",
+      "layout": "grid",
+      "item_ids": [
+        "film_03",
+        "film_04"
+      ]
+    },
+    {
+      "id": "visits",
+      "title": "Visits",
+      "layout": "grid",
+      "item_ids": [
+        "film_05",
+        "film_06"
+      ]
+    },
+    {
+      "id": "hygiene",
+      "title": "Hygiene",
+      "layout": "grid",
+      "item_ids": [
+        "film_07",
+        "film_08"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "film_01",
+      "title": "Better sleep habits",
+      "kind": "video",
+      "display": "auto",
+      "url": "https://www.youtube.com/watch?v=s2lwUIKsRWg",
+      "description": "YouTube",
+      "facts": [
+        {
+          "label": "Original video",
+          "value": "Mayo Clinic Minute: Tips for Better Sleep"
+        }
+      ],
+      "tags": [
+        "product:001"
+      ]
+    },
+    {
+      "id": "film_02",
+      "title": "Sleep tips from Mayo Clinic",
+      "kind": "video",
+      "display": "auto",
+      "url": "https://www.youtube.com/watch?v=fjVA_mmFmxU",
+      "description": "YouTube",
+      "facts": [
+        {
+          "label": "Original video",
+          "value": "Mayo Clinic Minute - Tips for better sleep"
+        }
+      ],
+      "tags": [
+        "product:005"
+      ]
+    },
+    {
+      "id": "film_03",
+      "title": "Nutrition through the day",
+      "kind": "video",
+      "display": "auto",
+      "url": "https://www.youtube.com/watch?v=w2hVQA51zG8",
+      "description": "YouTube",
+      "facts": [
+        {
+          "label": "Original video",
+          "value": "Guidelines for Nutrition & Fitting Healthy Eating into the Day: Part 7"
+        }
+      ],
+      "tags": [
+        "product:002"
+      ]
+    },
+    {
+      "id": "film_04",
+      "title": "A balanced plate",
+      "kind": "video",
+      "display": "auto",
+      "url": "https://www.youtube.com/watch?v=UuvvbGSe_Y4",
+      "description": "YouTube",
+      "facts": [
+        {
+          "label": "Original video",
+          "value": "Our Plate"
+        }
+      ],
+      "tags": [
+        "product:006"
+      ]
+    },
+    {
+      "id": "film_05",
+      "title": "Checkup or office visit",
+      "kind": "video",
+      "display": "auto",
+      "url": "https://www.youtube.com/watch?v=KdYN7q0ssVo",
+      "description": "YouTube",
+      "facts": [
+        {
+          "label": "Original video",
+          "value": "Annual Check Up or Office Visit"
+        }
+      ],
+      "tags": [
+        "product:003"
+      ]
+    },
+    {
+      "id": "film_06",
+      "title": "Annual wellness visits",
+      "kind": "video",
+      "display": "auto",
+      "url": "https://www.youtube.com/watch?v=8wF1L74FSkk",
+      "description": "YouTube",
+      "facts": [
+        {
+          "label": "Original video",
+          "value": "Making the most of your annual wellness visit. Katherine Lee, MD, UF Health Family Medicine"
+        }
+      ],
+      "tags": [
+        "product:007"
+      ]
+    },
+    {
+      "id": "film_07",
+      "title": "Handwashing basics",
+      "kind": "video",
+      "display": "auto",
+      "url": "https://www.youtube.com/watch?v=fpXh2XHwMmE",
+      "description": "YouTube",
+      "facts": [
+        {
+          "label": "Original video",
+          "value": "What you need to know about handwashing"
+        }
+      ],
+      "tags": [
+        "product:004"
+      ]
+    },
+    {
+      "id": "film_08",
+      "title": "Clean hands",
+      "kind": "video",
+      "display": "auto",
+      "url": "https://www.youtube.com/watch?v=qJG72sycQB8",
+      "description": "YouTube",
+      "facts": [
+        {
+          "label": "Original video",
+          "value": "Wash Your Hands"
+        }
+      ],
+      "tags": [
+        "product:008"
+      ]
+    }
+  ],
+  "custom_sections": [],
+  "translations": [
+    {
+      "locale": "ta",
+      "path": "/common/name",
+      "text": "டாக்டர் நிலா ராமன்"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/headline",
+      "text": "குடும்ப நல மருத்துவர்"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/about",
+      "text": "திருச்சியில் குடும்பங்களுக்கு மருத்துவ ஆலோசனை வழங்குகிறேன். என்னிடம் அடிக்கடி கேட்கப்படும் கேள்விகளுக்குத் தமிழில் சிறிய காணொளிகள் மூலம் பதில் அளிக்கிறேன்."
+    },
+    {
+      "locale": "ta",
+      "path": "/common/location",
+      "text": "திருச்சி, தமிழ்நாடு"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/languages/0",
+      "text": "தமிழ்"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/languages/1",
+      "text": "ஆங்கிலம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/profile_alt",
+      "text": "வெள்ளைக் கோட் அணிந்து, கழுத்தில் ஸ்டெதஸ்கோப்புடன் டாக்டர் நிலா ராமன்."
+    },
+    {
+      "locale": "ta",
+      "path": "/common/banner_alt",
+      "text": "வெளிர் பச்சைச் சுவர்களும் செடிகளும் கொண்ட அறையில் விழும் சூரிய ஒளி."
+    },
+    {
+      "locale": "ta",
+      "path": "/common/logo_alt",
+      "text": "வான் கிளினிக் பெயருக்கு அருகில் பவள நிற இதயம்."
+    },
+    {
+      "locale": "ta",
+      "path": "/common/social_links/0/label",
+      "text": "யூடியூப்"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/social_links/1/label",
+      "text": "இன்ஸ்டாகிராம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/social_links/2/label",
+      "text": "ஃபேஸ்புக்"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/social_links/3/label",
+      "text": "லிங்க்ட்இன்"
+    },
+    {
+      "locale": "ta",
+      "path": "/roles/0/title",
+      "text": "குடும்ப நல மருத்துவர்"
+    },
+    {
+      "locale": "ta",
+      "path": "/roles/0/company",
+      "text": "வான் கிளினிக்"
+    },
+    {
+      "locale": "ta",
+      "path": "/roles/1/title",
+      "text": "யூடியூப் படைப்பாளர்"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/clinic_locations/0/name",
+      "text": "தில்லை நகர்"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/clinic_locations/0/address",
+      "text": "தில்லை நகர், திருச்சி"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/clinic_locations/0/hours/0/days",
+      "text": "திங்கள் – வெள்ளி"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/clinic_locations/0/hours/0/time",
+      "text": "மாலை 5:00 – இரவு 8:00"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/clinic_locations/1/name",
+      "text": "ஸ்ரீரங்கம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/clinic_locations/1/address",
+      "text": "ஸ்ரீரங்கம், திருச்சி"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/clinic_locations/1/hours/0/days",
+      "text": "சனி"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/clinic_locations/1/hours/0/time",
+      "text": "காலை 9:00 – மதியம் 1:00"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/specialties/0",
+      "text": "குடும்ப மருத்துவம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/consult_modes/0",
+      "text": "நேரில் ஆலோசனை"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/channel_name",
+      "text": "டாக்டர் நிலாவிடம் கேளுங்கள்"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/topics/0",
+      "text": "தூக்கம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/topics/1",
+      "text": "உணவு"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/topics/2",
+      "text": "பரிசோதனைகள்"
+    },
+    {
+      "locale": "ta",
+      "path": "/categories/0/title",
+      "text": "எல்லாம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/categories/1/title",
+      "text": "தூக்கம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/categories/2/title",
+      "text": "உணவு"
+    },
+    {
+      "locale": "ta",
+      "path": "/categories/3/title",
+      "text": "பரிசோதனை"
+    },
+    {
+      "locale": "ta",
+      "path": "/categories/4/title",
+      "text": "சுகாதாரம்"
+    }
+  ],
+  "outbound": {
+    "share_platforms": [
+      "telegram",
+      "snapchat",
+      "x",
+      "threads",
+      "pinterest",
+      "sharechat"
+    ],
+    "allow_unaddressed_preview": true,
+    "card_url": "https://vcard.kallah.in/templates/t007/",
+    "whatsapp_preview": {
+      "enabled": true,
+      "title": "Dr. Nila Raman · Family Physician",
+      "description": "I care for families in Trichy and make short videos in Tamil about the questions I hear in my clinic.",
+      "image_url": "https://vcard.kallah.in/templates/t007/share-cover.jpg"
+    },
+    "default_plan": "showcase"
+  },
+  "articles": []
+}

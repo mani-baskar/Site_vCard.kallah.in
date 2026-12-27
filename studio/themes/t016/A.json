@@ -1,0 +1,485 @@
+{
+  "schema_version": "2.2.0",
+  "template_id": "t016",
+  "card_id": "preview_t016",
+  "default_locale": "en",
+  "common": {
+    "name": "Mullai College",
+    "headline": "Arts & Science",
+    "location": "Trichy, Tamil Nadu",
+    "about": "Our students combine classroom study with laboratory work, local field visits and projects mentored by faculty across three departments.",
+    "email": "hello@mullai.example",
+    "brand_color": "#053821",
+    "languages": [
+      "Tamil",
+      "English"
+    ],
+    "social_links": [
+      {
+        "id": "linkedin",
+        "platform": "linkedin",
+        "label": "LinkedIn",
+        "url": "https://www.linkedin.com/",
+        "role_ids": [
+          "main"
+        ]
+      },
+      {
+        "id": "instagram",
+        "platform": "instagram",
+        "label": "Instagram",
+        "url": "https://www.instagram.com/",
+        "role_ids": [
+          "main"
+        ]
+      },
+      {
+        "id": "facebook",
+        "platform": "facebook",
+        "label": "Facebook",
+        "url": "https://www.facebook.com/",
+        "role_ids": [
+          "main"
+        ]
+      },
+      {
+        "id": "youtube",
+        "platform": "youtube",
+        "label": "YouTube",
+        "url": "https://www.youtube.com/",
+        "role_ids": [
+          "main"
+        ]
+      }
+    ],
+    "phone": "+919876543210",
+    "whatsapp": "+12025550143",
+    "address": "Cantonment, Trichy",
+    "map_url": "https://maps.example/mullai/trichy"
+  },
+  "roles": [
+    {
+      "title": "Arts & Science",
+      "id": "main",
+      "profile_type": "ORGANIZATION",
+      "profession_id": "college",
+      "field_ids": [
+        "departments",
+        "courses",
+        "admissions",
+        "admissions_url",
+        "facilities"
+      ],
+      "highlights": [
+        "departments",
+        "courses"
+      ],
+      "actions": [
+        "save",
+        "call",
+        "whatsapp",
+        "collection",
+        "email",
+        "directions",
+        "share",
+        "admissions_url",
+        "qr_download"
+      ],
+      "collection_label": {
+        "en": "Beyond the classroom",
+        "ta": "வகுப்பறைக்கு வெளியே"
+      }
+    }
+  ],
+  "primary_role_id": "main",
+  "answers": {
+    "departments": [
+      "Life Sciences",
+      "English",
+      "Commerce"
+    ],
+    "courses": [
+      {
+        "label": "Life Sciences",
+        "value": "BSc"
+      },
+      {
+        "label": "English",
+        "value": "BA"
+      },
+      {
+        "label": "Commerce",
+        "value": "BCom"
+      }
+    ],
+    "admissions": "Admissions 2027",
+    "admissions_url": "https://mullai.example/admissions",
+    "facilities": [
+      "Library",
+      "Laboratories",
+      "Sports"
+    ]
+  },
+  "field_meta": {
+    "departments": {
+      "input": "list",
+      "label": {
+        "en": "Departments",
+        "ta": "துறைகள்"
+      }
+    },
+    "courses": {
+      "input": "rows",
+      "label": {
+        "en": "Courses and duration",
+        "ta": "படிப்புகளும் கால அளவும்"
+      }
+    },
+    "admissions": {
+      "input": "text",
+      "label": {
+        "en": "Admission information",
+        "ta": "சேர்க்கை விவரம்"
+      }
+    },
+    "admissions_url": {
+      "input": "url",
+      "label": {
+        "en": "Admissions page",
+        "ta": "சேர்க்கைப் பக்கம்"
+      }
+    },
+    "facilities": {
+      "input": "list",
+      "label": {
+        "en": "Facilities",
+        "ta": "வசதிகள்"
+      }
+    }
+  },
+  "categories": [
+    {
+      "id": "all",
+      "title": "All",
+      "layout": "grid",
+      "item_ids": [
+        "film_01",
+        "film_03",
+        "film_05",
+        "film_07",
+        "film_02",
+        "film_04",
+        "film_06"
+      ]
+    },
+    {
+      "id": "science",
+      "title": "Science",
+      "layout": "grid",
+      "item_ids": [
+        "film_01",
+        "film_02"
+      ]
+    },
+    {
+      "id": "arts",
+      "title": "Arts",
+      "layout": "grid",
+      "item_ids": [
+        "film_03",
+        "film_04"
+      ]
+    },
+    {
+      "id": "commerce",
+      "title": "Commerce",
+      "layout": "grid",
+      "item_ids": [
+        "film_05",
+        "film_06"
+      ]
+    },
+    {
+      "id": "campus",
+      "title": "Campus",
+      "layout": "grid",
+      "item_ids": [
+        "film_07"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "film_01",
+      "title": "Blue bottle experiment",
+      "kind": "video",
+      "display": "auto",
+      "url": "https://www.youtube.com/watch?v=mxuJ8IOHAlk",
+      "description": "YouTube",
+      "facts": [
+        {
+          "label": "Original video",
+          "value": "Blue Bottle Experiment"
+        }
+      ],
+      "tags": [
+        "product:001"
+      ]
+    },
+    {
+      "id": "film_02",
+      "title": "Colour-changing beakers",
+      "kind": "video",
+      "display": "auto",
+      "url": "https://www.youtube.com/watch?v=Y8H9plJSKTY",
+      "description": "YouTube",
+      "facts": [
+        {
+          "label": "Original video",
+          "value": "Magic beakers - chemistry colour change demonstration"
+        }
+      ],
+      "tags": [
+        "product:005"
+      ]
+    },
+    {
+      "id": "film_03",
+      "title": "History painting",
+      "kind": "video",
+      "display": "auto",
+      "url": "https://www.youtube.com/watch?v=fa8fneC-tI4",
+      "description": "YouTube",
+      "facts": [
+        {
+          "label": "Original video",
+          "value": "Lecture 1 - Introduction to History Painting"
+        }
+      ],
+      "tags": [
+        "product:002"
+      ]
+    },
+    {
+      "id": "film_04",
+      "title": "Watercolour landscapes",
+      "kind": "video",
+      "display": "auto",
+      "url": "https://www.youtube.com/watch?v=u7mLyo_MPm0",
+      "description": "YouTube",
+      "facts": [
+        {
+          "label": "Original video",
+          "value": "Landscape Watercolor Painting Tutorial for Beginners Step by Step - Summer Edition!"
+        }
+      ],
+      "tags": [
+        "product:006"
+      ]
+    },
+    {
+      "id": "film_05",
+      "title": "Business economics",
+      "kind": "video",
+      "display": "auto",
+      "url": "https://www.youtube.com/watch?v=JNdQVPEVURU",
+      "description": "YouTube",
+      "facts": [
+        {
+          "label": "Original video",
+          "value": "Introduction to Business Economics"
+        }
+      ],
+      "tags": [
+        "product:003"
+      ]
+    },
+    {
+      "id": "film_06",
+      "title": "An economics lecture",
+      "kind": "video",
+      "display": "auto",
+      "url": "https://www.youtube.com/watch?v=356_pioFiss",
+      "description": "YouTube",
+      "facts": [
+        {
+          "label": "Original video",
+          "value": "\"Introduction To Business Economics\" By Dr.Devika Bhatnagar"
+        }
+      ],
+      "tags": [
+        "product:007"
+      ]
+    },
+    {
+      "id": "film_07",
+      "title": "A day on campus",
+      "kind": "video",
+      "display": "auto",
+      "url": "https://www.youtube.com/watch?v=jvCoq4Dk2mU",
+      "description": "YouTube",
+      "facts": [
+        {
+          "label": "Original video",
+          "value": "ONE DAY AT MY COLLEGE | VLOG | Tamil | SASTRA UNIVERSITY"
+        }
+      ],
+      "tags": [
+        "product:004"
+      ]
+    }
+  ],
+  "custom_sections": [],
+  "translations": [
+    {
+      "locale": "ta",
+      "path": "/common/name",
+      "text": "முல்லை கல்லூரி"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/headline",
+      "text": "கலை மற்றும் அறிவியல்"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/location",
+      "text": "திருச்சி, தமிழ்நாடு"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/about",
+      "text": "மூன்று துறைகளிலும் மாணவர்கள் வகுப்பறைக் கற்றலுடன் ஆய்வகப் பயிற்சி, களப்பயணம் மற்றும் ஆசிரியர் வழிகாட்டும் திட்டப்பணிகளில் ஈடுபடுகிறார்கள்."
+    },
+    {
+      "locale": "ta",
+      "path": "/common/languages/0",
+      "text": "தமிழ்"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/languages/1",
+      "text": "ஆங்கிலம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/common/address",
+      "text": "கண்டோன்மென்ட், திருச்சி"
+    },
+    {
+      "locale": "ta",
+      "path": "/roles/0/title",
+      "text": "கலை மற்றும் அறிவியல்"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/departments/0",
+      "text": "உயிர் அறிவியல்"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/departments/1",
+      "text": "ஆங்கிலம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/departments/2",
+      "text": "வணிகவியல்"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/courses/0/label",
+      "text": "உயிர் அறிவியல்"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/courses/0/value",
+      "text": "பி.எஸ்சி."
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/courses/1/label",
+      "text": "ஆங்கிலம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/courses/1/value",
+      "text": "பி.ஏ."
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/courses/2/label",
+      "text": "வணிகவியல்"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/courses/2/value",
+      "text": "பி.காம்."
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/admissions",
+      "text": "மாணவர் சேர்க்கை 2027"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/facilities/0",
+      "text": "நூலகம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/facilities/1",
+      "text": "ஆய்வகங்கள்"
+    },
+    {
+      "locale": "ta",
+      "path": "/answers/facilities/2",
+      "text": "விளையாட்டு"
+    },
+    {
+      "locale": "ta",
+      "path": "/categories/0/title",
+      "text": "எல்லாம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/categories/1/title",
+      "text": "அறிவியல்"
+    },
+    {
+      "locale": "ta",
+      "path": "/categories/2/title",
+      "text": "கலை"
+    },
+    {
+      "locale": "ta",
+      "path": "/categories/3/title",
+      "text": "வணிகம்"
+    },
+    {
+      "locale": "ta",
+      "path": "/categories/4/title",
+      "text": "வளாகம்"
+    }
+  ],
+  "outbound": {
+    "share_platforms": [
+      "telegram",
+      "snapchat",
+      "x",
+      "threads",
+      "pinterest",
+      "sharechat"
+    ],
+    "allow_unaddressed_preview": true,
+    "card_url": "https://vcard.kallah.in/templates/t016/",
+    "whatsapp_preview": {
+      "enabled": true,
+      "title": "Mullai College · Arts & Science",
+      "description": "Our students combine classroom study with laboratory work, local field visits and projects mentored by faculty across three departments.",
+      "image_url": "https://vcard.kallah.in/templates/t016/share-cover.jpg"
+    },
+    "default_plan": "showcase"
+  },
+  "articles": []
+}

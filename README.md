@@ -1,5 +1,13 @@
 # KALLAH VCard · v01
 
+## VCard Studio · DEV
+
+[Website source and build](studio/README.md) · [21 website themes](studio/themes) · [Dashboard and editor](studio/api/vCard/web) · [Gallery](studio/gallery)
+
+`vcard.kallah.in` DEV website-க்கு வேண்டிய மாற்றங்களை இங்கே `studio/` folder-ல் செய்யவும். இந்த repo-விலிருந்தே 21 themes உட்பட முழு DEV build-ஐ உருவாக்கலாம். கீழே உள்ள `templates/` folder பழைய design catalogue-க்கானது. அதில் செய்யும் மாற்றங்கள் Studio-க்கு தானாக வராது.
+
+## Original design catalogue
+
 ஒரு design-க்கு ஒரே ID. முதலில் முழுப் பக்க image உருவாக்கலாம். அதே ID-யைச் சொல்லி பிறகு website கட்டலாம்.
 
 [20 designs · 7 கட்டத் திட்டம்](PLAN.md) · [உருவாக்கிய designs](templates/catalog.json) · [Master JSON](data/master.json)
@@ -45,9 +53,9 @@ The table illustrates one folder across both stages. The plan assigns IDs t001�
 4. Preserve ordered categories[].item_ids, with one items[] record reusable under several categories. Optional role_ids scopes content. Use text for native entries, link for external destinations and auto or embed for eligible public social content. Show description, facts, price and actions below external posts even if a provider fails. Keep an original link. Recheck translation paths after changing content.
 5. Use master.public_card_schema standalone. New drafts use 2.2.0. Existing 2.1.0 records continue to validate without editing their version, HTML or data. Use the tools for extra cross-reference checks. No automatic replacement of an existing assignment.
 6. Use `roles.find(r => r.id === primary_role_id).profession_id` to filter catalog.entries by `status === "ready"` and `matches.includes(profession_id)`. Only offer those IDs to the customer. No matches means no finished template yet. Changing the chosen template_id must preserve the customer data. One layout can serve many occupations, including different profile families when actually compatible. One occupation can have five, ten or more matching layouts.
-7. A rendering service selects the registered path templates/<id>/index.html. Bind one validated public document into the vcard-data script, escaping < as \u003c. Serve only the approved HTML and necessary assets. Keep design files immutable for other customers. No script in this repo connects to the live KALLAH database.
+7. A rendering service selects the registered path templates/<id>/index.html. Bind one validated public document into the vcard-data script, escaping < as \u003c. Serve only the approved HTML and necessary assets. Keep design files immutable for other customers. The design tools run offline. See the Studio documentation for the separate DEV runtime.
 
-**Storage boundary.** Customer details, roles, categories, prices, descriptions, social/post URLs, translations and template selections belong to the KALLAH database. Customer images and videos stay external. The repository holds public template art and fictional examples only. Never commit customer exports, secrets or personal records. No hosting or production changes are part of this workflow.
+**Storage boundary.** Customer details, roles, categories, prices, descriptions, social/post URLs, translations and template selections belong to the KALLAH database. Social media stays on its original platform. Studio stores customer uploads privately. The repository holds public template art and fictional examples only. Never commit customer exports, secrets or personal records. No hosting or production changes are part of this workflow.
 
 ## Using the 2.2 master
 

@@ -1,0 +1,3 @@
+# Reproducing the DEV release and running the isolated service tests
+Pillow==13.0.0
+cryptography==50.0.0
