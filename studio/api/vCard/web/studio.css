@@ -237,3 +237,7 @@ body[data-screen=editor] :is(#top,#foot){display:none}
  .rail button{font-size:12px}
  .guide .two{gap:6px}
 }
+
+.category-tools>div{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.category-tools button.plain{font-size:14px;padding:8px 10px;min-height:40px;border:1px solid var(--line);border-radius:12px;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.category-tools button svg{width:15px;height:15px;flex:none}

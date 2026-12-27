@@ -87,6 +87,16 @@ def link(src, key):
     return v
 
 
+def post_url(url):
+    """Use the same permalink for shared Reels, saved cards and preview lookups."""
+    reel = re.fullmatch(
+        r'https://(?:(?:www|m)\.)?instagram\.com(?::443)?/reels?/([A-Za-z0-9_-]{3,64})/?(?:[?#].*)?',
+        url, re.I | re.ASCII)
+    if reel:
+        return f'https://www.instagram.com/reel/{reel[1]}/?utm_source=ig_embed'
+    return url
+
+
 SLOTS = ('banner_url','profile_url','logo_url','accent_url','footer_url')
 ART_STATE = (*SLOTS,'favicon','framing')
 
@@ -130,6 +140,7 @@ def draft(src, plan):
         out[k] = text(src, k, {'about': 1500, 'address': 350, 'email': 254, 'name': 90}.get(k, 140))
     for k in 'website map_url review_url google_business_url'.split():
         out[k] = link(src, k)
+    out['all_title'] = text(src, 'all_title', 50)
     frames = src.get('framing', {})
     check(isinstance(frames,dict) and frames.keys() <= set(SLOTS), 'PHOTO')
     out['framing'] = {}
@@ -166,6 +177,7 @@ def draft(src, plan):
             check(isinstance(row, dict))
             entry = dict(title=text(row, 'title', 180), url=link(row, 'url'))
             if group == 'posts':
+                entry['url'] = post_url(entry['url'])
                 num = text(row, 'number', 3)
                 check(re.fullmatch('[0-9]{3}', num) and num != '000' and num not in seen, 'POST_NUMBER')
                 seen.add(num)
@@ -179,10 +191,10 @@ def ready(data, plan):
     check(data['name'] and (data['phone'] or data['email'] or data['whatsapp']), 'CONTACT_REQUIRED')
     check(all(r['url'] for r in data['articles']), 'ARTICLE_URL')
     for item in data['posts']:
-        url = item['url']
+        url = post_url(item['url'])
         check(item['title'] and re.match(
             r'^https://(?:(?:(?:www|m)\.)?youtube\.com/(?:watch\?(?:[^#]*&)?v=|shorts/|live/)|youtu\.be/)[\w-]{11}(?:[?&#/]|$)'
-            r'|^https://(?:www\.)?instagram\.com/(?:p|reel|tv)/[\w-]+'
+            r'|^https://(?:www\.)?instagram\.com/(?:p|reel|tv)/[A-Za-z0-9_-]{3,64}/?(?:[?#].*)?$'
             r'|^https://(?:www\.)?linkedin\.com/(?:posts/[^?#]*activity-|feed/update/urn:li:activity:)\d+'
             r'|^https://(?:(?:www|m)\.)?facebook\.com/(?:[^/]+/(?:posts|videos|photos)/|reel/|watch/\?v=|(?:permalink|story)\.php\?).+', url), 'POST_URL')
     if plan == 'business' and data['posts']:
@@ -191,7 +203,7 @@ def ready(data, plan):
 
 def render_record(code, plan, data, address):
     """Project allowlisted public fields only. No owner, OTP, price or stock secrets."""
-    common = {k: v for k, v in data.items() if k not in ('posts', 'articles', 'theme', 'collection', 'social', 'company','defaults','favicon','_artwork')}
+    common = {k: v for k, v in data.items() if k not in ('posts', 'articles', 'theme', 'collection', 'all_title', 'social', 'company','defaults','favicon','_artwork')}
     common['starter_banner']='banner_url' in data.get('defaults',[]) and not data.get('banner_url')
     common['starter_logo']='logo_url' in data.get('defaults',[]) and not data.get('logo_url')
     for part in ('accent','footer'):
@@ -208,12 +220,12 @@ def render_record(code, plan, data, address):
         if not p['url']:
             continue
         key = 'p' + p['number']
-        items.append(dict(id=key, title=p['title'], url=p['url'], display='auto', kind='video',
+        items.append(dict(id=key, title=p['title'], url=post_url(p['url']), display='auto', kind='video',
                           description=p['category'], tags=['product:' + p['number']] if plan=='business' else [],
                           facts=[dict(label='Details', value=p['details'])] if p['details'] else []))
         if p['category']:
             groups.setdefault(p['category'], []).append(key)
-    categories = [dict(id='all', title='All', item_ids=[i['id'] for i in items])]
+    categories = [dict(id='all', title=data.get('all_title') or 'All', item_ids=[i['id'] for i in items])]
     categories.extend(dict(id='group'+str(i), title=k, item_ids=v) for i,(k,v) in enumerate(groups.items()))
     return dict(schema_version='2.2.0', card_id=code, template_id=data['theme'], default_locale='en',
                 common=common, favicon=data.get('favicon',''), roles=[role], primary_role_id='main', answers={}, field_meta={},

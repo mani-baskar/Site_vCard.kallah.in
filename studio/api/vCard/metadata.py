@@ -9,7 +9,7 @@ import os
 import secrets
 from pathlib import Path
 from urllib.parse import urlsplit
-from .model import THEMES, check
+from .model import THEMES, check, post_url
 
 HOSTS={'www.instagram.com':('.cdninstagram.com','.fbcdn.net'),
        'www.facebook.com':('.fbcdn.net',),'www.linkedin.com':('.licdn.com',)}
@@ -29,7 +29,7 @@ class Meta(HTMLParser):
 def public_reel(post):
     """Use only a playable source supplied by this exact public embed."""
     from requests import get
-    m=re.fullmatch(r'/(reel|p|tv)/([a-zA-Z0-9_-]{3,64})/?',urlsplit(post).path)
+    m=re.fullmatch(r'/(reel|p|tv)/([a-zA-Z0-9_-]{3,64})/?',urlsplit(post_url(post)).path)
     if not m:
         return {}
     url='https://www.instagram.com/'+m[1]+'/'+m[2]+'/embed/'
@@ -117,7 +117,7 @@ def metadata(site, session_id, route, headers):
     entry=next((p for p in doc['items'] if p['id']==item),None)
     check(entry and kind in ('media','video','check'),'NOT_FOUND',404)
     site.db.throttle('meta:'+session_id,500)
-    url=entry['url']
+    url=post_url(entry['url'])
     check(isinstance(url,str) and url.startswith('https://') and urlsplit(url).hostname,'POST_URL')
     # DEV may run a fresh Python interpreter per request. Cache only metadata, never video bytes.
     now=int(time.time())
@@ -143,5 +143,6 @@ def metadata(site, session_id, route, headers):
         check(obj.get('src'),'NO_PREVIEW',404)
         headers.append(('Location',obj['src']))
         return 'redirect',b''
-    return 'json',obj
+    # Sample records and already open tabs compare the exact item URL. Keep the cache canonical.
+    return 'json',dict(obj,post=entry['url'])
 

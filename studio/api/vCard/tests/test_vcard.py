@@ -287,3 +287,50 @@ class VCardTests(unittest.TestCase):
             self.assertNotIn('custom.jpg',json.dumps(doc))
             self.assertEqual(doc['outbound']['default_plan'],'showcase')
             self.assertTrue(all(not item['tags'] and not item['facts'] for item in doc['items']))
+
+    def test_instagram_post_permalinks(self):
+        from ..model import post_url, ready, render_record
+        url='https://www.instagram.com/reel/ExAmpLe_001/?utm_source=ig_embed'
+        shared='https://www.instagram.com/reels/ExAmpLe_001/'
+        for link in [url,shared,shared+'?igsh=share#fragment','https://instagram.com/reel/ExAmpLe_001']:
+            self.assertEqual(post_url(link),url)
+        for link in ['https://www.instagram.com/p/EXAMple/','https://www.instagram.com/reels/',
+                     'https://instagram.com.example.org/reels/ExAmpLe_001/', 'https://youtu.be/3Ev17QAWWaE']:
+            self.assertEqual(post_url(link),link)
+        for plan in ('individual','business'):
+            doc=draft(dict(name='Example',email='a@example.org',theme='t021',
+                           posts=[dict(title='Clip',url=shared,number='001')]),plan)
+            self.assertEqual(doc['posts'][0]['url'],url)
+            doc['posts'][0]['url']=shared  # Existing snapshot
+            ready(doc,plan)
+            self.assertEqual(render_record('8K2M7X',plan,doc,'')['items'][0]['url'],url)
+
+    def test_instagram_sample_lookup(self):
+        from unittest.mock import patch
+        from ..metadata import metadata
+        short='https://www.instagram.com/reels/ExAmpLe_001/'
+        expected='https://www.instagram.com/reel/ExAmpLe_001/?utm_source=ig_embed'
+        doc={'items':[dict(id='p001',url=short)]}
+        with patch.object(self.db,'record',return_value=doc), patch('vCard.metadata.lookup') as get:
+            get.return_value=dict(post=expected,mode='clip',src='https://test.cdninstagram.com/example.jpg')
+            _,reply=metadata(self.site,self.sid,'meta/video/card/8K2M7X/p001',[])
+            self.assertEqual(get.call_args.args[0],expected)
+            self.assertEqual(reply['post'],short)
+            headers=[]
+            metadata(self.site,self.sid,'meta/media/card/8K2M7X/p001',headers)
+            self.assertEqual(get.call_args.args[0],expected)
+            self.assertEqual(headers,[('Location',get.return_value['src'])])
+
+    def test_showcase_category_titles(self):
+        code=self.buy()
+        posts=[dict(title='Example',url='https://youtu.be/3Ev17QAWWaE',number=f'{i:03}',category=c)
+               for i,c in enumerate(['படைப்புகள்','News','படைப்புகள்'],1)]
+        data=dict(name='Test',theme='t001',email='a@example.org',collection='Portfolio',
+                  all_title='Everything',posts=posts)
+        row=self.call('save',code=code,revision=0,data=data)
+        self.call('publish',code=code,revision=row['revision'])
+        doc=self.db.record(self.new(),code,False)
+        self.assertEqual(doc['roles'][0]['collection_label']['en'],'Portfolio')
+        self.assertEqual([c['title'] for c in doc['categories']],['Everything','படைப்புகள்','News'])
+        self.assertEqual(doc['categories'][1]['item_ids'],['p001','p003'])
+        self.assertEqual([x['id'] for x in doc['items']],['p001','p002','p003'])
