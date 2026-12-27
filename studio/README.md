@@ -25,6 +25,10 @@ Each [theme](themes) includes a `src/images/slots.json` map for the main cover, 
 
 Under **Images**, select a position to download its reference and prompt together or separately. Attach the reference first and your photo second to your chosen image editor. Upload the result and adjust the focus or choose **Show whole image**. No image is automatically sent to an AI provider. Social thumbnails remain platform links.
 
+Under **Colours**, choose a preset or enter a six-digit hex value. The editor keeps `theme_color` per design and card, together with the artwork. **Reset colours** restores the original palette without replacing uploads. **Get image prompts** uses the new palette in the instructions for each position, including the copied text, TXT and ZIP. In Gemini or ChatGPT supply the reference and a photo or written description. Use the original artwork for a logo.
+
+In **Products** or **Showcase**, paste a public YouTube, Instagram, Facebook or LinkedIn post URL or embed into **Post link or embed code**. The editor keeps a recognised URL and discards HTML. YouTube and Facebook video embeds request autoplay. Instagram and LinkedIn use muted inline previews when public media is available. A blocked player can fall back to the preview image or original post. Third-party video bytes are not stored on the server.
+
 ## Local build and tests
 
 Use Python 3.12 and libwebp 1.6.0 to reproduce the 27 December 2026 DEV package. From the repository root, in a virtual environment, run the following commands in a POSIX shell. The build reads only local files. Use a fresh output directory outside this checkout.
@@ -38,7 +42,7 @@ VCARD_SCHEMA="$PWD/studio/api/vCard/tests/fixture.ddl" \
 python -m unittest vCard.tests.test_vcard
 ```
 
-The build checks the local packer and verifies [all 170 output hashes](release.sha256) before keeping the output. These cover 155 assets, 12 runtime files, the PHP handler, DEV marker and domain entry. If the source intentionally changes, review the resulting differences before updating the release manifest and any changed packer hash. Tests run against temporary SQLite databases with a local test issuer. The fixture contains no accounts or keys.
+The build checks the local packer and verifies [all 172 output hashes](release.sha256) before keeping the output. These cover 155 assets, 14 runtime files, the PHP handler, DEV marker and domain entry. If the source intentionally changes, review the resulting differences before updating the release manifest and any changed packer hash. Tests run against temporary SQLite databases with a local test issuer. The fixture contains no accounts or keys.
 
 ## Hosting boundary
 

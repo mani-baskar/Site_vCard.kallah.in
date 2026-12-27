@@ -5,7 +5,7 @@ const fields={
  meta:[['meta_title','Page title','Browser tab and sharing title'],['meta_description','Description','A short introduction for search and sharing','textarea'],['meta_keywords','Keywords','Separate keywords with commas']],
  social:['instagram','facebook','youtube','linkedin','github','telegram','snapchat','x','threads','pinterest','sharechat','behance','spotify','whatsapp_channel','whatsapp'].map(k=>[k,({whatsapp_channel:'WhatsApp channel',whatsapp:'WhatsApp link',github:'GitHub',youtube:'YouTube',linkedin:'LinkedIn',sharechat:'ShareChat'})[k]||cap(k),'https://'])
 };
-const groups={meta:['Meta information','news','Optional. Leave blank to use the name, headline and introduction on your card.'],profile:['Profile','user','Start with how you want people to recognise you.'],contact:['Contact','link','Only add details you want to make public. Your sign-in number stays private.'],photo:['Photos','photo','Choose JPG, PNG or WebP files. Images are compressed on this device before saving.'],social:['Social links','social','Only the platforms you fill in will appear.'],posts:['Posts','theme','Paste individual YouTube, Instagram, Facebook or LinkedIn post links.'],articles:['Articles','news','Add a headline and a link to your press coverage or writing.']};
+const groups={colour:['Theme colour','theme','Choose a shade for this design. The header, buttons and footer update together.'],meta:['Meta information','news','Optional. Leave blank to use the name, headline and introduction on your card.'],profile:['Profile','user','Start with how you want people to recognise you.'],contact:['Contact','link','Only add details you want to make public. Your sign-in number stays private.'],photo:['Photos','photo','Choose JPG, PNG or WebP files. Images are compressed on this device before saving.'],social:['Social links','social','Only the platforms you fill in will appear.'],posts:['Posts','theme','Paste individual YouTube, Instagram, Facebook or LinkedIn post links.'],articles:['Articles','news','Add a headline and a link to your press coverage or writing.']};
 let work,dirty=false,version=0,delay,problem='',inProgress=null;
 function dashboard(){
  themeFor='';active=null;dirty=false;
@@ -71,7 +71,7 @@ function entries(){
  if(entryIndex!==null&&entryIndex!==i)return '';
  const field=(...a)=>input(a,obj,section+'.'+i+'.'+a[0]);
  return '<div class="entry stack"><div class="between"><strong>'+(posts?(biz?'Product':'Post'):'Article')+' '+(i+1)+'</strong>'+btn('Remove','remove:'+i,'plain remove')+'</div>'+
- field('title',posts?(biz?'Product name':'Post title'):'Headline')+field('url',posts?'Post link':'Article link','https://')+
+ field('title',posts?(biz?'Product name':'Post title'):'Headline')+field('url',posts?'Post link or embed code':'Article link','https://')+
  (posts?'<div class="'+(biz?'two':'')+'">'+field('category','Category',biz?'e.g. Cakes':'e.g. Projects')+(biz?field('number','Product no.','007'):'')+'</div>'+(biz?field('details','Product details','Sizes, materials or custom options','textarea'):''):'')+'</div>'
  }).join('')+btn(posts?(biz?'Add product':'Add post'):'Add article','add','wide','plus')
 }
@@ -80,13 +80,134 @@ const slots={
  banner_url:['Cover',1800,175000], accent_url:['Story image',1200,85000],
  logo_url:['Logo',600,47000], profile_url:['Portrait',900,74000], footer_url:['Footer image',1200,80000]
 };
+const brandChoices=[
+ ['Orange','#e96919'],['Ruby','#a12942'],['Rose','#f4bac9'],['Amber','#f4be40'],
+ ['Jade','#08624d'],['Ocean','#1957ad'],['Plum','#632b75'],['Slate','#202b3d']
+];
+let originalGuides={}, brandInfo=null, brandTimer, originalColour='';
+function colourTools(){
+ const chosen=work.theme_color||'', current=chosen||originalColour||'#303450';
+ return '<div class="swatches">'+brandChoices.map(([label,hex])=>
+  '<button type="button" data-go="colour:'+hex+'" aria-pressed="'+(hex===chosen)+'" style="--swatch:'+hex+'"><i></i>'+label+'</button>').join('')+
+  '</div><div class="custom-brand"><label>Custom colour<input id="brand-picker" type="color" value="'+current+'"></label>'+
+  '<label>Hex code<input id="brand-hex" spellcheck="false" autocomplete="off" maxlength="7" value="'+current.toUpperCase()+'"></label></div>'+
+  '<div class="between"><small id="brand-state" role="status">'+(chosen?'Custom palette':'Original palette')+'</small>'+btn('Reset colours','resetColour','link')+'</div>'+
+  '<section class="brand-help"><strong>Match your images</strong><p>Your photos stay as they are. Download a reference and colour-matched prompt for each image. In Google Gemini or ChatGPT, attach the reference first, then add your photo or describe what you want. Upload the result here.</p>'+
+  btn('Get image prompts','tab:photo','wide','photo')+'</section>'
+}
+function drawColour(){
+ const doc=$('#design')?.contentDocument,style=doc?.getElementById('brand-style');
+ const value=work.theme_color||'';
+ const dot=$('[data-go="tab:colour"]');
+ if(dot)dot.style.setProperty('--brand-dot',value||originalColour||'#666');
+ if(!style)return;
+ if(!value)style.textContent='';
+ else if(brandInfo?.colour===value)style.textContent=brandInfo.css;
+ else if(!style.textContent.includes('--bg:'+value+';')){
+  const [r,g,b]=value.slice(1).match(/../g).map(h=>parseInt(h,16));
+  const fg=(r*299+g*587+b*114)>138000?'#111':'#fff';
+  style.textContent=':root{--bg:'+value+';--fg:'+fg+'}#card header{background:var(--bg);color:var(--fg)}'
+ }
+}
+function combineGuides(){
+ guides={};
+ if(!work.theme_color||brandInfo?.colour===work.theme_color){
+  for(const [id,g] of Object.entries(originalGuides))
+   guides[id]={...g,...(work.theme_color?brandInfo.slots[id]:{})}
+ }
+ if(section==='photo'&&!$('#inspector').hidden&&!photoWork)showFields()
+}
+function loadColour(){
+ clearTimeout(brandTimer);
+ const card=work, value=work.theme_color;
+ brandInfo=null;
+ drawColour();combineGuides();
+ if(!value)return;
+ brandTimer=setTimeout(async()=>{
+  try{
+   const response=await fetch(new URL('palette/'+card.theme+'/'+value.slice(1),base));
+   if(!response.ok)throw Error();
+   const data=await response.json();
+   if(card!==work||work.theme_color!==value||currentScreen!=='editor')return;
+   brandInfo={colour:value,...data};
+   drawColour();combineGuides()
+  }catch{
+   if(card===work&&work.theme_color===value&&currentScreen==='editor'){
+    tell('Could not load matching prompts. Retry from Images.');
+    if(section==='photo'&&!$('#inspector').hidden)$('#form').innerHTML=btn('Retry image prompts','reloadColour','wide')
+   }
+  }
+ },220)
+}
+function chooseColour(value){
+ if(value&&!/^#[a-f0-9]{6}$/.test(value))return;
+ const hex=$('#brand-hex'),picker=$('#brand-picker');
+ if(hex){
+  const shown=value||originalColour||'#303450';
+  hex.removeAttribute('aria-invalid');
+  if(document.activeElement!==hex||!value)hex.value=shown.toUpperCase();
+  picker.value=shown;
+  $('#brand-state').textContent=value?'Custom palette':'Original palette';
+  document.querySelectorAll('.swatches button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.go==='colour:'+value)))
+ }
+ if((work.theme_color||'')===value)return;
+ work.theme_color=value;markEdited('theme_color');
+ loadColour();changed()
+}
+
+// Read a pasted snippet in an inert template. Only a recognised post URL ever leaves it.
+function importedPost(text){
+ if(!text||text.length>100000)return '';
+ let value=text.trim().replace(/\\([/:<>"'])/g,'$1');
+ if(value.includes('<')){
+  const temp=document.createElement('template');
+  temp.innerHTML=value;
+  const nodes=temp.content.querySelectorAll('iframe[src],blockquote[data-instgrm-permalink],.fb-post[data-href],.fb-video[data-href]');
+  if(nodes.length!==1)return '';
+  const el=nodes[0];
+  value=(el.getAttribute('src')||el.dataset.instgrmPermalink||el.dataset.href||'').trim()
+ }
+ if(value.startsWith('//'))value='https:'+value;
+ if(!/^https:\/\//i.test(value)||/[\s<>"\\]/.test(value))return '';
+ const ref=post(value);
+ if(!ref)return '';
+ const url=new URL(value);
+ if(ref.key==='linkedin'&&url.pathname.startsWith('/embed/'))return ref.src;
+ if(ref.key==='instagram')return ref.href+(ref.href.includes('/reel/')?'?utm_source=ig_embed':'');
+ if(ref.key==='youtube'&&url.pathname.startsWith('/embed/')){
+  const target=new URL(ref.src);
+  if(!url.hostname.endsWith('youtube-nocookie.com'))target.hostname='www.youtube.com';
+  for(const k of ['autoplay','mute','playsinline'])target.searchParams.set(k,'1');
+  return target.href
+ }
+ if(ref.key==='facebook'&&url.pathname.startsWith('/plugins/')){
+  const target=new URL(ref.src);
+  if(target.pathname.endsWith('video.php')){
+   target.searchParams.set('autoplay','true');target.searchParams.set('show_text','false')
+  }
+  return target.href
+ }
+ return ref.href
+}
+function postField(el){return /^posts\.\d+\.url$/.test(el.dataset.field||'')}
+function replacePost(el,text){
+ const url=importedPost(text);
+ if(!url){
+  tell('Paste one public Instagram, YouTube, Facebook or LinkedIn post or embed.');
+  el.value=work.posts[el.dataset.field.split('.')[1]].url;
+  return
+ }
+ el.value=url;el.dispatchEvent(new Event('input',{bubbles:true}))
+}
+
 const exampleHint='<small class="legend">Gold marks an editable example</small>';
 function editor(code){
  active=cardFor(code);work=structuredClone(active.data);
+ clearTimeout(brandTimer);originalGuides={};brandInfo=null;originalColour='';
  dirty=pendingRefresh=false;version++;problem='';guides={};focusPath='';entryIndex=null;
  const biz=active.plan==='business';
  const compact=matchMedia('(max-width:650px)').matches;
- const tools=[['profile','Profile','user'],['photo','Images','photo'],['contact','Contact','link'],['social',compact?'Social':'Social links','link'],
+ const tools=[['colour','Colours',''],['profile','Profile','user'],['photo','Images','photo'],['contact','Contact','link'],['social',compact?'Social':'Social links','link'],
               ['posts',biz?'Products':'Showcase','theme'],['articles','Articles','news']];
  screen('editor','<div class="workbench">'+
    '<div class="editbar">'+btn('My cards','home','plain','back')+
@@ -100,9 +221,31 @@ function editor(code){
    '<aside id="inspector" aria-label="Edit selection" hidden><div class="between panelbar"><h2 id="panel-title"></h2>'+btn('Done','done','primary')+'</div>'+
    '<div id="form"></div></aside></div><p id="problem" role="alert"></p></div>');
  const form=$('#form');
- form.onchange=e=>{if(e.target.dataset.image)upload(e.target)};
+ form.onpaste=e=>{
+  if(!postField(e.target))return;
+  const text=e.clipboardData?.getData('text/plain');
+  if(!text||(!text.includes('<')&&!/^(?:https:)?\/\//i.test(text.trim())))return;
+  e.preventDefault();replacePost(e.target,text)
+ };
+ form.onchange=e=>{
+  const el=e.target;
+  if(el.dataset.image)upload(el);
+  if(el.id==='brand-hex'&&el.hasAttribute('aria-invalid')){chooseColour(work.theme_color||'');el.value=(work.theme_color||originalColour||'#303450').toUpperCase()}
+  if(postField(el)&&el.value){
+   const url=importedPost(el.value);
+   if(url&&url!==el.value)replacePost(el,url)
+  }
+ };
  form.oninput=e=>{
-  const k=e.target.dataset.field;
+  const el=e.target,k=el.dataset.field;
+  if(el.id==='brand-picker')return chooseColour(el.value);
+  if(el.id==='brand-hex'){
+   const value=el.value.trim().replace(/^#/,'').toLowerCase();
+   if(/^[0-9a-f]{6}$/.test(value))chooseColour('#'+value);
+   else{el.setAttribute('aria-invalid','true');$('#brand-state').textContent='Enter six hex digits'}
+   return
+  }
+  if(postField(el)&&el.value.includes('<'))return replacePost(el,el.value);
   if(e.target.dataset.frame)return frameInput(e.target);
   if(!k)return;
   const keys=k.split('.'),last=keys.pop();let src=work;
@@ -111,14 +254,17 @@ function editor(code){
   e.target.classList.remove('example');liveText(k,e.target.value);changed()
  };
  refreshCard();
+ loadColour();
  const current=work;
  fetch(new URL('artwork/'+work.theme,base)).then(async r=>{
   if(!r.ok)throw Error('Reference files unavailable');
   const data=await r.json();
   if(current!==work||currentScreen!=='editor')return;
-  guides=data.slots;
-  for(const ref of Object.values(guides))ref.src=data.images[ref.file];
-  if(section==='photo'&&!$('#inspector').hidden&&!photoWork)showFields()
+  originalGuides=data.slots;
+  originalColour=originalGuides.banner_url.text.match(/#[0-9a-f]{6}/i)?.[0]||'';
+  for(const ref of Object.values(originalGuides))ref.src=data.images[ref.file];
+  if(section==='colour'&&!work.theme_color&&$('#brand-picker')&&!$('#brand-hex').matches(':focus'))chooseColour('');
+  drawColour();combineGuides()
  }).catch(()=>{if(current===work)tell('Image guides unavailable. Reopen the editor to retry.')});
 }
 function closeTools(){
@@ -137,9 +283,9 @@ function showFields(){
  const biz=active.plan==='business', group=groups[section];
  document.querySelectorAll('.rail button').forEach(b=>b.classList.toggle('on',b.dataset.go==='tab:'+section));
  $('#panel-title').textContent=section==='posts'?(biz?'Products':'Showcase'):group[0];
- const full=section==='photo'||section==='posts'||section==='articles';
+ const full=section==='colour'||section==='photo'||section==='posts'||section==='articles';
  let items=full?[]:fields[section].filter(a=>!focusPath||a[0]===focusPath.split('.').pop());
- let content=section==='photo'?photos():full?entries():items.map(a=>section==='social'?input(a,work.social,'social.'+a[0]):input(a)).join('');
+ let content=section==='colour'?colourTools():section==='photo'?photos():full?entries():items.map(a=>section==='social'?input(a,work.social,'social.'+a[0]):input(a)).join('');
  const hint=section==='posts'?(biz?'Each product has a unique number for quotes.':'Add a title, category and public post link. Visitors see your work without shopping controls.'):group[2];
  $('#form').innerHTML='<div class="stack">'+(!focusPath&&section!=='photo'?'<p>'+esc(hint)+'</p>':'')+
   (section!=='photo'&&content.includes('class="example"')?exampleHint:'')+content+
@@ -147,8 +293,10 @@ function showFields(){
  $('#form').scrollTop=0
 }
 function photos(){
+ if(work.theme_color&&!brandInfo)return '<small>Matching prompts to '+esc(work.theme_color.toUpperCase())+'…</small>'+btn('Reload prompts','reloadColour','wide');
+ const themeTag=work.theme_color?'<div class="palette-note"><i style="background:'+esc(work.theme_color)+'"></i>Prompt palette · '+esc(work.theme_color.toUpperCase())+'</div>':'';
  if(!focusPath||!slots[focusPath]){
-  return '<p>Only this design changes. Choose a position to replace its image or get the original and AI prompt.</p>'+
+  return themeTag+'<p>Only this design changes. Choose a position to replace its image or get the original and AI prompt.</p>'+
    Object.keys(slots).map(k=>{
     const g=guides[k],url=work[k]||(isExample(k)&&g?.original?g.src:'');
     const sample=url&&!work[k];
@@ -159,7 +307,7 @@ function photos(){
  const k=focusPath,g=guides[k],src=work[k]||(g?.original&&isExample(k)?g.src:'');
  const frame=work.framing?.[k]||{x:50,y:50,fit:['footer_url','logo_url'].includes(k)?'contain':'cover'};
  const name=g?.label||slots[k][0];
- return '<div class="between"><strong>'+esc(name)+'</strong><small>'+esc(g?g.width+' × '+g.height+' px':'')+'</small></div>'+
+ return themeTag+'<div class="between"><strong>'+esc(name)+'</strong><small>'+esc(g?g.width+' × '+g.height+' px':'')+'</small></div>'+
   '<div class="upload">'+(src?'<img alt="Current '+esc(name)+'" src="'+esc(src)+'">':'')+
    (g?btn('Image + AI prompt (.zip)','kit:'+k,'wide'):'')+
    '<label class="btn primary">'+icon('photo')+(src?'Replace image':'Upload image')+
@@ -171,7 +319,7 @@ function photos(){
    (g?'<div class="guide stack"><strong>'+(g.original?'Theme original':'Theme colour reference')+'</strong><img src="'+g.src+'" alt="Original reference">'+
    '<small>'+esc(g.placement)+'</small><div class="two"><a class="btn" download="'+work.theme+'-'+g.file+'" href="'+g.src+'">↓ '+(g.original?'Original':'Reference')+'</a>'+
    '<a class="btn" download="'+work.theme+'-'+g.prompt+'" href="data:text/plain;charset=utf-8,'+encodeURIComponent(g.text)+'">↓ AI prompt</a></div>'+
-   '<small>Attach the reference first and your photo second in your image editor. Paste the prompt, then upload the result here.</small>'+
+   '<small>Attach the reference first in ChatGPT or Google Gemini. '+(work.theme_color&&k!=='logo_url'?'Add a photo or describe the image you want.':'Add your own image second.')+' Paste the prompt and upload the result here.</small>'+
    '<details><summary>Read prompt</summary><p>'+esc(g.text)+'</p></details>'+btn('Copy prompt','copyPrompt:'+k,'plain','link')+'</div>':'<p>Loading original and AI prompt…</p>')
 }
 function frameInput(input){
@@ -301,6 +449,7 @@ function typeOnCard(doc,el,key){
 function prepareCanvas(frame,scroll){
  const doc=frame.contentDocument;
  if(!doc?.querySelector('#card h1')||doc.body.dataset.editable)return;
+ drawColour();
  doc.body.dataset.editable='1';frame.contentWindow.scrollTo(0,scroll);
  const style=doc.createElement('style');
  const mapping={'h1':'name','.identity .role':'headline','.identity .company':'company','.practice>strong':'company','.local':'location','.about':'about',
@@ -400,11 +549,14 @@ function confirmRelease(){
 async function handle(action){
  const [a,id]=action.split(':');
  if(currentScreen==='editor'&&['home','themes','preview','release','save','logout'].includes(a))await save();
+ if(a==='colour')return chooseColour(id);
+ if(a==='resetColour')return chooseColour('');
+ if(a==='reloadColour')return loadColour();
  if(a==='category')return editCategory(id==='0',categoryNames()[Number(id)-1]);
  if(a==='image')return editAt('photo',id);
  if(a==='kit'&&guides[id]){
   const themeId=work.theme;
-  const r=await fetch(new URL('kit/'+themeId+'/'+id,base));
+  const r=await fetch(new URL('kit/'+themeId+'/'+id+(work.theme_color?'/'+work.theme_color.slice(1):''),base));
   if(!r.ok)throw Error(r.status===403?'LOCKED':'Could not load this reference.');
   const {zip}=await r.json();
   const link=document.createElement('a');

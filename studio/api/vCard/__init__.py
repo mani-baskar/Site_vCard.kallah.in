@@ -14,6 +14,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 from .model import Denied, check, dump, THEMES
 from .store import Store
+from .appearance import adapt, colour, stylesheet
 
 HOME = Path.home()/'private/kallah-vcard-dev'
 WEB = Path(__file__).resolve().parent/'web'
@@ -73,7 +74,7 @@ class Site:
             for style in ('bold','regular'):
                 font=base64.b64encode((self.assets/(style+'.ttf')).read_bytes()).decode()
                 css=css.replace(style+'.ttf','data:font/ttf;base64,'+font)
-            for src,source in [('assets/qr.js',self.assets/'qr.js'),('ui.js',WEB/'ui.js'),('studio.js',WEB/'studio.js')]:
+            for src,source in [('assets/qr.js',self.assets/'qr.js'),('posts.js',WEB/'posts.js'),('ui.js',WEB/'ui.js'),('studio.js',WEB/'studio.js')]:
                 shell=shell.replace('<script src="'+src+'"></script>','<script>'+source.read_text()+'</script>')
             context['gallery']=json.loads((self.assets/'gallery.json').read_text())
         shell=shell.replace('<link rel="stylesheet" href="studio.css">','<style>'+css+'</style>')
@@ -95,6 +96,10 @@ class Site:
                 head+=f'<meta {kind}="{key}" content="{escape(val)}">'
         if record.get('favicon'):
             head+='<link rel="icon" type="image/png" sizes="64x64" href="'+escape(record['favicon'])+'">'
+        brand=colour(common.get('theme_color',''))
+        if brand:
+            shell=re.sub(r'<meta name="theme-color" content="[^"]+">','<meta name="theme-color" content="'+brand+'">',shell)
+        shell=shell.replace('</head>','<style id="brand-style">'+stylesheet(theme,brand)+'</style></head>')
         shell=shell.replace('<title>VCard</title>',head)
         if (self.assets/theme).is_dir():
             for file in (self.assets/theme).iterdir():
@@ -173,13 +178,21 @@ class Site:
                     raise
                 return 'html',self.page('gate.html')
             ends=session['expires']
+            if route.startswith('palette/'):
+                parts=route.split('/')
+                check(len(parts)==3 and parts[1] in THEMES, 'NOT_FOUND',404)
+                theme=parts[1]
+                brand=colour('#'+parts[2])
+                entries=json.loads((self.assets/theme/'guides.json').read_text())
+                return 'json',dict(css=stylesheet(theme,brand),slots=adapt(theme,entries,brand))
             if route.startswith('kit/'):
                 from io import BytesIO
                 from zipfile import ZipFile
                 parts=route.split('/')
-                check(len(parts)==3 and parts[1] in THEMES,'NOT_FOUND',404)
+                check(len(parts) in (3,4) and parts[1] in THEMES,'NOT_FOUND',404)
                 folder=self.assets/parts[1]
-                guide=json.loads((folder/'guides.json').read_text()).get(parts[2])
+                brand=colour('#'+parts[3]) if len(parts)==4 else ''
+                guide=adapt(parts[1],json.loads((folder/'guides.json').read_text()),brand).get(parts[2])
                 check(guide,'NOT_FOUND',404)
                 buf=BytesIO()
                 with ZipFile(buf,'w') as kit:

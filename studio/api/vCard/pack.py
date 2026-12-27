@@ -64,6 +64,10 @@ def pack(src, gallery, images, out):
         s=s.replace("if(/^https?:$/.test(location.protocol)&&!document.getElementById('social-data')){","if(false){")
         s=s.replace("const requestPlan=new URLSearchParams(location.search).get('plan');","const requestPlan=null;")
         s=s.replace("url.searchParams.set('plan',plan);","")
+        start=s.index('function post(value)')
+        end=s.index('function platform(item)',start)
+        s=s[:start]+(web/'posts.js').read_text()+s[end:]
+        s=s.replace("if(status!=='ready'){fail();return}", "if(status!=='ready'&&key!=='linkedin'){fail();return}")
         s=s.replace('src/images/','@@BASE@@assets/'+t+'/')
         s=s.replace("tr('Browse bakes','மெனு பார்க்க')","tr('Browse','மெனு பார்க்க')")
         s=s.replace("const media=JSON.parse", """const metaPath=(type,item)=>{

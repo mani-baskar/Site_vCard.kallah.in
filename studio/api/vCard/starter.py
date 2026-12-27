@@ -57,7 +57,7 @@ def retheme(old, new):
     target = history.pop(new['theme'], None)
     if target:
         for key in ART_STATE:
-            new[key] = target[key]
+            new[key] = target.get(key, {} if key=='framing' else '')
         new['defaults'] = [k for k in new['defaults'] if k not in SLOTS] + target['defaults']
     if history:
         new['_artwork'] = history

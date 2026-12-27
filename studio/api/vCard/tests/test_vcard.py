@@ -334,3 +334,74 @@ class VCardTests(unittest.TestCase):
         self.assertEqual([c['title'] for c in doc['categories']],['Everything','படைப்புகள்','News'])
         self.assertEqual(doc['categories'][1]['item_ids'],['p001','p003'])
         self.assertEqual([x['id'] for x in doc['items']],['p001','p002','p003'])
+
+    def test_theme_palette_isolated_and_restored(self):
+        from ..starter import retheme
+        from ..appearance import palette,luminance
+        card=draft(dict(theme='t021',theme_color='#E96919'),'individual')
+        other=retheme(card,draft(dict(theme='t001'),'individual'))
+        self.assertEqual(other['theme_color'],'')
+        self.assertEqual(retheme(other,draft(dict(theme='t021'),'individual'))['theme_color'],'#e96919')
+        del other['_artwork']['t021']['theme_color']
+        self.assertEqual(retheme(other,draft(dict(theme='t021'),'individual'))['theme_color'],'')
+        for invalid in ['#123','red','#ab12cd;background:red',{},None]:
+            with self.assertRaisesRegex(Denied,'COLOUR'):
+                draft(dict(theme='t001',theme_color=invalid),'business')
+        for colour in ['#000000','#ffffff','#bbbbbb','#e96919','#777777','#00ff00','#00305d']:
+            p=palette(colour)
+            for a,b in [('fg','bg'),('ink','paper'),('buttonInk','button'),('cream','green')]:
+                x,y=sorted([luminance(p[a]),luminance(p[b])])
+                self.assertGreaterEqual((y+.05)/(x+.05),4.5)
+
+    def test_colour_prompt_downloads(self):
+        import os,base64,io,zipfile
+        if not os.getenv('VCARD_ASSETS'):
+            self.skipTest('Set VCARD_ASSETS to test image prompts')
+        self.site.assets=Path(os.environ['VCARD_ASSETS'])
+        token=self.db.open_session()[0]
+        def get(route):
+            return self.site.handle(dict(REQUEST_METHOD='GET',PATH_INFO='/'+route,
+                                    HTTP_COOKIE='local-test='+token),[])[1]
+        for i in range(1,22):
+            theme=f't{i:03}'
+            guides=get('palette/'+theme+'/e96919')
+            self.assertIn('--bg:#e96919;',guides['css'])
+            self.assertEqual(len(guides['slots']),5)
+            for slot,g in guides['slots'].items():
+                prompt=g['text']
+                self.assertIn('#e96919',prompt)
+                self.assertIn(str(g['width']),prompt)
+                self.assertIn(str(g['height']),prompt)
+                self.assertNotIn('teal',prompt)
+                kit=get('kit/'+theme+'/'+slot+'/e96919')
+                with zipfile.ZipFile(io.BytesIO(base64.b64decode(kit['zip']))) as z:
+                    self.assertEqual(z.read(g['prompt']).decode(),prompt)
+                    self.assertEqual(z.read(g['file']),(self.site.assets/theme/g['file']).read_bytes())
+        with self.assertRaises(Denied):
+            get('palette/t021/invalid')
+
+    def test_embed_links_and_public_source(self):
+        from ..metadata import Meta
+        from ..model import ready
+        linkedin='https://www.linkedin.com/embed/feed/update/urn:li:ugcPost:1234567890123456789?compact=1'
+        yt='https://www.youtube.com/embed/UsI5U9WBMyU?start=8'
+        fb='https://www.facebook.com/plugins/video.php?href=https%3A%2F%2Fwww.facebook.com%2Fexample%2Fvideos%2F1234567'
+        ig='https://www.instagram.com/reel/ExAmpLe_001/embed/'
+        for plan in ('individual','business'):
+            data=draft(dict(theme='t021',name='Example',email='a@example.org',
+                        posts=[dict(number=f'{i:03}',title='Test',url=u)
+                               for i,u in enumerate((linkedin,yt,fb,ig),1)]),plan)
+            ready(data,plan)
+            links=[x['url'] for x in data['posts']]
+            self.assertEqual(links,[linkedin,yt+'&autoplay=1&mute=1&playsinline=1',
+                                    fb+'&autoplay=true&show_text=false',
+                                    'https://www.instagram.com/reel/ExAmpLe_001/?utm_source=ig_embed'])
+            self.assertEqual(draft(data,plan)['posts'],data['posts'])
+        parser=Meta(True)
+        parser.feed("""<video data-sources='[{"type":"video/mp4","src":"https://other.example/bad"},{"type":"video/mp4","src":"https://dms.licdn.com/demo?v=1&amp;x=3"}]'></video>""")
+        self.assertEqual(parser.tags['player:clip'],'https://dms.licdn.com/demo?v=1&x=3')
+        parser=Meta(True)
+        parser.feed('<video data-sources="invalid"></video>')
+        self.assertNotIn('player:clip',parser.tags)
+        with self.assertRaises(Denied):
+            draft(dict(theme='t021',posts=[dict(number='001',title='Bad',url=fb.replace('www.facebook.com%2F','attacker.example%2F'))]),'business')

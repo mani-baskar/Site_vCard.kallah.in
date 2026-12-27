@@ -8,7 +8,7 @@ import hashlib
 import os
 import secrets
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import urlsplit, parse_qs
 from .model import THEMES, check, post_url
 
 HOSTS={'www.instagram.com':('.cdninstagram.com','.fbcdn.net'),
@@ -16,14 +16,35 @@ HOSTS={'www.instagram.com':('.cdninstagram.com','.fbcdn.net'),
 
 
 class Meta(HTMLParser):
-    def __init__(self):
+    def __init__(self, linkedin_embed=False):
         super().__init__()
         self.tags={}
+        self.linkedin_embed=linkedin_embed
+        self.player_seen=False
 
     def handle_starttag(self, tag, attrs):
         if tag=='meta':
             a=dict(attrs)
             self.tags.setdefault(a.get('property'),a.get('content',''))
+        elif tag=='video' and self.linkedin_embed and not self.player_seen:
+            # Only the public player in this post's own embed. Do not follow scripts or redirects.
+            self.player_seen=True
+            a=dict(attrs)
+            self.tags['player:poster']=a.get('poster') or ''
+            raw=a.get('data-sources') or ''
+            try:
+                variants=json.loads(raw) if len(raw)<65536 else []
+            except (ValueError,RecursionError):
+                return
+            if not isinstance(variants,list):
+                return
+            for option in variants[:12]:
+                if not isinstance(option,dict) or option.get('type')!='video/mp4':
+                    continue
+                url=option.get('src')
+                if isinstance(url,str) and re.fullmatch(r'https://[a-zA-Z0-9.-]+\.licdn\.com/[^\\\s"<>]{1,4000}',url):
+                    self.tags['player:clip']=url
+                    break
 
 
 def public_reel(post):
@@ -67,6 +88,9 @@ def public_reel(post):
 def lookup(url, window):
     from requests import get
     u=urlsplit(url)
+    if u.hostname=='www.facebook.com' and u.path in ('/plugins/video.php','/plugins/post.php'):
+        u=urlsplit(parse_qs(u.query).get('href',[''])[0])
+        check(u.hostname in ('www.facebook.com','m.facebook.com','facebook.com'),'POST_URL')
     host='www.'+u.hostname.removeprefix('www.').removeprefix('m.')
     check(host in HOSTS and u.path.startswith('/') and not u.username and not u.password,'POST_URL')
     result={'mode':'unknown','post':url}
@@ -77,13 +101,16 @@ def lookup(url, window):
                  allow_redirects=False,stream=True,headers={'Accept':'text/html'}) as r:
             if r.status_code!=200 or 'text/html' not in r.headers.get('content-type',''):
                 return result
-            parser=Meta()
+            linkedin = host=='www.linkedin.com' and bool(re.fullmatch(
+                r'/embed/feed/update/urn:li:(?:ugcPost|activity|share):\d{10,22}/?',u.path))
+            parser=Meta(linkedin)
             started=time.monotonic()
             for i,chunk in enumerate(r.iter_content(16384)):
                 parser.feed(chunk.decode('utf8','replace'))
-                if i>=24 or b'</head>' in chunk or time.monotonic()-started>2:
+                if i>=24 or (parser.player_seen if linkedin else b'</head>' in chunk) or time.monotonic()-started>2:
                     break
-            for k,tag in [('src','og:image'),('video','og:video:secure_url'),('video','og:video')]:
+            for k,tag in [('src','og:image'),('video','og:video:secure_url'),('video','og:video'),
+                          ('src','player:poster'),('video','player:clip')]:
                 if k=='video' and host=='www.instagram.com':
                     continue
                 link=parser.tags.get(tag,'')
@@ -125,7 +152,7 @@ def metadata(site, session_id, route, headers):
     obj=None
     if cache:
         cache.mkdir(mode=0o700,exist_ok=True)
-        path=cache/hashlib.sha256(url.encode()).hexdigest()
+        path=cache/hashlib.sha256(('player2:'+url if 'linkedin.com/embed/' in url else url).encode()).hexdigest()
         try:
             saved=json.loads(path.read_text())
             ttl=1200 if saved.get('mode')=='clip' else 90
@@ -143,6 +170,9 @@ def metadata(site, session_id, route, headers):
         check(obj.get('src'),'NO_PREVIEW',404)
         headers.append(('Location',obj['src']))
         return 'redirect',b''
+    if kind=='check':
+        state='external' if obj.get('mode')=='external' else 'ready' if obj.get('src') or obj.get('video') else 'unknown'
+        return 'json',dict(state=state,post=entry['url'])
     # Sample records and already open tabs compare the exact item URL. Keep the cache canonical.
     return 'json',dict(obj,post=entry['url'])
 

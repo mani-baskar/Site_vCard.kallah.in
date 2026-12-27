@@ -6,7 +6,7 @@ import datetime as dt
 import json
 import re
 import secrets
-from urllib.parse import urlsplit
+from urllib.parse import urlsplit, parse_qs, urlencode
 
 ALPHABET = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ'
 THEMES = {f't{i:03}' for i in range(1, 22)}
@@ -94,11 +94,28 @@ def post_url(url):
         url, re.I | re.ASCII)
     if reel:
         return f'https://www.instagram.com/reel/{reel[1]}/?utm_source=ig_embed'
+    photo = re.fullmatch(r'https://(?:(?:www|m)\.)?instagram\.com/(p|tv|reels?)/([\w-]{3,64})/embed(?:/captioned)?/?(?:[?#].*)?',url,re.ASCII)
+    if photo:
+        return post_url(f'https://www.instagram.com/{photo[1]}/{photo[2]}/')
+    if re.match(r'https://(?:www\.)?youtube(?:-nocookie)?\.com/embed/[\w-]{11}/?(?:[?#]|$)',url,re.ASCII):
+        u=urlsplit(url)
+        query=parse_qs(u.query)
+        args={k:query[k][0] for k in ('start','end') if k in query and re.fullmatch(r'[0-9]{1,7}',query[k][0])}
+        args.update(autoplay=1,mute=1,playsinline=1)
+        return 'https://'+u.hostname+u.path.rstrip('/')+'?'+urlencode(args)
+    if re.match(r'https://(?:www\.)?facebook\.com/plugins/(?:video|post)\.php\?',url):
+        u=urlsplit(url)
+        href=parse_qs(u.query).get('href',[''])[0]
+        check(re.fullmatch(r'https://(?:(?:www|m)\.)?facebook\.com/(?:[\w.-]+/(?:posts|videos|photos)/[\w-]+/?|reel/\d+/?|watch/?|(?:permalink|story)\.php)(?:\?[^\s<>"\\]+)?',href,re.ASCII), 'POST_URL')
+        args={'href':href}
+        if u.path.endswith('video.php'):
+            args.update(autoplay='true',show_text='false')
+        return 'https://www.facebook.com'+u.path+'?'+urlencode(args)
     return url
 
 
 SLOTS = ('banner_url','profile_url','logo_url','accent_url','footer_url')
-ART_STATE = (*SLOTS,'favicon','framing')
+ART_STATE = (*SLOTS,'favicon','framing','theme_color')
 
 
 def photo(src, key):
@@ -135,7 +152,8 @@ def draft(src, plan):
     check(isinstance(src, dict))
     theme = text(src, 'theme')
     check(theme in THEMES, 'THEME')
-    out = {'theme': theme}
+    from .appearance import colour
+    out = {'theme': theme, 'theme_color':colour(src.get('theme_color',''))}
     for k in 'name headline company location address phone whatsapp email about hours collection'.split():
         out[k] = text(src, k, {'about': 1500, 'address': 350, 'email': 254, 'name': 90}.get(k, 140))
     for k in 'website map_url review_url google_business_url'.split():
@@ -195,7 +213,9 @@ def ready(data, plan):
         check(item['title'] and re.match(
             r'^https://(?:(?:(?:www|m)\.)?youtube\.com/(?:watch\?(?:[^#]*&)?v=|shorts/|live/)|youtu\.be/)[\w-]{11}(?:[?&#/]|$)'
             r'|^https://(?:www\.)?instagram\.com/(?:p|reel|tv)/[A-Za-z0-9_-]{3,64}/?(?:[?#].*)?$'
-            r'|^https://(?:www\.)?linkedin\.com/(?:posts/[^?#]*activity-|feed/update/urn:li:activity:)\d+'
+            r'|^https://(?:www\.)?youtube(?:-nocookie)?\.com/embed/[A-Za-z0-9_-]{11}(?:\?|$)'
+            r'|^https://(?:www\.)?linkedin\.com/(?:posts/[^?#]*activity-\d{10,22}(?:-[\w-]+)?|(?:embed/)?feed/update/urn:li:(?:activity|ugcPost|share):\d{10,22})/?(?:[?#].*)?$'
+            r'|^https://www\.facebook\.com/plugins/(?:video|post)\.php\?href='
             r'|^https://(?:(?:www|m)\.)?facebook\.com/(?:[^/]+/(?:posts|videos|photos)/|reel/|watch/\?v=|(?:permalink|story)\.php\?).+', url), 'POST_URL')
     if plan == 'business' and data['posts']:
         check(data['whatsapp'] or data['email'], 'QUOTE_DESTINATION')
