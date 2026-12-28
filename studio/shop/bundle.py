@@ -38,6 +38,9 @@ def image(sku):
 
 
 def validate(config):
+    d = config["delivery"]
+    if any(type(d[k]) != int or not 0 <= d[k] <= 1000000 for k in ("flatRupees", "freeFromRupees")):
+        raise ValueError("Invalid delivery values")
     for group in ("categories", "items"):
         seen = set()
         for obj in config[group]:
@@ -77,10 +80,36 @@ def render():
     return shell.replace("</body>", module + "</body>").encode("utf8")
 
 
+def overlay(dest):
+    """Write a new, self-contained set of additions to the private vCard package."""
+    base = source("api/vCard/__init__.py")
+    old = "from .store import Store"
+    if base.count(old) != 1:
+        raise ValueError("Review the Studio store import before building")
+    content = {
+        "__init__.py": base.replace(old, "from .shop import ShopStore as Store").encode(),
+        "web/index.html": render(),
+        "shop/__init__.py": (HERE / "checkout.py").read_bytes(),
+        "shop/catalog.json": (HERE / "catalog.json").read_bytes(),
+        "shop/orders.sql": (HERE / "orders.sql").read_bytes(),
+    }
+    dest.mkdir()
+    for filename, data in content.items():
+        output = dest / filename
+        output.parent.mkdir(exist_ok=True)
+        output.write_bytes(data)
+        print(hashlib.sha256(data).hexdigest(), filename)
+
+
 if __name__ == "__main__":
     args = argparse.ArgumentParser(description=__doc__)
+    args.add_argument("--overlay", action="store_true", help="Generate the DEV package overlay in a fresh directory")
     args.add_argument("output", type=Path, help="New HTML file, e.g. shop-index.html")
-    dest = args.parse_args().output
+    opts = args.parse_args()
+    dest = opts.output
+    if opts.overlay:
+        overlay(dest)
+        raise SystemExit(0)
     content = render()
     with dest.open("xb") as f:
         f.write(content)

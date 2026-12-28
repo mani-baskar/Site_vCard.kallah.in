@@ -1,8 +1,8 @@
-// Optional Studio section. No account, activation or checkout requests.
+// Studio DEV shop. The server calculates prices and verifies the Admin challenge.
 ;(() => {
   'use strict';
   if (launch.screen !== 'home') return;
-  const {categories, items, plans, cover} = JSON.parse($('#ks-data').textContent);
+  const {categories, items, plans, cover, delivery} = JSON.parse($('#ks-data').textContent);
   const find = id => items.find(p => p.id === id);
   const storageKey = 'kallah-shop-v1';
   const bag = '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 7h16l1 14H3L4 7ZM8 10V6a4 4 0 0 1 8 0v4"/></svg>';
@@ -88,10 +88,11 @@
       <div class="ks-head"><div class="ks-wrap">
         <button class="ks-back" data-ks="back" aria-label="Back to ${currentScreen==='dashboard'?'my cards':'designs'}">${icon('back')}<span>${currentScreen==='dashboard'?'My cards':'Designs'}</span></button>
         <div class="ks-wordmark">KALLAH <span>Shop</span></div>
-        <button class="ks-bag" data-ks="cart">${bag} Cart <b data-ks-count hidden></b></button>
+        <div class="ks-shop-links">${me.logged?'<button class="ks-orders-link" data-ks="orders">Orders</button>':''}
+        <button class="ks-bag" data-ks="cart">${bag} Cart <b data-ks-count hidden></b></button></div>
       </div></div>
       <div class="ks-wrap">
-        <div class="ks-hero">
+        ${notice}<div class="ks-hero">
           <img alt="" src="${cover}">
           <div><h1>Take your VCard<br>with you.</h1>
           <p id="ks-plan-info"></p>
@@ -106,7 +107,7 @@
           <small id="ks-results" aria-live="polite"></small>
         </div>
         <div id="ks-grid"></div>
-        <p class="ks-note">Sample products and prices. QR artwork is illustrative. GST and delivery are excluded.</p>
+        <p class="ks-note">Sample products and prices. QR artwork is illustrative. GST is added at checkout. Delivery ${price(delivery.flatRupees)} · Free from ${price(delivery.freeFromRupees)} in accessories.</p>
         <div id="ks-status" class="ks-sr" role="status"></div>
       </div>`;
     $('#ks-sort').value = sort;
@@ -199,10 +200,173 @@
         <button class="ks-text" data-ks="remove" data-id="${id}" aria-label="Remove ${esc(p.name)}">Remove</button></div></div>`;
     }
     openPanel('Your cart',lines+(!website ? `<button class="ks-text" data-ks="plan">${icon('plus')} Add a website</button>`:'')+`
-      <div class="ks-summary"><div class="ks-line"><b>Subtotal</b><strong aria-live="polite">${price(total)}</strong></div>
-      <p>Before GST and delivery. This is a preview with sample prices. No order or payment will be processed.</p></div>
-      <button class="ks-dark ks-wide" data-ks="close">Continue shopping</button>`,'cart');
+      ${estimate(total)}${notice}
+      <button class="ks-dark ks-wide" data-ks="review">Continue to checkout ${icon('next')}</button>
+      <button class="ks-text" data-ks="close">Continue shopping</button>`,'cart');
   }
+
+  const checkoutErrors = {
+    CART:'Check your items and quantities, then try again.', PIN:'Enter a six-digit Indian PIN code.',
+    ADDRESS:'Complete the delivery address.', REVIEW:'The price changed. Review the new total before requesting a code.',
+    LOGIN:'Sign in to view your orders.', NOT_FOUND:'That card or order is no longer available.',
+    THEME:'Select an available website design.', INVALID_INPUT:'Check the details and try again.'
+  };
+  const describe = key => checkoutErrors[key] || errors[key] || 'Could not reach the shop. Check Orders before retrying.';
+  const pair = (title, value) => `<div class="ks-pair"><span>${esc(title)}</span><b>${esc(value)}</b></div>`;
+  const notice = '<div class="ks-error" role="alert" hidden></div>';
+  let working = false;
+  let orderPage = 0;
+  const contents = () => ({website,items:Object.fromEntries(list)});
+  const noCharge = '<p class="ks-dev">DEV preview · No money will be collected and no parcel will be sent.</p>';
+  function totals(q, lines=false) {
+    const fee = q.delivery || 0;
+    const rows = lines ? (q.items || []).map(p=>pair(p.name+' × '+p.count,money(p.amount))).join('')
+      + (q.term ? pair((theme(q.theme)?.title[0] || 'VCard')+' · '+cap(q.plan)+' · '+years(q.years),money(q.term)) : '')
+      + (q.extra ? pair('Custom link · '+q.slug,money(q.extra)) : '') : '';
+    return `<div class="ks-summary">
+      ${rows}
+      ${pair('Subtotal',money(q.subtotal ?? q.term+q.extra))}
+      ${q.goods?pair('Delivery',fee?money(fee):'Free'):''}
+      ${pair('GST ('+q.tax_bps/100+'%)',money(q.tax))}
+      <div class="ks-line"><b>Total</b><strong aria-live="polite">${money(q.total)}</strong></div>
+    </div>`;
+  }
+  function estimate(total) {
+    const goods = total - (website?planPrice(website):0);
+    const fee = goods && goods < delivery.freeFromRupees ? delivery.flatRupees : 0;
+    const tax = Math.floor(((total+fee)*100*me.prices+5000)/10000);
+    return totals({subtotal:total*100,goods,delivery:fee*100,tax,tax_bps:me.prices,total:(total+fee)*100+tax})
+      + (fee?`<p class="ks-hint">Add ${price(delivery.freeFromRupees-goods)} in accessories for free delivery.</p>`:'');
+  }
+  const cardOptions = () => me.cards.map(c=>`<option value="${esc(c.code)}">${esc(c.data.name||'VCard')} · ${esc(c.code)}</option>`).join('');
+  function addressFields() {
+    return `<fieldset><legend>Delivery address</legend>
+      <label>Recipient name<input name="name" required minlength="2" maxlength="80" autocomplete="name"></label>
+      <label>Flat, street and area<input name="street" required minlength="5" maxlength="200" autocomplete="street-address"></label>
+      <div class="ks-split"><label>City<input name="city" required minlength="2" maxlength="64" autocomplete="address-level2"></label>
+      <label>PIN code<input name="pin" required inputmode="numeric" pattern="[1-9][0-9]{5}" maxlength="6" autocomplete="postal-code"></label></div>
+      <label>State / Union territory<input name="state" required minlength="2" maxlength="64" autocomplete="address-level1"></label>
+      <small>India only · Delivery uses your account mobile number.</small></fieldset>`;
+  }
+  async function reviewOrder() {
+    const data = contents();
+    const review = await api('shop-quote',data);
+    const q = review.quote;
+    const link = !q.term && me.cards.length ? `<label>VCard for the QR code<select name="link">
+      <option value="">Link later in Orders</option>${cardOptions()}</select></label>` : '';
+    openPanel('Checkout',`<form class="ks-checkout">
+      <div class="ks-fields">
+      ${me.logged?'':`<label>Mobile number · India (+91)<input name="mobile" inputmode="tel" maxlength="10" pattern="[6-9][0-9]{9}" autocomplete="tel-national" required></label>`}
+      ${q.goods?addressFields():''}${link}
+      ${!q.term && !link?'<small>You can link a VCard to your accessories in Orders.</small>':''}
+      ${q.term && q.goods?'<small>Your accessories will link to the new VCard.</small>':''}
+      </div><div class="ks-review-col"><h3>Order summary</h3><div id="ks-review">${totals(q,true)}</div>
+      ${noCharge}${notice}
+      <button class="ks-dark ks-wide" type="submit">Request Admin OTP ${icon('next')}</button>
+      <button type="button" data-ks="cart" class="ks-text">Back to cart</button></div>
+    </form>`,'review');
+    const form = dialog.querySelector('form');
+    form.onsubmit = e=>{
+      e.preventDefault();
+      transact(async()=>{
+        const {mobile,link,...address} = Object.fromEntries(new FormData(form));
+        let auth;
+        try {
+          auth = await api('begin',{purpose:'shop',...data,review:review.review,mobile,link,address});
+        } catch (err) {
+          if (err.message==='REVIEW') {
+            Object.assign(review,await api('shop-quote',data));
+            $('#ks-review').innerHTML=totals(review.quote,true);
+          }
+          throw err;
+        }
+        confirmOrder(auth, q.goods ? address : null);
+      });
+    };
+  }
+  function confirmOrder(auth, address) {
+    openPanel('Confirm order',`<p>Match <b>${esc(auth.device)}</b> in KALLAH Admin. Enter the four-digit OTP by
+      ${new Date(auth.ends*1000).toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})}.</p>
+      ${address?pair('Deliver to',address.city+' · '+address.pin):''}
+      ${totals(auth.quote,true)}${noCharge}
+      <form class="ks-checkout"><label>Admin OTP<input name="otp" inputmode="numeric" autocomplete="one-time-code" required maxlength="4" pattern="[0-9]{4}"></label>
+      ${notice}<button type="submit" class="ks-dark ks-wide">Confirm DEV payment · ${money(auth.quote.total)}</button>
+      <button type="button" class="ks-text" data-ks="cart">Back to cart</button></form>`,'confirm');
+    const form = dialog.querySelector('form');
+    form.onsubmit=e=>{
+      e.preventDefault();
+      transact(async()=>{
+        const result=await api('verify',{ticket:auth.ticket,otp:form.elements.otp.value});
+        // Clear only once the server has committed the order. A refresh failure
+        // must never present the same basket as still awaiting payment.
+        list.clear();website=null;update();
+        if (!shop.hidden) grid();
+        const q=auth.quote;
+        if (!dialog.open || location.hash!=='#shop') {location.reload();return}
+        openPanel('Order confirmed',`<div class="ks-success">${icon('check')}<b>DEV order · ${esc(result.receipt.slice(0,10).toUpperCase())}</b></div>
+          ${q.term?'<p>Your VCard is ready to edit. Your term starts when you first publish.</p>':''}
+          ${result.code?pair('VCard',result.code.slice(0,3)+'-'+result.code.slice(3)):'<p>You can connect a VCard later from Orders.</p>'}
+          ${totals(q,true)}<p class="ks-dev">No charge or shipment was made.</p>
+          <div class="ks-actions"><button data-ks="orders">View orders</button>
+          <button data-ks="cards" class="ks-dark">My cards ${icon('next')}</button></div>`,'success');
+        try {
+          me=await api('me');
+          dashboard();
+          storefront();
+          update();
+        } catch {location.reload()}
+      });
+    };
+  }
+  async function orders(page=0) {
+    const result=await api('shop-orders',{page});
+    orderPage=page;
+    openPanel('Orders',`<div class="ks-orders">${result.orders.map(r=>{
+      const q=r.quote;
+      const binding=r.code ? pair('Linked VCard',r.code) : me.cards.length
+        ? `<form class="ks-bind" data-receipt="${esc(r.receipt)}">
+            <label>Link accessories to a VCard<select name="code" required><option value="">Choose card</option>${cardOptions()}</select></label>
+            <small>Check the card ID. This link can be set once.</small><button>Link card</button></form>`
+        : '<p>Once you have a VCard, link it here.</p>';
+      return `<details><summary>
+        <span><b>${esc(q.items?.length ? q.term?'VCard + accessories':'QR accessories' : q.term?'VCard website':'Custom link')}</b>
+        <small>${day(r.approved)} · ${esc(r.receipt.slice(0,10).toUpperCase())}</small></span><b>${money(q.total)}</b>
+        </summary>${totals(q,true)}${binding}</details>`;
+    }).join('')||'<p>No orders yet. Confirm a purchase to see it here.</p>'}</div>
+      ${notice}<div class="ks-pages">${page?'<button data-ks="earlier">Previous</button>':''}${result.more?'<button data-ks="later">Next</button>':''}</div>
+      <p class="ks-dev">DEV confirmations only · No charges or shipments.</p>`,'orders');
+    for (const form of dialog.querySelectorAll('.ks-bind')) form.onsubmit=e=>{
+      e.preventDefault();
+      transact(async()=>{
+        const result=await api('shop-link',{receipt:form.dataset.receipt,code:form.elements.code.value});
+        form.outerHTML=pair('Linked VCard',result.code);
+      });
+    };
+  }
+  async function transact(job) {
+    if (working) return;
+    working=true;
+    const panel=dialog.open ? dialog : shop;
+    const error=panel.querySelector('.ks-error');
+    if (error) error.hidden=true;
+    const buttons=panel.querySelectorAll('button:enabled');
+    for (const button of buttons) button.disabled=true;
+    panel.setAttribute('aria-busy','true');
+    try {await job()}
+    catch (e) {
+      const alert=dialog.open ? dialog.querySelector('.ks-error') : shop.querySelector('.ks-error');
+      if (alert) {
+        alert.textContent=describe(e.message);
+        alert.hidden=false;
+        alert.scrollIntoView({block:'nearest'});
+      } else tell(describe(e.message));
+    } finally {
+      working=false;
+      panel.removeAttribute('aria-busy');
+      for (const button of buttons) button.disabled=false;
+    }
+  }
+  dialog.addEventListener('cancel',e=>{if (working) e.preventDefault()});
 
   function quantity(button, action, p) {
     const n = (list.get(p.id)||0)+(action==='plus'?1:-1);
@@ -222,9 +386,14 @@
   }
   function handleShop(e) {
     const b=e.target.closest('[data-ks]');
-    if (!b || b.disabled) return;
+    if (!b || b.disabled || working) return;
     const {ks,id} = b.dataset;
     switch (ks) {
+      case 'review': transact(reviewOrder);break;
+      case 'orders': transact(()=>orders());break;
+      case 'earlier': transact(()=>orders(orderPage-1));break;
+      case 'later': transact(()=>orders(orderPage+1));break;
+      case 'cards':
       case 'back':
         history.replaceState(null,'',location.pathname+location.search);
         mount();

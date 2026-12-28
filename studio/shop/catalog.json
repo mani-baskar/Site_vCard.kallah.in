@@ -1,4 +1,5 @@
 {
+  "delivery": {"flatRupees":59, "freeFromRupees":999},
   "categories": [
     {"id":"stands","name":"QR stands"},
     {"id":"keys","name":"Keychains"},

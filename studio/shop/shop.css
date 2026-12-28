@@ -152,3 +152,57 @@ body.ks-shopping #stage,body.ks-shopping #top{display:none}
  .ks-heading h2{font-size:20px}
  #ks-sort{max-width:100px}
 }
+.ks-shop-links,.ks-pages,.ks-success{display:flex;align-items:center;gap:10px;justify-content:flex-end}
+.ks-orders-link{border:0;background:transparent;color:var(--violet);padding-inline:8px}
+.ks-pair{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:6px 0;font-size:15px}
+.ks-pair b{flex:none}
+.ks-summary .ks-line{margin:12px 0 0;padding-top:11px;border-top:1px solid #251f4a21}
+.ks-dev,.ks-error,.ks-hint,.ks-success{background:#faf6e8;color:#62400b;padding:11px 14px;margin:12px 0;border-radius:12px;font-size:14px}
+.ks-hint,.ks-success{background:#e1f8ed;color:#185630;justify-content:flex-start}
+.ks-error{background:#fff0ec;color:#982325}
+.ks-checkout,.ks-checkout fieldset,.ks-bind{display:grid;gap:12px}
+.ks-checkout fieldset{margin:0;padding:0;border:none}
+.ks-checkout legend{padding:0 0 8px;font-size:18px;letter-spacing:-.02em}
+.ks-checkout h3{margin-top:7px}
+.ks-checkout input,.ks-bind select{width:100%;min-height:45px;padding:10px 12px}
+.ks-split{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ks-checkout .ks-summary,.ks-checkout .ks-dev,#ks-dialog .ks-checkout small,#ks-dialog .ks-bind small{margin:0}
+.ks-checkout input[name=otp]{font-size:23px;font-weight:bold;letter-spacing:10px;text-align:center}
+.ks-orders summary{cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:16px 0}
+.ks-orders summary:after{content:"+";font-size:21px;color:var(--violet)}
+.ks-orders summary span{flex:1}
+#ks-dialog .ks-orders summary small{margin:2px 0 0;font-size:13px}
+.ks-orders details{border-bottom:1px solid var(--line)}
+.ks-orders details[open]{padding-bottom:15px}
+.ks-orders details[open] summary:after{content:"−"}
+.ks-orders .ks-summary{margin-top:0}
+.ks-pages{margin-top:15px}
+#ks-dialog[aria-busy=true]{cursor:wait}
+@media(max-width:590px){
+ .ks-shop-links{gap:3px}
+ .ks-head .ks-wrap:has(.ks-orders-link){grid-template-columns:auto 1fr auto}
+ .ks-head .ks-wrap:has(.ks-orders-link) .ks-wordmark{justify-self:start}
+ .ks-orders-link{font-size:14px;padding-inline:6px}
+ .ks-head .ks-wrap:has(.ks-orders-link) .ks-bag svg{display:none}
+}
+@media(max-width:380px){
+ .ks-head .ks-wrap:has(.ks-orders-link) .ks-wordmark span{display:none}
+ .ks-pair{font-size:14px}
+ .ks-split{grid-template-columns:1fr}
+}
+.ks-fields,.ks-review-col{display:grid;gap:12px;align-content:start}
+.ks-fields:empty{display:none}
+.ks-pair b{max-width:70%;overflow-wrap:anywhere;text-align:right}
+.ks-checkout legend{font-weight:700}
+.ks-checkout .ks-text{padding:0}
+#ks-dialog .ks-top{position:sticky;top:calc(-1 * clamp(16px,4vw,26px));z-index:2;background:#fff;padding-block:10px;margin:-10px 0 8px}
+@media(min-width:760px){
+ #ks-dialog[data-view="review"]:has(fieldset){width:min(94vw,865px)}
+ #ks-dialog .ks-checkout:has(fieldset){grid-template-columns:1fr 1fr;gap:28px}
+ .ks-checkout:has(fieldset) .ks-review-col{border-left:1px solid var(--line);padding-left:26px}
+}
+@media(max-width:360px){
+ .ks-checkout fieldset{gap:10px}
+ .ks-checkout .ks-split{grid-template-columns:1fr 1fr;gap:8px}
+ .ks-dark.ks-wide{font-size:14px}
+}
