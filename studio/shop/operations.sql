@@ -16,3 +16,8 @@ CREATE TABLE IF NOT EXISTS vc_shop_dispatch (
     change_id CHAR(36) NOT NULL,
     FOREIGN KEY (receipt) REFERENCES vc_shop_orders(receipt)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;
+CREATE TABLE IF NOT EXISTS vc_order_contacts (
+    owner_id CHAR(32) PRIMARY KEY,
+    mobile_box TEXT NOT NULL,
+    FOREIGN KEY (owner_id) REFERENCES vc_accounts(owner_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin;

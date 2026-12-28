@@ -58,6 +58,12 @@ if __name__ == "__main__":
         request('/approvals',req,header={**headers,'X-CSRF-Token':'invalid'},expect=403)
         assert request(url)['counts']=={'new':2,'digital':1}
         assert request('/vcard-shop/detail?receipt='+rid)['address']['pin']=='620001'
+        assert all(row['mobile_last4']=='6789' for row in request(url)['orders'])
+        assert '9123456789' not in json.dumps(request(url))
+        for receipt in (rid,single,digital):
+            path='/vcard-shop/detail?receipt='+receipt
+            request(path,client=app.test_client(),expect=401)
+            assert request(path)['customer_mobile']=='9123456789'
         payload=request('/approvals',req)
         assert payload['status']=='pending' and request('/approvals',req)==payload
         aid=payload['approval_id']

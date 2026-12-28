@@ -47,8 +47,14 @@ Use temporary fixtures for browser tests. Include the three checkout paths, an i
 
 ## DEV Shop administration
 
-Apply operations.sql after orders.sql in the dedicated vCard DEV database. This adds product overrides and dispatch records. No customer or POS table is altered. Existing physical receipts without a dispatch row start in New. Digital orders have no shipping actions. The build now includes shop/manager.py and operations.sql. Both the V05 Platform Admin hooks and the DEV Admin web console are required for operators.
+Apply operations.sql after orders.sql in the dedicated vCard DEV database. This adds product overrides, dispatch records and encrypted buyer contacts. No customer or POS table is altered. Existing physical receipts without a dispatch row start in New. Digital orders have no shipping actions. The build now includes shop/manager.py and operations.sql. Both the V05 Platform Admin hooks and the DEV Admin web console are required for operators.
 
 The signed product and shipment payloads use the current revision. Only the platform browser session that requested a change can confirm it after phone approval. A separate store transaction checks the revision again and records the last approval ID. If the connection drops after a save, check the list before resubmitting. The platform audit and vCard store are separate databases and cannot commit atomically. Never delete an override to hide an item. Hiding it preserves its identity and history.
 
 The customer shop reloads product data on entry. Checkout reads server prices again and rejects unavailable items or outdated reviews. A quote already accepted into a pending OTP is fixed until that OTP expires. Tracking is manual. Only the account that placed the order can read its shipment details through the customer API. No courier service is contacted.
+
+### Order contact
+
+Apply the new CREATE TABLE IF NOT EXISTS vc_order_contacts statement in operations.sql before upgrading a running DEV shop. An OTP-confirmed purchase stores one encrypted mobile per buyer in the order transaction. The authenticated admin queue gets only mobile_last4. The audited receipt detail returns customer_mobile for tap-to-call. Neither field is in customer order history. Do not log the decrypted number or copy a profile's editable contact into this record.
+
+For older orders the reader can use the same account's encrypted delivery mobile after verifying the account match. If no verified contact exists, the number stays unavailable until that owner next completes OTP sign-in. An account without orders does not get an order contact. Remove the associated contact before retiring a buyer account.

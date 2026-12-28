@@ -91,3 +91,48 @@ class Operations(unittest.TestCase):
         self.finish(self.begin(co.WEB,mobile="9222222222"))
         self.assertNotIn("EX-011",json.dumps(self.call("shop-orders")))
         self.assertEqual(len(manager.read(self.db,"orders",dict(search="#"+rid[:10]))["orders"]),1)
+
+    def test_customer_mobile(self):
+        def contact(receipt):
+            return manager.read(self.db,"detail",dict(receipt=receipt))["customer_mobile"]
+
+        number = "9123456789"
+        web = self.finish(self.begin(co.WEB))["receipt"]
+        self.assertEqual(contact(web), number)
+        with self.db.transaction() as q:
+            sealed = q.one("SELECT mobile_box FROM vc_order_contacts")["mobile_box"]
+            self.assertNotIn(number, sealed)
+            q.execute("DELETE FROM vc_order_contacts")  # simulate a legacy digital receipt
+        self.assertIsNone(contact(web))
+        self.new()
+        mixed = self.finish(self.begin(co.MIX,mobile="9222222222"))["receipt"]
+        self.assertEqual(contact(mixed), "9222222222")
+        self.assertIsNone(contact(web))
+        with self.db.transaction() as q:
+            q.execute("UPDATE vc_order_contacts SET mobile_box=?",sealed)
+        self.assertIsNone(contact(mixed))  # an envelope copied from another owner
+        with self.db.transaction() as q:
+            q.execute("DELETE FROM vc_order_contacts")
+        self.assertEqual(contact(mixed), "9222222222")  # legacy delivery fallback
+        self.new()
+        self.call("begin",purpose="login",mobile=number)
+        self.assertIsNone(contact(web))
+        self.call("verify",otp="4821")
+        self.assertEqual(contact(web),number)
+        rows = manager.read(self.db,"orders",{})["orders"]
+        self.assertEqual({r["receipt"]:r["mobile_last4"] for r in rows},{web:"6789",mixed:"2222"})
+        for phone in (number,"9222222222"):
+            self.assertNotIn(phone,json.dumps(rows))
+
+    def test_contact_only_after_order(self):
+        number = "9123456789"
+        self.call("begin",purpose="login",mobile=number)
+        self.sid = self.db.mac("session",self.call("verify",otp="4821")["_cookie"])
+        purchase = self.begin(co.GOODS,mobile=None)
+        with self.db.transaction() as q:
+            self.assertFalse(q.one("SELECT owner_id FROM vc_order_contacts"))
+        rid = self.finish(purchase)["receipt"]
+        self.assertEqual(manager.read(self.db,"detail",dict(receipt=rid))["customer_mobile"],number)
+        history = self.call("shop-orders")
+        self.assertNotIn(number,json.dumps(history))
+        self.assertNotIn("mobile_last4",history["orders"][0])

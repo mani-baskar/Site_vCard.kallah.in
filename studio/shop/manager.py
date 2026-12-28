@@ -20,7 +20,34 @@ def connect():
     return ShopStore(lambda: mysql_connect(cfg), cfg, None)
 
 
-def listing(q, args):
+# Admin-only projection. A legacy order can use a verified purchase with the
+# same owner, never an editable profile field, a sample number or a pending OTP.
+ADMIN_FIELDS = FIELDS + ",r.owner_id,a.phone_lookup,b.mobile_box"
+ADMIN_ROWS = RECEIPTS + """ JOIN vc_accounts a ON a.owner_id=r.owner_id
+    LEFT JOIN vc_order_contacts b ON b.owner_id=r.owner_id"""
+
+
+def buyer(store, q, row):
+    owner = row["owner_id"]
+    try:
+        if row["mobile_box"]:
+            number = store.buyer_box(owner).decrypt(row["mobile_box"].encode()).decode()
+        else:
+            prior = q.one("""SELECT delivery_box FROM vc_shop_orders WHERE owner_id=?
+                             ORDER BY approved DESC LIMIT 1""", owner)
+            if not prior:
+                return None
+            raw = store.delivery_box().decrypt(prior["delivery_box"].encode())
+            number = json.loads(raw)["mobile"]
+        if (isinstance(number, str) and re.fullmatch(r"[6-9][0-9]{9}", number)
+                and store.mac("owner", number) == row["phone_lookup"]):
+            return number
+    except (InvalidToken, ValueError, KeyError, TypeError):
+        pass
+    return None
+
+
+def listing(store, q, args):
     status = text(args, "status", 16) or "all"
     term = text(args, "search", 64)
     page = str(args.get("page", "0"))
@@ -39,11 +66,15 @@ def listing(q, args):
         where.append("""(UPPER(r.receipt) LIKE ? ESCAPE '!' OR UPPER(r.code) LIKE ? ESCAPE '!'
                          OR UPPER(d.tracking) LIKE ? ESCAPE '!')""")
         params += [term+"%", term.replace("-", "")+"%", term+"%"]
-    sql = f"SELECT {FIELDS} FROM {RECEIPTS}"
+    sql = f"SELECT {ADMIN_FIELDS} FROM {ADMIN_ROWS}"
     if where:
         sql += " WHERE " + " AND ".join(where)
     rows = q.all(sql + " ORDER BY r.approved DESC,r.receipt DESC LIMIT 21 OFFSET ?", *params, int(page)*20)
-    return dict(orders=[as_order(r) for r in rows[:20]], more=len(rows)>20, counts=counts)
+    orders = []
+    for row in rows[:20]:
+        number = buyer(store, q, row)
+        orders.append(dict(as_order(row), mobile_last4=number[-4:] if number else None))
+    return dict(orders=orders, more=len(rows)>20, counts=counts)
 
 
 def read(store, view, args):
@@ -51,12 +82,12 @@ def read(store, view, args):
         if view == "products":
             return dict(items=inventory(q, True), categories=CATALOG["categories"])
         if view == "orders":
-            return listing(q, args)
+            return listing(store, q, args)
         rid = text(args, "receipt", 32)
         check(view == "detail" and re.fullmatch(OID, rid))
-        row = q.one(f"SELECT {FIELDS} FROM {RECEIPTS} WHERE r.receipt=?", rid)
+        row = q.one(f"SELECT {ADMIN_FIELDS} FROM {ADMIN_ROWS} WHERE r.receipt=?", rid)
         check(row, "NOT_FOUND", 404)
-        result = dict(as_order(row), revision=row["revision"] or 0)
+        result = dict(as_order(row), revision=row["revision"] or 0, customer_mobile=buyer(store, q, row))
         if row["physical"]:
             box = q.one("SELECT delivery_box FROM vc_shop_orders WHERE receipt=?", rid)
             try:

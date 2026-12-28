@@ -145,7 +145,26 @@ class ShopStore(Store):
                     contact=box.encrypt(mobile.encode()).decode(), end=min(self.now()+300, s["expires"]),
                     rid=proof["request_id"], proof=proof["proof"])
 
+    def buyer_box(self, owner_id):
+        return Fernet(base64.urlsafe_b64encode(bytes.fromhex(self.mac("order-contact-v1", owner_id))))
+
     def verify(self, q, s, b):
+        op = json.loads(s["operation"] or "{}")
+        result = self.verify_order(q, s, b)
+        # The parent verifies the OTP and locks the matching owner before rotating
+        # the session. Only keep a contact for an account with a completed order.
+        owner = self.session(q, self.mac("session", result["_cookie"]))["owner_id"]
+        if not q.one("SELECT owner_id FROM vc_order_contacts WHERE owner_id=?", owner):
+            if (op.get("shop") or op.get("quote") or
+                    q.one("SELECT receipt FROM vc_orders WHERE owner_id=? LIMIT 1", owner) or
+                    q.one("SELECT receipt FROM vc_shop_orders WHERE owner_id=? LIMIT 1", owner)):
+                mobile = self.phone_box().decrypt(op["contact"].encode()).decode()
+                check(self.mac("owner", mobile) == op["mobile_mac"], "USE_OWNER_PHONE", 403)
+                sealed = self.buyer_box(owner).encrypt(mobile.encode()).decode()
+                q.execute("INSERT INTO vc_order_contacts(owner_id,mobile_box) VALUES(?,?)", owner, sealed)
+        return result
+
+    def verify_order(self, q, s, b):
         op = json.loads(s["operation"] or "{}")
         shop = op.get("shop")
         if not shop:
