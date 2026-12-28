@@ -10,7 +10,11 @@
     try {
       const data = await api('shop-catalog');
       if (seq!==catalogRequest || shop.hidden) return;
-      const next = data.items.map(p=>({...p,image:p.image||defaults.get(p.id)}));
+      const next = data.items.map(p=>({
+        ...p,image:p.image||defaults.get(p.id),
+        gallery:(p.gallery||[]).map(src=>src||defaults.get(p.id)).filter(Boolean),
+        youtube:(p.youtube||[]).filter(id=>/^[A-Za-z0-9_-]{11}$/.test(id))
+      }));
       if (next.some(p=>!p.image)) throw Error('CATALOG');
       items.splice(0,items.length,...next);
       catalogReady=true;
@@ -94,6 +98,7 @@
         <button class="ks-photo" data-ks="details" data-id="${p.id}" aria-label="View ${esc(p.name)}">
           <img width="508" height="508" loading="lazy" alt="${esc(p.name)}" src="${esc(p.image)}">
           <span>${icon('arrow')}</span>
+          ${p.gallery.length||p.youtube.length?`<small class="ks-media-count">${1+p.gallery.length} photo${p.gallery.length?'s':''}${p.youtube.length?' · '+p.youtube.length+' video'+(p.youtube.length>1?'s':''):''}</small>`:''}
         </button>
         <div class="ks-info"><h3>${esc(p.name)}</h3><p>${esc(p.finish)}</p>
           <div class="ks-buy"><strong>${price(p.price)}</strong>
@@ -158,11 +163,45 @@
     dialog.replaceChildren();
   });
   function details(p) {
-    openPanel(p.name,`<img class="ks-large" alt="${esc(p.finish)}" src="${esc(p.image)}">
+    const photos=[p.image,...p.gallery];
+    const clips=p.youtube;
+    const total=photos.length+clips.length;
+    openPanel(p.name,`<div class="ks-media"></div>
+      ${total>1?`<div class="ks-thumbs" role="group" aria-label="Product photos and videos">
+        ${photos.map((src,i)=>`<button aria-label="View photo ${i+1}"><img src="${esc(src)}" alt=""></button>`).join('')}
+        ${clips.map((id,i)=>`<button aria-label="Play YouTube video ${i+1}"><b aria-hidden="true"></b> Video${clips.length>1?' '+(i+1):''}</button>`).join('')}
+      </div>`:''}
       <div class="ks-line"><b>${esc(p.finish)}</b><strong>${price(p.price)}</strong></div>
       <p>${esc(p.detail)}</p><small>Sample design and price · Website plan sold separately</small>
       <div class="ks-actions"><div data-ks-qty="${p.id}">${stepper(p)}</div>
       <button data-ks="cart" class="ks-dark">${bag} View cart</button></div>`,'product');
+    const media=dialog.querySelector('.ks-media');
+    const thumbnails=[...dialog.querySelectorAll('.ks-thumbs button')];
+    let current=0, start;
+    function show(i){
+      current=i;
+      const id=clips[i-photos.length];
+      media.innerHTML=id
+        ? `<iframe title="${esc(p.name)} · YouTube" src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&amp;playsinline=1" allow="autoplay; encrypted-media; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+           <a href="https://youtu.be/${id}" target="_blank" rel="noopener noreferrer">Watch on YouTube ↗</a>`
+        : `<img class="ks-large" src="${esc(photos[i])}" alt="${esc(p.name)} · Photo ${i+1} of ${photos.length}">`;
+      thumbnails.forEach((button,j)=>button.setAttribute('aria-pressed',String(i===j)));
+    }
+    thumbnails.forEach((button,i)=>button.onclick=()=>show(i));
+    if(photos.length>1){
+      media.ontouchstart=e=>{start=e.touches.length===1?e.touches[0]:null};
+      media.ontouchend=e=>{
+        if(!start||current>=photos.length)return;
+        const dx=e.changedTouches[0].clientX-start.clientX,dy=e.changedTouches[0].clientY-start.clientY;
+        start=null;
+        if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.5){
+          const next=(current+(dx<0?1:-1)+photos.length)%photos.length;
+          show(next);
+          thumbnails[next].scrollIntoView({block:'nearest',inline:'nearest'});
+        }
+      };
+    }
+    show(0);
   }
 
   function plan(fromCart) {

@@ -2,6 +2,7 @@
 from hashlib import sha256
 import json
 import re
+from urllib.parse import urlsplit, parse_qs
 from cryptography.fernet import InvalidToken
 from . import CATALOG, RECEIPTS, FIELDS, ShopStore, as_order, inventory
 from .. import settings, mysql_connect
@@ -54,21 +55,28 @@ def listing(store, q, args):
     check(page.isascii() and page.isdigit() and len(page) <= 6)
     check(status in (*NEXT, "digital", "all"))
     state = "CASE WHEN r.physical IS NULL THEN 'digital' ELSE COALESCE(d.state,'new') END"
-    counts = {r["stage"]: r["n"] for r in q.all(
-        f"SELECT {state} AS stage,COUNT(*) AS n FROM {RECEIPTS} GROUP BY {state}")}
     where, params = [], []
-    if status != "all":
-        where.append(state + "=?")
-        params.append(status)
-    if term:
+    # A number identifies one verified owner. Never use a partial phone, a
+    # display contact or a match on someone else's numeric tracking reference.
+    number = re.sub(r"[ ()-]", "", term)
+    match = re.fullmatch(r"(?:(?:[+]?91|0091)|0)?([6-9][0-9]{9})", number)
+    if match:
+        where.append("a.phone_lookup=?")
+        params.append(store.mac("owner", match[1]))
+    elif term:
         check(re.fullmatch(r"[a-zA-Z0-9# ./_-]+", term))
         term = term.lstrip("#").replace("_", "!_").upper()
+        check(term)
         where.append("""(UPPER(r.receipt) LIKE ? ESCAPE '!' OR UPPER(r.code) LIKE ? ESCAPE '!'
                          OR UPPER(d.tracking) LIKE ? ESCAPE '!')""")
         params += [term+"%", term.replace("-", "")+"%", term+"%"]
-    sql = f"SELECT {ADMIN_FIELDS} FROM {ADMIN_ROWS}"
-    if where:
-        sql += " WHERE " + " AND ".join(where)
+    source = ADMIN_ROWS + (" WHERE " + " AND ".join(where) if where else "")
+    counts = {r["stage"]: r["n"] for r in q.all(
+        f"SELECT {state} AS stage,COUNT(*) AS n FROM {source} GROUP BY {state}", *params)}
+    sql = f"SELECT {ADMIN_FIELDS} FROM {source}"
+    if status != "all":
+        sql += (" AND " if where else " WHERE ") + state + "=?"
+        params.append(status)
     rows = q.all(sql + " ORDER BY r.approved DESC,r.receipt DESC LIMIT 21 OFFSET ?", *params, int(page)*20)
     orders = []
     for row in rows[:20]:
@@ -120,6 +128,47 @@ def clean(data, field, n):
     return value
 
 
+def youtube_id(url):
+    check(isinstance(url,str) and len(url)<=512 and url.isascii() and url.isprintable(), "VIDEO")
+    try:
+        parsed = urlsplit(url.strip())
+    except ValueError:
+        raise Denied("VIDEO") from None
+    host, path = parsed.netloc.lower(), parsed.path.rstrip("/")
+    check(parsed.scheme == "https", "VIDEO")
+    if host == "youtu.be":
+        clip = path[1:]
+    else:
+        check(host in ("www.youtube.com","youtube.com","m.youtube.com","music.youtube.com",
+                       "www.youtube-nocookie.com","youtube-nocookie.com"), "VIDEO")
+        if path == "/watch":
+            values = parse_qs(parsed.query,keep_blank_values=True).get("v",[])
+            check(len(values)==1, "VIDEO")
+            clip = values[0]
+        else:
+            match = re.fullmatch(r"/(?:shorts|embed|live)/([^/]+)", path)
+            check(match, "VIDEO")
+            clip = match[1]
+    check(re.fullmatch(r"[A-Za-z0-9_-]{11}",clip), "VIDEO")
+    return clip
+
+
+def valid_photos(key, images):
+    # An empty slot represents the original built-in WebP for an existing seed.
+    check(isinstance(images,list) and 1 <= len(images) <= 5, "PHOTO")
+    for art in images:
+        if art == "" and any(p["id"]==key for p in CATALOG["items"]):
+            continue
+        check(isinstance(art,str) and art.startswith("data:image/webp;base64,")
+              and len(art)<=25000, "PHOTO")
+        photo({"logo_url":art},"logo_url")
+    check(sum(map(len,images))<=49000 and len(set(images))==len(images), "PHOTO")
+
+
+def photo_digests(images):
+    return [sha256(art.encode()).hexdigest() if art else "original" for art in images]
+
+
 def prepare(store, body):
     kind = body.get("resource")
     key = text(body, "target_id", 40)
@@ -131,22 +180,33 @@ def prepare(store, body):
           and body.get("operation") == ("update" if old else "create"), "STALE_REVISION", 409)
     art = None
     if kind == PRODUCT:
-        check(set(req) <= {"name","category","price","finish","detail","active","image"})
+        check(set(req) <= {"name","category","price","finish","detail","active","image","photos","videos"})
         item = {k: clean(req, k, limit) for k, limit in (
             ("name", 72), ("category", 40), ("finish", 72), ("detail", 360))}
         check(item["category"] in {x["id"] for x in CATALOG["categories"]})
         price = req.get("price")
         check(type(price) is int and 1 <= price <= 1000000 and type(req.get("active")) is bool)
         item.update(price=price, active=req["active"])
-        if "image" in req:
-            art = req["image"]
-            check(isinstance(art,str) and art.startswith("data:image/webp;base64,") and len(art)<=25000, "PHOTO")
-            photo({"logo_url":art}, "logo_url")
-            item["photo_sha256"] = sha256(art.encode()).hexdigest()
+        previous = [old.pop("image",""), *old.pop("gallery",[])] if old else []
+        if old:
+            old["photo_sha256"] = photo_digests(previous)
+            old.setdefault("youtube",[])
+        if "videos" in req:
+            videos = req["videos"]
+            check(isinstance(videos,list) and len(videos)<=3, "VIDEO")
+            clips = [youtube_id(link) for link in videos]
+            check(len(set(clips))==len(clips), "VIDEO")
+            item["youtube"] = clips
+        if "photos" in req or "image" in req:
+            check(not ("photos" in req and "image" in req), "PHOTO")
+            images = req["photos"] if "photos" in req else [req["image"], *previous[1:]]
+            valid_photos(key,images)
+            if images != previous:
+                art = images
+                item["photo_sha256"] = photo_digests(art)
         check(old or art, "PHOTO")
         if old:
-            old.pop("image",None)
-            check(art or any(old[k] != v for k,v in item.items()), "NO_CHANGE")
+            check(any(old.get(k) != v for k,v in item.items()), "NO_CHANGE")
         reason = "VCard product · " + item["name"]
     else:
         check(set(req) == {"state","courier","tracking"})
@@ -167,6 +227,8 @@ def prepare(store, body):
                    reason=reason, before=old, changes=item)
     if art:
         payload["_shop_image"] = art
+    # The existing signed platform approval is stored in a MySQL TEXT column.
+    check(len(json.dumps(payload,ensure_ascii=True,separators=(",",":"))) <= 65000, "PHOTO")
     return payload
 
 
@@ -185,8 +247,14 @@ def execute(store, change, approval):
         now = store.now()
         if kind == PRODUCT:
             if "_shop_image" in change:
-                data["image"] = change["_shop_image"]
-                check(data.pop("photo_sha256") == sha256(data["image"].encode()).hexdigest())
+                images = change["_shop_image"]
+                if isinstance(images,str):  # pending single-image approval from the previous release
+                    check(data.pop("photo_sha256") == sha256(images.encode()).hexdigest())
+                    data["image"] = images
+                else:
+                    valid_photos(key,images)
+                    check(data.pop("photo_sha256") == photo_digests(images), "PHOTO")
+                    data.update(image=images[0], gallery=images[1:])
             record = dump({**(old or {}), **data, "id":key})
             if rev:
                 q.execute("UPDATE vc_shop_products SET record_json=?,revision=?,change_id=? WHERE sku=?",

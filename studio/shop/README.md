@@ -58,3 +58,11 @@ The customer shop reloads product data on entry. Checkout reads server prices ag
 Apply the new CREATE TABLE IF NOT EXISTS vc_order_contacts statement in operations.sql before upgrading a running DEV shop. An OTP-confirmed purchase stores one encrypted mobile per buyer in the order transaction. The authenticated admin queue gets only mobile_last4. The audited receipt detail returns customer_mobile for tap-to-call. Neither field is in customer order history. Do not log the decrypted number or copy a profile's editable contact into this record.
 
 For older orders the reader can use the same account's encrypted delivery mobile after verifying the account match. If no verified contact exists, the number stays unavailable until that owner next completes OTP sign-in. An account without orders does not get an order contact. Remove the associated contact before retiring a buyer account.
+
+### Find a buyer and edit product media
+
+In Admin → Orders enter the full ten-digit Indian number, optionally prefixed with +91. A new mobile search resets the status filter and matches the verified account across all receipt types. Apply a status filter afterwards. Use # before a numeric tracking ID that looks like a phone number. Searches use the scoped V05 POST /vcard-shop/orders route. The audited detail shows Call and WhatsApp only when a verified contact is available.
+
+In Admin → Products select one to five photos. Set cover moves the selection to the first position. Add up to three YouTube links, including Shorts. Save with the existing phone confirmation. The new scoped product-approval route accepts a compressed gallery. Existing single-photo records and price-only edits remain compatible.
+
+The first photo remains in image. Additional ordered photos are in gallery. An empty source resolves to the corresponding original bundled SKU photo for a seed product. The editor fits WebP data into a combined 49,000-character budget. The signed approval contains photo digests in its visible summary. Only validated video IDs are retained in youtube. The storefront opens a YouTube player on selection and provides an external link for videos that disallow embedding. The shop stores no video files. No database migration is needed for these changes.

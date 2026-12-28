@@ -136,3 +136,76 @@ class Operations(unittest.TestCase):
         history = self.call("shop-orders")
         self.assertNotIn(number,json.dumps(history))
         self.assertNotIn("mobile_last4",history["orders"][0])
+
+    def test_mobile_order_history_and_numeric_tracking(self):
+        def search(number, **filters):
+            return manager.read(self.db,"orders",dict(search=number,**filters))
+        first = "9123456789"
+        other = "9222222222"
+        receipts = {self.finish(self.begin(co.WEB))["receipt"],
+                    self.finish(self.begin(co.MIX,mobile=None))["receipt"],
+                    self.finish(self.begin(co.GOODS,mobile=None))["receipt"]}
+        self.new()
+        outsider = self.finish(self.begin(co.GOODS,mobile=other))["receipt"]
+        self.change(self.request(manager.SHIPMENT,outsider,
+                    dict(state="dispatched",courier="Carrier",tracking=first)))
+        for query in (first,"+91 91234 56789","91-9123456789","09123456789","0091 (91234) 56789"):
+            result = search(query)
+            self.assertEqual({r["receipt"] for r in result["orders"]},receipts)
+            self.assertEqual(result["counts"],dict(digital=1,new=2))
+            self.assertNotIn(first,json.dumps(result))
+        self.assertEqual(len(search(first,status="digital")["orders"]),1)
+        self.assertEqual(search("#"+first)["orders"][0]["receipt"],outsider)
+        self.assertEqual(search("9333333333")["orders"],[])
+        self.assertEqual(search(other)["orders"][0]["receipt"],outsider)
+        # The lookup still works for digital orders predating contact storage.
+        with self.db.transaction() as q:
+            q.execute("DELETE FROM vc_order_contacts")
+        self.assertEqual(len(search(first)["orders"]),3)
+
+    def test_mobile_pagination(self):
+        receipt=self.finish(self.begin(co.WEB))["receipt"]
+        with self.db.transaction() as q:
+            for _ in range(21):
+                q.execute("""INSERT INTO vc_orders
+                             SELECT ?,owner_id,code,purpose,quote_json,approved FROM vc_orders WHERE receipt=?""",
+                             uuid.uuid4().hex,receipt)
+        pages=[manager.read(self.db,"orders",dict(search="9123456789",page=n)) for n in range(2)]
+        self.assertEqual([(len(p["orders"]),p["more"]) for p in pages],[(20,True),(2,False)])
+        self.assertEqual(len({r["receipt"] for p in pages for r in p["orders"]}),22)
+
+    def test_photo_gallery_and_clips(self):
+        import base64
+        def asset(sku):
+            return "data:image/webp;base64,"+base64.b64encode((co.HERE/"images"/(sku+".webp")).read_bytes()).decode()
+        a,b = asset("violet"),asset("pocket")
+        values = dict(name="Stand",category="stands",price=399,finish="Gloss",detail="Acrylic",active=True)
+        clips = ["https://www.youtube.com/watch?v=abcd_12-xyz&list=abc",
+                 "https://youtu.be/123456789AB?si=123","https://youtube.com/shorts/shorts12345"]
+        for edits in (dict(photos=[]),dict(photos=[""]),dict(photos=[a,a]),
+                      dict(photos=[a,b]*3),dict(photos=["https://example.org/stand"]),
+                      dict(photos=[a],videos=clips*2),dict(photos=[a],videos=[clips[0],clips[0]]),
+                      dict(photos=[a],videos=["https://www.youtube.com.evil.test/watch?v=abcd_12-xyz"]),
+                      dict(photos=[a],videos=["javascript:alert(1)"])):
+            with self.assertRaises(Denied):
+                self.request(manager.PRODUCT,"stand-set",{**values,**edits},op="create")
+        payload=self.request(manager.PRODUCT,"stand-set",dict(values,photos=[a,b],videos=clips),op="create")
+        self.assertNotIn("base64",json.dumps(payload["changes"]))
+        self.change(payload)
+        def get():
+            return next(x for x in self.call("shop-catalog")["items"] if x["id"]=="stand-set")
+        item=get()
+        self.assertEqual(item["image"],a)
+        self.assertEqual(item["gallery"],[b])
+        self.assertEqual(item["youtube"],["abcd_12-xyz","123456789AB","shorts12345"])
+        price=self.request(manager.PRODUCT,"stand-set",dict(values,price=429),1)
+        self.assertNotIn("base64",json.dumps(price))
+        self.change(price)
+        self.assertEqual(get()["youtube"],item["youtube"])
+        self.assertEqual(get()["gallery"],[b])
+        self.change(self.request(manager.PRODUCT,"stand-set",dict(values,photos=[b],videos=[]),2))
+        self.assertEqual((get()["image"],get()["gallery"],get()["youtube"]),(b,[],[]))
+        self.change(self.request(manager.PRODUCT,"violet",dict(values,photos=[b,""])))
+        self.change(self.request(manager.PRODUCT,"violet",dict(values,photos=["",b]),1))
+        seed=next(x for x in self.call("shop-catalog")["items"] if x["id"]=="violet")
+        self.assertEqual((seed["image"],seed["gallery"]),("",[b]))

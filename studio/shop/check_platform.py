@@ -64,6 +64,28 @@ if __name__ == "__main__":
             path='/vcard-shop/detail?receipt='+receipt
             request(path,client=app.test_client(),expect=401)
             assert request(path)['customer_mobile']=='9123456789'
+        query=dict(search='+91 91234 56789',status='all',page=0)
+        request(url,query,client=app.test_client(),expect=401)
+        request(url,query,from_phone=True,expect=403)
+        request(url,query,header={**headers,'X-CSRF-Token':'invalid'},expect=403)
+        assert len(request(url,query)['orders'])==3
+        assert not request(url,dict(search='9234567890'))['orders']
+        upload='/vcard-shop/product-approval'
+        images=['data:image/webp;base64,'+base64.b64encode((co.HERE/'images'/f'{sku}.webp').read_bytes()).decode()
+                for sku in ('violet','pocket')]
+        item=dict(name='Acrylic',category='stands',price=419,finish='Matt',detail='Desk',
+                  active=True,photos=images,videos=['https://youtu.be/123456789AB'])
+        product=dict(resource='vcard-products',operation='create',target_id='sample-stand',
+                     changes=item,expected_revision=0,idempotency_key=c.uid())
+        request(upload,req,expect=400)
+        request('/approvals',product,expect=413)
+        request(upload,product,from_phone=True,expect=403)
+        ticket=request(upload,product)
+        assert 'base64' not in json.dumps(ticket)
+        aid=ticket['approval_id']
+        assert request('/approvals/'+aid+'/commit',dict(code=approve(aid)))['status']=='completed'
+        new=next(x for x in fixture.call('shop-catalog')['items'] if x['id']=='sample-stand')
+        assert [new['image'],*new['gallery']]==images and new['youtube']==['123456789AB']
         payload=request('/approvals',req)
         assert payload['status']=='pending' and request('/approvals',req)==payload
         aid=payload['approval_id']
