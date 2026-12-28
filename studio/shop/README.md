@@ -12,7 +12,7 @@ Open [Shop](https://vcard.kallah.in/#shop) in the private DEV studio. Choose acc
 
 ## Catalogue and totals
 
-Edit [catalog.json](catalog.json) for categories, products and delivery. Use unique lowercase IDs, a product name, finish, description, a positive whole-rupee price and a square WebP in `images/<id>.webp`. Keep IDs stable when editing products.
+Use Admin → Products for ongoing changes. Edit [catalog.json](catalog.json) only for initial seeds, categories and delivery. Use unique lowercase IDs, a product name, finish, description, a positive whole-rupee price and a square WebP in `images/<id>.webp`. Keep IDs stable when editing products.
 
 The sample delivery fee is ₹59 per order below ₹999 in accessories, otherwise zero. Only accessories count towards free delivery. The website price is read from the Studio model. Server-side totals use integer paise and the DEV tax setting on the subtotal plus delivery. Review these example rates, tax treatment and product artwork before commercial use.
 
@@ -30,7 +30,7 @@ Run from the repository root after verifying the baseline Studio build. Use a fr
 python -B studio/shop/bundle.py --overlay shop-overlay
 ```
 
-The overlay contains the optional private vCard package entry, the Studio HTML bundle and a shop subpackage. It leaves the baseline source, templates and release manifest intact. Use the additive [orders.sql](orders.sql) only on the isolated VCard DEV database, then enable the overlay in the private DEV vCard package. Keep the previous package entry and web shell for rollback. Rebuild the frontend and backend together after any catalogue change. HTML alone does not enable checkout.
+The overlay contains the optional private vCard package entry, the Studio HTML bundle and a shop subpackage. It leaves the baseline source, templates and release manifest intact. Use the additive [orders.sql](orders.sql) only on the isolated VCard DEV database, then enable the overlay in the private DEV vCard package. Keep the previous package entry and web shell for rollback. Rebuild both parts when the seed catalogue changes. Normal Admin edits need no rebuild. HTML alone does not enable checkout.
 
 ## Offline verification
 
@@ -38,9 +38,17 @@ The overlay contains the optional private vCard package entry, the Studio HTML b
 python -B studio/build.py verified-studio
 export VCARD_ASSETS="$PWD/verified-studio/private/assets"
 export VCARD_SCHEMA="$PWD/studio/api/vCard/tests/fixture.ddl"
-PYTHONPATH=studio/api python -B -m unittest studio.shop.test_shop studio.shop.test_checkout vCard.tests.test_vcard
+PYTHONPATH=studio/api python -B -m unittest studio.shop.test_shop studio.shop.test_checkout studio.shop.test_manager vCard.tests.test_vcard
 node --check studio/shop/shop.js
 node studio/api/vCard/tests/mosaic.cjs
 ```
 
 Use temporary fixtures for browser tests. Include the three checkout paths, an invalid OTP, reload, address validation, linked card ownership, history, sign-out, prepaid setup and the original Purchase dialog. Keep real customer information, keys and OTPs out of source control.
+
+## DEV Shop administration
+
+Apply operations.sql after orders.sql in the dedicated vCard DEV database. This adds product overrides and dispatch records. No customer or POS table is altered. Existing physical receipts without a dispatch row start in New. Digital orders have no shipping actions. The build now includes shop/manager.py and operations.sql. Both the V05 Platform Admin hooks and the DEV Admin web console are required for operators.
+
+The signed product and shipment payloads use the current revision. Only the platform browser session that requested a change can confirm it after phone approval. A separate store transaction checks the revision again and records the last approval ID. If the connection drops after a save, check the list before resubmitting. The platform audit and vCard store are separate databases and cannot commit atomically. Never delete an override to hide an item. Hiding it preserves its identity and history.
+
+The customer shop reloads product data on entry. Checkout reads server prices again and rejects unavailable items or outdated reviews. A quote already accepted into a pending OTP is fixed until that OTP expires. Tracking is manual. Only the account that placed the order can read its shipment details through the customer API. No courier service is contacted.

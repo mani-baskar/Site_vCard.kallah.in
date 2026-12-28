@@ -3,6 +3,29 @@
   'use strict';
   if (launch.screen !== 'home') return;
   const {categories, items, plans, cover, delivery} = JSON.parse($('#ks-data').textContent);
+  const defaults = new Map(items.map(p=>[p.id,p.image]));
+  let catalogRequest = 0, catalogReady = false;
+  async function refreshCatalog() {
+    const seq = ++catalogRequest;
+    try {
+      const data = await api('shop-catalog');
+      if (seq!==catalogRequest || shop.hidden) return;
+      const next = data.items.map(p=>({...p,image:p.image||defaults.get(p.id)}));
+      if (next.some(p=>!p.image)) throw Error('CATALOG');
+      items.splice(0,items.length,...next);
+      catalogReady=true;
+      if (!ready) {restore(); ready=true}
+      let removed=false;
+      for (const sku of list.keys()) if (!find(sku)) {list.delete(sku);removed=true}
+      if (!items.some(p=>p.category===group)) group='all';
+      storefront();
+      update();
+      if (removed) tell('Unavailable products were removed from your cart.');
+    } catch {
+      if (seq!==catalogRequest || shop.hidden) return;
+      $('#ks-grid').innerHTML='<p role="alert">Products are unavailable. <button class="ks-text" data-ks="retry">Try again</button></p>';
+    }
+  }
   const find = id => items.find(p => p.id === id);
   const storageKey = 'kallah-shop-v1';
   const bag = '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 7h16l1 14H3L4 7ZM8 10V6a4 4 0 0 1 8 0v4"/></svg>';
@@ -69,7 +92,7 @@
     $('#ks-grid').innerHTML = products.map(p => `
       <article class="ks-card">
         <button class="ks-photo" data-ks="details" data-id="${p.id}" aria-label="View ${esc(p.name)}">
-          <img width="508" height="508" loading="lazy" alt="${esc(p.name)}" src="${p.image}">
+          <img width="508" height="508" loading="lazy" alt="${esc(p.name)}" src="${esc(p.image)}">
           <span>${icon('arrow')}</span>
         </button>
         <div class="ks-info"><h3>${esc(p.name)}</h3><p>${esc(p.finish)}</p>
@@ -83,7 +106,7 @@
     $('#ks-results').textContent = products.length+(products.length===1?' product':' products');
   }
   function storefront() {
-    const filters = [{id:'all',name:'All'},...categories];
+    const filters = [{id:'all',name:'All'},...categories.filter(c=>items.some(p=>p.category===c.id))];
     shop.innerHTML = `
       <div class="ks-head"><div class="ks-wrap">
         <button class="ks-back" data-ks="back" aria-label="Back to ${currentScreen==='dashboard'?'my cards':'designs'}">${icon('back')}<span>${currentScreen==='dashboard'?'My cards':'Designs'}</span></button>
@@ -112,7 +135,13 @@
       </div>`;
     $('#ks-sort').value = sort;
     $('#ks-sort').onchange = e => {sort = e.target.value;grid()};
-    grid();
+    if (catalogReady) {
+      grid();
+      if (!items.length) $('#ks-grid').innerHTML='<p>No accessories available right now.</p>';
+    } else {
+      $('#ks-grid').innerHTML='<p role="status">Loading products…</p>';
+      shop.querySelectorAll('[data-ks]:not([data-ks="back"]),select').forEach(el=>el.disabled=true);
+    }
   }
 
   function openPanel(title, html, view) {
@@ -129,7 +158,7 @@
     dialog.replaceChildren();
   });
   function details(p) {
-    openPanel(p.name,`<img class="ks-large" alt="${esc(p.finish)}" src="${p.image}">
+    openPanel(p.name,`<img class="ks-large" alt="${esc(p.finish)}" src="${esc(p.image)}">
       <div class="ks-line"><b>${esc(p.finish)}</b><strong>${price(p.price)}</strong></div>
       <p>${esc(p.detail)}</p><small>Sample design and price · Website plan sold separately</small>
       <div class="ks-actions"><div data-ks-qty="${p.id}">${stepper(p)}</div>
@@ -194,7 +223,7 @@
       const p = find(id);
       total += p.price*n;
       lines += `<div class="ks-item">
-        <img alt="" src="${p.image}"><div><b>${esc(p.name)}</b>
+        <img alt="" src="${esc(p.image)}"><div><b>${esc(p.name)}</b>
         <p>${price(p.price)} × ${n}</p>
         ${stepper(p)}</div><div><b>${price(p.price*n)}</b>
         <button class="ks-text" data-ks="remove" data-id="${id}" aria-label="Remove ${esc(p.name)}">Remove</button></div></div>`;
@@ -322,7 +351,12 @@
     const result=await api('shop-orders',{page});
     orderPage=page;
     openPanel('Orders',`<div class="ks-orders">${result.orders.map(r=>{
-      const q=r.quote;
+      const q=r.quote, parcel=r.shipment;
+      const tracking = parcel ? '<div class="ks-summary">' +
+          pair('Order status',parcel.state==='new'?'Order received':cap(parcel.state)) +
+          (parcel.shipped ? pair('Dispatched',day(parcel.shipped)) : '') +
+          (parcel.courier ? pair('Courier',parcel.courier) + pair('Tracking ID',parcel.tracking) : '') +
+          (parcel.state==='delivered' ? pair('Delivered',day(parcel.updated)) : '') + '</div>' : '';
       const binding=r.code ? pair('Linked VCard',r.code) : me.cards.length
         ? `<form class="ks-bind" data-receipt="${esc(r.receipt)}">
             <label>Link accessories to a VCard<select name="code" required><option value="">Choose card</option>${cardOptions()}</select></label>
@@ -331,7 +365,7 @@
       return `<details><summary>
         <span><b>${esc(q.items?.length ? q.term?'VCard + accessories':'QR accessories' : q.term?'VCard website':'Custom link')}</b>
         <small>${day(r.approved)} · ${esc(r.receipt.slice(0,10).toUpperCase())}</small></span><b>${money(q.total)}</b>
-        </summary>${totals(q,true)}${binding}</details>`;
+        </summary>${tracking}${totals(q,true)}${binding}</details>`;
     }).join('')||'<p>No orders yet. Confirm a purchase to see it here.</p>'}</div>
       ${notice}<div class="ks-pages">${page?'<button data-ks="earlier">Previous</button>':''}${result.more?'<button data-ks="later">Next</button>':''}</div>
       <p class="ks-dev">DEV confirmations only · No charges or shipments.</p>`,'orders');
@@ -389,6 +423,7 @@
     if (!b || b.disabled || working) return;
     const {ks,id} = b.dataset;
     switch (ks) {
+      case 'retry': refreshCatalog();break;
       case 'review': transact(reviewOrder);break;
       case 'orders': transact(()=>orders());break;
       case 'earlier': transact(()=>orders(orderPage-1));break;
@@ -425,7 +460,7 @@
   function mount() {
     const nav = topbar.querySelector('nav.bar');
     const available = nav && (currentScreen==='dashboard' || (currentScreen==='gallery' && !themeFor));
-    if (available && !ready) {restore();ready=true}
+
     if (available && !$('#ks-entry')) {
       const entry=document.createElement('button');
       entry.id='ks-entry';
@@ -439,13 +474,16 @@
     const open = !!available && location.hash==='#shop';
     if (open && shop.hidden) {
       savedScroll=scrollY;
+      catalogReady=false;
       storefront();
       shop.hidden=false;
+      refreshCatalog();
       document.body.classList.add('ks-shopping');
       window.scrollTo(0,0);
       shop.querySelector('.ks-back').focus({preventScroll:true});
     } else if (!open && !shop.hidden) {
       if (dialog.open) dialog.close();
+      catalogRequest++;
       shop.hidden=true;
       shop.replaceChildren();
       document.body.classList.remove('ks-shopping');

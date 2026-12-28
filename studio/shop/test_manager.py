@@ -1,0 +1,93 @@
+"""Run the vCard overlay tests with temporary orders. Never touches hosted data."""
+import base64
+import importlib
+import json
+import sys
+import unittest
+import uuid
+from . import test_checkout as co
+from vCard.model import Denied
+
+# The overlay packages checkout.py as vCard.shop.
+sys.modules.setdefault("vCard.shop",co.shop)
+manager = importlib.import_module("vCard.shop.manager")
+
+
+class Operations(unittest.TestCase):
+    setUp = co.Checkout.setUp
+    new, call, begin, finish = co.Checkout.new, co.Checkout.call, co.Checkout.begin, co.Checkout.finish
+
+    def request(self, name, key, changes, rev=0, op="update"):
+        return manager.prepare(self.db, dict(resource=name, target_id=key, operation=op,
+                               changes=changes, expected_revision=rev))
+
+    def change(self, payload):
+        key = str(uuid.uuid4())
+        one = manager.execute(self.db,payload,key)
+        self.assertEqual(manager.execute(self.db,payload,key),one)
+        return one["revision"]
+
+    def test_catalogue(self):
+        product = self.call("shop-catalog")["items"][0]
+        values = {k: product[k] for k in ("name","category","price","finish","detail","active")}
+        for bad in (True, -1, 0, 1.5, 1000001):
+            with self.assertRaises(Denied):
+                self.request(manager.PRODUCT,"violet",dict(values,price=bad))
+        with self.assertRaisesRegex(Denied, "PHOTO"):
+            self.request(manager.PRODUCT,"qr-new",dict(values,image="https://example.org"),op="create")
+        art = base64.b64encode((co.HERE/"images/violet.webp").read_bytes()).decode()
+        data = dict(values,name="New stand",price=347,image="data:image/webp;base64,"+art)
+        self.change(self.request(manager.PRODUCT,"qr-new",data,op="create"))
+        self.assertEqual(self.call("shop-quote",items={"qr-new":2})["quote"]["goods"],69400)
+        self.change(self.request(manager.PRODUCT,"qr-new",dict(values,active=False),1))
+        self.assertEqual(len(self.call("shop-catalog")["items"]),6)
+        self.assertEqual(len(manager.read(self.db,"products",{})["items"]),7)
+        with self.assertRaises(Denied):
+            self.call("shop-quote",items={"qr-new":1})
+
+    def test_receipt_after_reprice(self):
+        self.finish(self.begin())
+        review=self.call("shop-quote",**co.MIX)
+        fields=dict(name="Test",category="stands",price=125,finish="Gloss",detail="Desk",active=True)
+        request=self.request(manager.PRODUCT,"violet",fields)
+        self.change(request)
+        with self.assertRaisesRegex(Denied,"STALE_REVISION"):
+            self.change(request)
+        with self.assertRaisesRegex(Denied,"REVIEW"):
+            self.begin(review=review["review"])
+        self.assertEqual(self.call("shop-orders")["orders"][0]["quote"],review["quote"])
+        self.assertEqual(self.call("shop-quote",items={"violet":1})["quote"]["goods"],12500)
+
+    def test_fulfilment(self):
+        rid = self.finish(self.begin())["receipt"]
+        self.finish(self.begin(co.GOODS,mobile=None))
+        digital = self.finish(self.begin(co.WEB,mobile=None))["receipt"]
+        orders=manager.read(self.db,"orders",{})
+        self.assertEqual(orders["counts"],dict(new=2,digital=1))
+        self.assertNotIn("620001",json.dumps(orders))
+        self.assertEqual(manager.read(self.db,"detail",dict(receipt=rid))["address"]["pin"],"620001")
+        self.assertNotIn("address",manager.read(self.db,"detail",dict(receipt=digital)))
+        data = dict(state="dispatched", courier="Test courier", tracking="KW1234")
+        with self.assertRaisesRegex(Denied,"NOT_FOUND"):
+            self.request(manager.SHIPMENT,digital,data)
+        for invalid in (dict(data,state="delivered"),dict(data,tracking=""),dict(data,courier="")):
+            with self.assertRaises(Denied):
+                self.request(manager.SHIPMENT,rid,invalid)
+        rev = self.change(self.request(manager.SHIPMENT,rid,dict(state="packed",courier="",tracking="")))
+        self.change(self.request(manager.SHIPMENT,rid,data,rev))
+        before = manager.read(self.db,"orders",dict(status="dispatched",search="kw12"))["orders"]
+        self.assertEqual([r["receipt"] for r in before],[rid])
+        data.update(tracking="EX-011")
+        self.change(self.request(manager.SHIPMENT,rid,data,2))
+        self.change(self.request(manager.SHIPMENT,rid,dict(data,state="delivered"),3))
+        with self.assertRaisesRegex(Denied,"TRANSITION"):
+            self.request(manager.SHIPMENT,rid,data,4)
+        hist=self.call("shop-orders")
+        delivered=next(r for r in hist["orders"] if r["receipt"]==rid)
+        self.assertEqual(delivered["shipment"]["state"],"delivered")
+        self.assertEqual(delivered["shipment"]["tracking"],"EX-011")
+        self.assertNotIn("620001",json.dumps(hist))
+        self.new()
+        self.finish(self.begin(co.WEB,mobile="9222222222"))
+        self.assertNotIn("EX-011",json.dumps(self.call("shop-orders")))
+        self.assertEqual(len(manager.read(self.db,"orders",dict(search="#"+rid[:10]))["orders"]),1)

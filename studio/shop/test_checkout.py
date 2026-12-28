@@ -28,6 +28,9 @@ def install(site):
     sql = re.sub(r",\s*INDEX vc_shop_owner .*?\n", "\n", sql)
     with site.db.transaction() as q:
         q.execute(sql.split(" ENGINE=")[0])
+        for stmt in (HERE / "operations.sql").read_text().split(";"):
+            if stmt.strip():
+                q.execute(stmt.split(" ENGINE=")[0])
 
 
 class Checkout(unittest.TestCase):

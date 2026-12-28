@@ -206,3 +206,5 @@ body.ks-shopping #stage,body.ks-shopping #top{display:none}
  .ks-checkout .ks-split{grid-template-columns:1fr 1fr;gap:8px}
  .ks-dark.ks-wide{font-size:14px}
 }
+
+.ks-pair b,.ks-card h3,.ks-info p,.ks-item b,#ks-title{min-width:0;overflow-wrap:anywhere}

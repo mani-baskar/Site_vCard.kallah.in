@@ -1,0 +1,74 @@
+"""Opt-in paired integration check. Run as a separate process against the DEV source.
+Use PYTHONPATH with the V05 API first, then studio/api and the vCard repository root.
+Requires the isolated VCARD_ASSETS fixture. No requests leave Flask's test client.
+"""
+if __name__ == "__main__":
+    import base64,os,secrets,json,re
+    from pathlib import Path
+    from flask import Flask
+    from sqlalchemy import create_engine,insert
+    from cryptography.hazmat.primitives.asymmetric import ec
+    from cryptography.hazmat.primitives import hashes,serialization
+    from app.modules.platform_admin import tables as t,service,crypto as c
+    from app.modules.platform_admin.routes import blueprint
+    from app.core.errors import register_error_handlers
+    from studio.shop.test_manager import Operations,manager,co
+    os.environ.update(KALLAH_DEPLOY_ENV="dev",R2_BUCKET="kallah-dev")
+    fixture=Operations()
+    fixture.setUp()
+    store=fixture.db
+    manager.connect=lambda:store
+    rid=fixture.finish(fixture.begin())["receipt"]
+    single=fixture.finish(fixture.begin(co.GOODS,mobile=None))["receipt"]
+    digital=fixture.finish(fixture.begin(co.WEB,mobile=None))["receipt"]
+    engine=create_engine("sqlite://")
+    t.metadata.create_all(engine)
+    app=Flask(__name__)
+    host='https://api.kallah.in'
+    origin='https://admin.kallah.in'
+    app.config.update(TESTING=True,PLATFORM_ADMIN_ENABLED=True,ADMIN_TEST_ENGINE=engine,ADMIN_CODE_SECRET=secrets.token_hex(32),ADMIN_ALLOWED_ORIGINS=[origin])
+    register_error_handlers(app)
+    app.register_blueprint(blueprint,url_prefix="/api/v1/admin")
+    phone=ec.generate_private_key(ec.SECP256R1())
+    with app.test_request_context(),engine.begin() as db:
+        did=c.uid()
+        db.execute(insert(t.admins).values(admin_id=1,status='active',schema_version=5,created_at=c.now()))
+        db.execute(insert(t.devices).values(installation_id=did,admin_id=1,status='active',created_at=c.now(),label="fixture",fingerprint=c.digest("fixture"),public_key=phone.public_key().public_bytes(serialization.Encoding.DER,serialization.PublicFormat.SubjectPublicKeyInfo)))
+        session=service.new_session(db,"browser",did,"fixture")
+        mobile=service.new_session(db,"mobile",did,"fixture")
+    web=app.test_client()
+    web.set_cookie('__Host-kallah_workspace','dev.'+session['token'],secure=True,domain='api.kallah.in')
+    headers={'Origin':origin,'X-Kallah-Env':'dev','X-Kallah-Admin-UI':'scoped','X-CSRF-Token':session['csrf_token']}
+    def request(path,body=None,from_phone=False,header=headers,client=web,expect=200):
+        hd={'Authorization':'Bearer '+mobile['token'],'X-Kallah-Env':'dev'} if from_phone else header
+        res=client.open('/api/v1/admin'+path,method='POST' if body is not None else 'GET',json=body,headers=hd,base_url=host)
+        if res.status_code!=expect:raise AssertionError((path,res.status_code,res.json.get('error')))
+        return res.json.get("data")
+    def approve(id):
+        ref='/approvals/'+id
+        proof=request(ref+'/challenge',{'decision':'approve'},True)
+        signature=phone.sign(proof['signing_payload'].encode(),ec.ECDSA(hashes.SHA256()))
+        return request(ref+'/decide',dict(decision="approve",challenge_id=proof['challenge_id'],signature=base64.b64encode(signature).decode()),True)["code"]
+    def tests():
+        req=dict(resource="vcard-dispatch",operation="update",target_id=rid,expected_revision=0,idempotency_key=c.uid(),changes=dict(state="dispatched",tracking="QRT-1456",courier="Parcel Express"))
+        url='/vcard-shop/orders'
+        request(url,client=app.test_client(),expect=401)
+        request(url,from_phone=True,expect=403)
+        request(url,header={**headers,'Origin':'https://example.invalid'},expect=403)
+        request('/approvals',req,header={**headers,'X-CSRF-Token':'invalid'},expect=403)
+        assert request(url)['counts']=={'new':2,'digital':1}
+        assert request('/vcard-shop/detail?receipt='+rid)['address']['pin']=='620001'
+        payload=request('/approvals',req)
+        assert payload['status']=='pending' and request('/approvals',req)==payload
+        aid=payload['approval_id']
+        ref='/approvals/'+aid+'/commit'
+        request(ref,dict(code='123456'),expect=409)
+        assert not manager.read(store,'detail',dict(receipt=rid))['shipment']['tracking']
+        code=approve(aid)
+        assert request(ref,dict(code=code))['status']=='completed'
+        request(ref,dict(code=code),expect=409)
+        assert 'QRT-1456' in json.dumps(fixture.call("shop-orders"))
+        request('/approvals',{**req,"idempotency_key":c.uid()},expect=409)
+        print('Admin auth, CSRF, duplicate, detail, signed approval, commit, replay, customer tracking and stale revision PASS')
+    tests()
+    fixture.doCleanups()

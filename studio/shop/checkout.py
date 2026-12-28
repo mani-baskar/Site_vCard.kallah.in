@@ -13,11 +13,43 @@ from ..store import Store
 CATALOG = json.loads(Path(__file__).with_name("catalog.json").read_text(encoding="utf8"))
 
 
-def calculate(body, tax_bps):
+def inventory(q, admin=False):
+    # Seed assets stay in the bundle. Only edited or new rows override them.
+    products = {p["id"]: dict(p, revision=0, active=True) for p in CATALOG["items"]}
+    for r in q.all("SELECT sku,record_json,revision FROM vc_shop_products ORDER BY sku"):
+        products[r["sku"]] = dict(json.loads(r["record_json"]), revision=r["revision"])
+    return [p for p in products.values() if admin or p["active"]]
+
+
+def shipment(row):
+    if not row.get("physical"):
+        return None
+    return dict(state=row.get("state") or "new", courier=row.get("courier") or "",
+                tracking=row.get("tracking") or "", shipped=row.get("shipped"), updated=row.get("updated"))
+
+
+# One row for every receipt, also for mixed carts. Keep encrypted contact data out of lists.
+RECEIPTS = """(
+    SELECT o.receipt, o.owner_id, o.code, o.quote_json, o.approved, s.receipt AS physical
+    FROM vc_orders o LEFT JOIN vc_shop_orders s ON s.receipt=o.receipt AND s.owner_id=o.owner_id
+    UNION ALL
+    SELECT receipt, owner_id, code, quote_json, approved, receipt AS physical
+    FROM vc_shop_orders WHERE quote_json IS NOT NULL
+) r LEFT JOIN vc_shop_dispatch d ON d.receipt=r.physical"""
+FIELDS = """r.receipt,r.code,r.quote_json,r.approved,r.physical,d.state,d.courier,
+            d.tracking,d.shipped,d.updated,d.revision"""
+
+
+def as_order(row):
+    return dict(receipt=row["receipt"], code=display(row["code"]) if row["code"] else None,
+                quote=json.loads(row["quote_json"]), approved=row["approved"], shipment=shipment(row))
+
+
+def calculate(body, tax_bps, items):
     goods = body.get("items", {})
     website = body.get("website")
     check(isinstance(goods, dict) and (goods or website is not None), "CART")
-    products = {p["id"]: p for p in CATALOG["items"]}
+    products = {p["id"]: p for p in items}
     check(goods.keys() <= products.keys(), "CART")
     lines = []
     for sku in sorted(goods):
@@ -61,15 +93,15 @@ class ShopStore(Store):
     def delivery_box(self):
         return Fernet(base64.urlsafe_b64encode(bytes.fromhex(self.mac("shop-address", "v1"))))
 
-    def price(self, s, b):
+    def price(self, q, s, b):
         check(not s["claim_code"], "PREPAID", 409)
-        bill = calculate(b, self.cfg["tax_bps"])
+        bill = calculate(b, self.cfg["tax_bps"], inventory(q) if b.get("items") else [])
         return dict(quote=bill, review=self.mac("shop-review", s["sid"] + dump(bill)))
 
     def begin(self, q, s, b):
         if b.get("purpose") != "shop":
             return super().begin(q, s, b)
-        review = self.price(s, b)
+        review = self.price(q, s, b)
         check(b.get("review") == review["review"], "REVIEW", 409)
         bill = review["quote"]
         link = None
@@ -142,23 +174,20 @@ class ShopStore(Store):
         page = b.get("page", 0)
         check(type(page) is int and 0 <= page <= 100000)
         oid = s["owner_id"]
-        # A mixed order has one financial record plus its separate delivery record.
-        rows = q.all("""SELECT receipt,code,quote_json,approved FROM vc_orders WHERE owner_id=?
-                        UNION ALL
-                        SELECT receipt,code,quote_json,approved FROM vc_shop_orders
-                        WHERE owner_id=? AND quote_json IS NOT NULL
-                        ORDER BY approved DESC, receipt DESC LIMIT 11 OFFSET ?""", oid, oid, page*10)
-        return dict(orders=[dict(receipt=r["receipt"], code=display(r["code"]) if r["code"] else None,
-                                 quote=json.loads(r["quote_json"]), approved=r["approved"])
-                            for r in rows[:10]], more=len(rows)>10)
+        rows = q.all("SELECT " + FIELDS + " FROM " + RECEIPTS +
+                     " WHERE r.owner_id=? ORDER BY r.approved DESC,r.receipt DESC LIMIT 11 OFFSET ?",
+                     oid, page*10)
+        return dict(orders=[as_order(r) for r in rows[:10]], more=len(rows)>10)
 
     def action(self, sid, action, b, ip):
-        if action not in ("shop-quote", "shop-orders", "shop-link"):
+        if action not in ("shop-catalog", "shop-quote", "shop-orders", "shop-link"):
             return super().action(sid, action, b, ip)
         with self.transaction() as q:
             s = self.session(q, sid, lock=action=="shop-link")
+            if action == "shop-catalog":
+                return dict(items=inventory(q))
             if action == "shop-quote":
-                return self.price(s, b)
+                return self.price(q, s, b)
             check(s["owner_id"], "LOGIN", 403)
             if action == "shop-orders":
                 return self.history(q, s, b)

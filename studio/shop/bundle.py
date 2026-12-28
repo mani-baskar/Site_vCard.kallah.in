@@ -91,6 +91,8 @@ def overlay(dest):
         "web/index.html": render(),
         "shop/__init__.py": (HERE / "checkout.py").read_bytes(),
         "shop/catalog.json": (HERE / "catalog.json").read_bytes(),
+        "shop/operations.sql": (HERE / "operations.sql").read_bytes(),
+        "shop/manager.py": (HERE / "manager.py").read_bytes(),
         "shop/orders.sql": (HERE / "orders.sql").read_bytes(),
     }
     dest.mkdir()
