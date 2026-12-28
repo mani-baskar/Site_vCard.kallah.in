@@ -6,6 +6,31 @@ import sys
 from pathlib import Path
 
 
+def localize(s, web):
+    """Compile the shared visitor controls once per design, with no runtime translation calls."""
+    rows = json.loads((web / 'languages.json').read_text(encoding='utf-8'))
+    encoded = json.dumps(rows, ensure_ascii=False, separators=(',', ':')).replace('<', r'\u003c')
+    script = (web / 'languages.js').read_text(encoding='utf-8').replace('@@LANGUAGES@@', encoded)
+    style = (web / 'languages.css').read_text(encoding='utf-8')
+    start = s.index('function language(){')
+    s = s[:start] + s[s.index('function web(value)', start):]
+    start = s.index('let lang=new URLSearchParams(location.search)')
+    s = s[:start] + script + '\n' + s[s.index('const applies=', start):]
+    changes = {
+        '</head>': '<style>' + style + '</style></head>',
+        'document.documentElement.lang=lang;': 'document.documentElement.lang=lang;\n  document.documentElement.dir=localeByCode.get(lang).dir;',
+        "selector.append(icon('down'));": "selector.setAttribute('aria-haspopup','dialog');selector.append(icon('down'));",
+        "title:first?.title||tr('All'": "title:(first?.title!=='All'&&first?.title)||tr('All'",
+        "role.collection_label?.[lang]||role.collection_label?.en||tr('Social posts'":
+            "role.collection_label?.[lang]||(['Products','My work'].includes(role.collection_label?.en)?tr(role.collection_label.en):role.collection_label?.en)||tr('Social posts'",
+    }
+    for old, new in changes.items():
+        if s.count(old) != 1:
+            raise ValueError(f'Unexpected theme language hook {old!r}')
+        s = s.replace(old, new)
+    return s
+
+
 def pack(src, gallery, images, out):
     out.mkdir(parents=True,exist_ok=True)
     g=json.loads(re.search(r'<script[^>]+id="gallery-data"[^>]*>(.*?)</script>',(gallery/'index.html').read_text(),re.S)[1])
@@ -163,7 +188,7 @@ const pendingClips=new Map()""")
   if(parent!==window&&location.pathname.includes('/draft/'))parent.postMessage('vcard:ready',location.origin);""")
         assert 'vcard:ready' in s and 'decorateHeader(h,back,intro)' in s
         assert 'const requestPlan=null' in s and '@@RECORD@@' in s and 'metaPath(' in s
-        (out/(t+'.html')).write_text(s)
+        (out/(t+'.html')).write_text(localize(s, web))
 
 
 if __name__=='__main__':
