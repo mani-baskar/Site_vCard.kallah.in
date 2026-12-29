@@ -265,3 +265,9 @@ body[data-screen=editor] :is(#top,#foot){display:none}
  .rail [data-go="tab:colour"]::before{width:10px;height:10px;box-shadow:none}
  .rail button:nth-child(n+6){flex-basis:22%}
 }
+#form .category-pair{display:grid;gap:12px}
+#form .category-pair input:disabled{background:#eeeef4;color:var(--muted)}
+#form .category-tools summary{cursor:pointer;color:var(--violet);font-size:14px;font-weight:700;padding-block:10px}
+#rename-groups,#rename-groups>div{display:flex;flex-wrap:wrap;gap:7px}
+#rename-groups>div{width:100%}
+#rename-groups strong{flex-basis:100%;font-size:13px;color:var(--muted);overflow-wrap:anywhere;margin-top:7px}

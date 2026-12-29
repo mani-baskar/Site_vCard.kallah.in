@@ -33,13 +33,16 @@ def starter(assets, theme, plan):
         item = items.get(key)
         if not item or not item.get('url'):
             continue
-        category = next((g['title'] for g in groups[1:] if key in g['item_ids']), '')
+        group = next((g for g in groups[1:] if key in g['item_ids']), {})
+        category = group.get('title', '')
+        subcategory = next((s['title'] for s in group.get('subcategories', []) if key in s['item_ids']), '')
         number = next((v[-3:] for v in item.get('tags',[]) if re.fullmatch('product:[0-9]{3}',v)),f'{i:03}')
         if number in used:
             number = next(f'{j:03}' for j in range(1,1000) if f'{j:03}' not in used)
         used.add(number)
         details = ' · '.join(str(v['value']) for v in item.get('facts',[]) if v.get('value'))
-        posts.append(dict(title=item['title'],category=category,number=number,url=item['url'],details=details[:700]))
+        posts.append(dict(title=item['title'],category=category,subcategory=subcategory,
+                          number=number,url=item['url'],details=details[:700]))
     data = draft(dict(common,theme=theme, company=role.get('company',''), hours=' / '.join(hours)[:140],
                       collection=role['collection_label']['en'],social=social,posts=posts,
                       articles=source.get('articles',[])),plan)

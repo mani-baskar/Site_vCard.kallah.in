@@ -1,0 +1,39 @@
+{
+  "bakery": {
+    "cakes": {
+      "Chocolate": ["banana", "chip_cake"],
+      "Celebration": ["fudge", "velvet"],
+      "Tea cakes": ["marble", "coffee_crumb"],
+      "Tiramisu": ["tiramisu"]
+    },
+    "buns": {"Sweet": ["almond_buns", "rolls", "cream"], "Savoury": ["curry_bun"]},
+    "pastry": {
+      "Croissants": ["baklava", "croissant", "mini"],
+      "Puffs": ["egg_puffs", "puff"],
+      "Fruit": ["apple_rose", "apple"],
+      "Desserts": ["suisse", "tart"]
+    },
+    "cookies": {"Chocolate": ["double_choc", "chips"], "Lemon": ["lemon"], "Classic": ["wheat", "cookie_cake"]}
+  },
+  "t001": {"bridal": {"Silks": ["film_01", "film_02"], "Brocade": ["story_01"]}},
+  "t002": "bakery",
+  "t003": "bakery",
+  "t004": {"dosa": {"Breakfast": ["film_01", "film_02"], "Preparation": ["reel_1", "story_01"]}},
+  "t005": {"earrings": {"Jhumkas": ["film_01", "film_02"], "Heritage": ["story_01"]}},
+  "t006": {"audit": {"Financial statements": ["film_01"], "Revision": ["film_02"]}},
+  "t007": {"sleep": {"Habits": ["film_01"], "Expert tips": ["film_02"]}},
+  "t008": {"weddings": {"On location": ["film_01", "film_02"], "Tips": ["story_01"]}},
+  "t009": {"homes": {"Design": ["film_01", "film_02"], "Home tours": ["story_01"]}},
+  "t010": {"pos": {"Hardware": ["film_01", "film_02"], "Projects": ["story_01"]}},
+  "t011": {"studio": {"Vocal booth": ["film_03"], "Acoustics": ["film_04"]}},
+  "t012": {"sarees": {"Infinity drape": ["film_01"], "Styling ideas": ["film_02"]}},
+  "t013": {"city": {"Markets": ["film_01"], "Rockfort": ["film_02"]}},
+  "t014": {"transit": {"Bus services": ["film_01"], "Terminal": ["film_02", "story_01"]}},
+  "t015": {"coast": {"Dhanushkodi": ["film_03"], "Rameswaram": ["film_04"]}},
+  "t016": {"arts": {"History": ["film_03"], "Watercolour": ["film_04"]}},
+  "t017": {"rides": {"Routes": ["film_01", "film_02"], "Endurance": ["story_01"]}},
+  "t018": {"early_years": {"Hands-on learning": ["film_01"], "Montessori": ["film_02"]}},
+  "t019": {"thanjavur": {"Temple": ["film_03"], "History": ["film_04"]}},
+  "t020": {"books": {"Mobile library": ["film_01", "film_02"], "Field stories": ["story_01"]}},
+  "t021": "bakery"
+}

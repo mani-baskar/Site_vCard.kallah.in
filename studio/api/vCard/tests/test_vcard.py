@@ -218,6 +218,7 @@ class VCardTests(unittest.TestCase):
                 doc=starter(assets,f't{n:03}',plan)
                 self.assertTrue(doc['name'] and doc['posts'] and doc['social'])
                 self.assertIn('name',doc['defaults'])
+                self.assertTrue(any(post.get('subcategory') for post in doc['posts']),doc['theme'])
                 ready(doc,plan)
                 doc['name']='Custom'
                 doc['about']=''
@@ -334,6 +335,43 @@ class VCardTests(unittest.TestCase):
         self.assertEqual([c['title'] for c in doc['categories']],['Everything','படைப்புகள்','News'])
         self.assertEqual(doc['categories'][1]['item_ids'],['p001','p003'])
         self.assertEqual([x['id'] for x in doc['items']],['p001','p002','p003'])
+
+    def test_nested_categories_save_preview_and_publish(self):
+        code=self.buy()
+        posts=[dict(title='Example',url='https://youtu.be/3Ev17QAWWaE',number=f'{i:03}',
+                    category=c,subcategory=sub)
+               for i,(c,sub) in enumerate([('Cakes',' Chocolate '),('Cookies','Chocolate'),
+                                           ('Cakes','Chocolate'),('Cakes',''),('','No parent')],1)]
+        data=dict(name='Test',theme='t002',email='a@example.org',posts=posts)
+        row=self.call('save',code=code,revision=0,data=data)
+        self.assertEqual(row['data']['posts'][4]['subcategory'],'')
+        preview=self.db.record(self.sid,code,True)
+        self.call('publish',code=code,revision=row['revision'])
+        published=self.db.record(self.new(),code,False)
+        self.assertEqual(preview['categories'],published['categories'])
+        all_posts,cakes,cookies=published['categories']
+        self.assertEqual(len(all_posts['item_ids']),5)
+        self.assertEqual(cakes['item_ids'],['p001','p003','p004'])
+        self.assertEqual(cakes['subcategories'],[dict(title='Chocolate',item_ids=['p001','p003'])])
+        self.assertEqual(cookies['subcategories'],[dict(title='Chocolate',item_ids=['p002'])])
+        posts[0]['subcategory']='x'*51
+        with self.assertRaisesRegex(Denied,'CHECK_FIELDS'):
+            draft(data,'business')
+
+    def test_legacy_and_edited_business_groups(self):
+        from ..model import render_record
+        from ..starter import retheme
+        p=dict(title='Test',url='https://youtu.be/3Ev17QAWWaE',number='007',category='Sarees')
+        data=draft(dict(theme='t001',posts=[p]),'business')
+        del data['posts'][0]['subcategory']
+        def render(doc):
+            return render_record('123456','business',doc,'https://example.org/123-456')
+        self.assertNotIn('subcategories',render(data)['categories'][1])
+        data['posts'][0]['subcategory']='பட்டு & Silk'
+        doc=retheme(data,draft(dict(theme='t005'),'business'))
+        result=render(doc)
+        self.assertEqual(result['categories'][1]['subcategories'],[dict(title='பட்டு & Silk',item_ids=['p007'])])
+        self.assertEqual(result['items'][0]['tags'],['product:007'])
 
     def test_theme_palette_isolated_and_restored(self):
         from ..starter import retheme

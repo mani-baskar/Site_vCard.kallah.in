@@ -70,6 +70,25 @@ function packTiles(shapes,cols,firstShort){
   }
   return best.slots;
 }
+// A filtered pair can leave half the wall empty in the square-cell layout.
+// Stack mixed formats on phones and size the desktop tracks by media aspect.
+function layoutGroupPair(grid,tiles,shapes,width,gap){
+  if(!grid.classList.contains('group-results')||tiles.length!==2||shapes[0]===shapes[1]||!shapes.includes('wide')){
+    grid.style.gridTemplateRows='';
+    return false;
+  }
+  const stacked=width<680;
+  const ratios=shapes.map(s=>s==='wide'?16/9:s==='tall'?9/16:1);
+  grid.style.gridTemplateColumns=stacked?'minmax(0,1fr)':ratios.map(n=>'minmax(200px,'+n+'fr)').join(' ');
+  grid.style.gridTemplateRows=stacked?
+    ratios.map(n=>'minmax('+Math.min(width/n,520)+'px,auto)').join(' '):
+    'minmax('+Math.min((width-gap)/(ratios[0]+ratios[1]),560)+'px,auto)';
+  tiles.forEach((tile,i)=>{
+    tile.style.gridColumn=String(stacked?1:i+1);
+    tile.style.gridRow=String(stacked?i+1:1);
+  });
+  return true;
+}
 function layoutMosaic(grid){
   const tiles=Array.from(grid.children);
   if(!grid.isConnected||!tiles.length)return;
@@ -79,6 +98,7 @@ function layoutMosaic(grid){
   const short=tiles.findIndex(t=>t.dataset.shape==='tall'&&platform(t.entry)==='youtube');
   grid.classList.toggle('portrait-only',tall&&!wide);
   const w=grid.clientWidth;
+  if(layoutGroupPair(grid,tiles,shapes,w,gap)){scheduleLoops();return}
   const units=shapes.reduce((n,s)=>n+(s==='square'?1:2),0);
   let cols=w>=1210&&tiles.length>=6&&units>8?6:w>=720&&units>=4?4:2;
   if(short>=0&&w<4*200+3*gap)cols=w>=606&&tiles.length>=3?3:2;

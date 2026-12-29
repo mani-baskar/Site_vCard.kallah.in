@@ -28,23 +28,27 @@ function input([key,title,hint='',type='text'],src=work,path=key){
  const tag=type==='textarea'?'textarea':'input';
  return '<label>'+esc(title)+'<'+tag+' class="'+(isExample(path)?'example':'')+'" data-field="'+esc(path)+'" placeholder="'+esc(hint)+'" maxlength="'+({meta_title:100,meta_description:300,meta_keywords:200,name:90,about:1500,address:350,email:254,details:700,title:180,category:50,number:3}[key]||(hint==='https://'?1500:140))+'" '+(tag==='input'?'value="'+esc(src[key])+'"'+(key==='number'?' inputmode="numeric"':'')+'>':'>'+esc(src[key])+'</textarea>')+'</label>'
 }
-function categoryNames(){
- return [...new Set(work.posts.map(p=>(p.category||'').trim()).filter(Boolean))]
+function categoryNames(parent){
+ const nested=parent!==undefined;
+ const rows=nested?work.posts.filter(p=>p.category?.trim()===parent):work.posts;
+ return [...new Set(rows.map(p=>(p[nested?'subcategory':'category']||'').trim()).filter(Boolean))]
 }
-function editCategory(all,old){
- const rows=all?[]:work.posts.map((p,i)=>(p.category||'').trim()===old?i:-1).filter(i=>i>=0);
+function editCategory(all,old,parent){
+ const nested=parent!==undefined,key=nested?'subcategory':'category';
+ const noun=nested?'subcategory':'category';
+ const rows=all?[]:work.posts.map((p,i)=>(p[key]||'').trim()===old&&(!nested||p.category.trim()===parent)?i:-1).filter(i=>i>=0);
  if(!all&&!rows.length)return tell('The categories changed. Select the category again.');
  const label=all?(work.all_title||'All'):old;
- const hint=all?'This tab shows every post.':'This changes the category for '+rows.length+(rows.length===1?' post.':' posts.');
- modal('Rename category','<label>Category title<input id="category-name" maxlength="50" value="'+esc(label)+'"></label><small>'+hint+'</small>'+
+ const hint=all?'This tab shows every post.':(nested?esc(parent)+' · ':'')+'Renames this '+noun+' for '+rows.length+(rows.length===1?' post.':' posts.');
+ modal('Rename '+noun,'<label>'+(nested?'Subcategory':'Category')+' title<input id="category-name" maxlength="50" value="'+esc(label)+'"></label><small>'+hint+'</small>'+
        '<button type="button" class="primary" id="rename-category">Rename</button>');
  const box=$('#category-name');
  const rename=$('#rename-category');
  const validate=()=>{
   const title=box.value.trim();
-  const taken=categoryNames().filter(t=>all||t!==old);
-  if(!all)taken.push(work.all_title||'All');
-  const warning=!title?'Enter a category title.':taken.includes(title)&&title!==label?'This category already exists. Choose another title.':'';
+  const taken=categoryNames(parent).filter(t=>all||t!==old);
+  if(!all)taken.push(nested?'All':work.all_title||'All');
+  const warning=!title?'Enter a '+noun+' title.':taken.some(t=>t.toLowerCase()===title.toLowerCase())&&title!==label?'This '+noun+' already exists. Choose another title.':'';
   $('#sheet [role=alert]').textContent=warning;
   rename.disabled=!!warning||title===label
  };
@@ -53,26 +57,70 @@ function editCategory(all,old){
  rename.onclick=()=>{
   const title=box.value.trim();
   if(all){work.all_title=title;markEdited('all_title')}
-  else for(const i of rows){work.posts[i].category=title;markEdited('posts.'+i+'.category')}
+  else for(const i of rows){work.posts[i][key]=title;markEdited('posts.'+i+'.'+key)}
+  // Keep the editor on the renamed branch when the saved preview reloads.
+  const frame=$('#design')?.contentWindow;
+  if(frame&&!all&&frame.location.pathname.includes('/draft/')){
+   const url=new URL(frame.location.href);
+   if(url.searchParams.get(key)===old&&(!nested||url.searchParams.get('category')===parent)){
+    url.searchParams.set(key,title);
+    frame.history.replaceState(frame.history.state,'',url.href)
+   }
+  }
   closeSheet();
   if(!$('#inspector').hidden&&section==='posts')showFields();
   changed();save().catch(fail)
  };
  validate();box.focus();box.select()
 }
+const categoryOptions=names=>names.map(name=>'<option value="'+esc(name)+'"></option>').join('');
+function categoryFields(obj,i,biz){
+ const parent=(obj.category||'').trim();
+ const field=(key,label,hint,list,disabled=false)=>{
+  const path='posts.'+i+'.'+key;
+  return '<label>'+label+'<input type="text" maxlength="50" autocomplete="off" class="'+(isExample(path)?'example':'')+'" data-field="'+path+'" list="'+list+'" placeholder="'+hint+'" value="'+esc(obj[key])+'"'+(disabled?' disabled':'')+'></label>'
+ };
+ return '<div class="category-pair">'+field('category','Category',biz?'e.g. Cakes':'e.g. Projects','post-categories')+
+  field('subcategory','Subcategory (optional)',biz?'e.g. Chocolate':'e.g. Portraits','children-'+i,!parent)+
+  '<datalist id="children-'+i+'">'+categoryOptions(parent?categoryNames(parent):[])+'</datalist></div>'
+}
+function updateCategoryFields(){
+ const picker=$('#post-categories');
+ if(!picker)return;
+ picker.innerHTML=categoryOptions(categoryNames());
+ for(const list of $('#form').querySelectorAll('datalist[id^="children-"]')){
+  const i=Number(list.id.slice(9)),parent=work.posts[i].category?.trim();
+  const child=list.previousElementSibling.querySelector('input');
+  child.disabled=!parent;
+  if(!parent)child.value='';
+  list.innerHTML=categoryOptions(parent?categoryNames(parent):[])
+ }
+ const tools=$('#rename-groups');
+ if(tools)tools.innerHTML=renameTools()
+}
+function renameTools(){
+ const names=categoryNames();
+ const parents=[work.all_title||'All',...names].map((name,i)=>btn(name,'category:'+i,'plain','edit')).join('');
+ const children=names.map((parent,i)=>{
+  const nested=categoryNames(parent);
+  if(!nested.length)return '';
+  return '<div><strong>'+esc(parent)+'</strong>'+nested.map((name,j)=>btn(name,'subcategory:'+i+'-'+j,'plain','edit')).join('')+'</div>'
+ }).join('');
+ return '<div>'+parents+'</div>'+children
+}
 function entries(){
  const posts=section==='posts',biz=active.plan==='business';
  let html=posts&&entryIndex===null?input(['collection','Section heading',biz?'Products':'My work']):'';
- if(posts&&entryIndex===null&&work.posts.length){
-  html+='<div class="category-tools"><small>Rename a category</small><div>'+
-    [work.all_title||'All',...categoryNames()].map((name,i)=>btn(name,'category:'+i,'plain','edit')).join('')+'</div></div>'
+ if(posts){
+  html+='<datalist id="post-categories">'+categoryOptions(categoryNames())+'</datalist>';
+  if(entryIndex===null&&work.posts.length)html+='<details class="category-tools"><summary>Rename categories &amp; subcategories</summary><div id="rename-groups">'+renameTools()+'</div></details>'
  }
  return html+work[section].map((obj,i)=>{
  if(entryIndex!==null&&entryIndex!==i)return '';
  const field=(...a)=>input(a,obj,section+'.'+i+'.'+a[0]);
  return '<div class="entry stack"><div class="between"><strong>'+(posts?(biz?'Product':'Post'):'Article')+' '+(i+1)+'</strong>'+btn('Remove','remove:'+i,'plain remove')+'</div>'+
  field('title',posts?(biz?'Product name':'Post title'):'Headline')+field('url',posts?'Post link or embed code':'Article link','https://')+
- (posts?'<div class="'+(biz?'two':'')+'">'+field('category','Category',biz?'e.g. Cakes':'e.g. Projects')+(biz?field('number','Product no.','007'):'')+'</div>'+(biz?field('details','Product details','Sizes, materials or custom options','textarea'):''):'')+'</div>'
+ (posts?categoryFields(obj,i,biz)+(biz?field('number','Product no.','007')+field('details','Product details','Sizes, materials or custom options','textarea'):''):'')+'</div>'
  }).join('')+btn(posts?(biz?'Add product':'Add post'):'Add article','add','wide','plus')
 }
 let focusPath='', entryIndex=null, guides={}, pendingRefresh=false;
@@ -241,7 +289,7 @@ function editor(code){
    '<div class="editor"><nav class="rail" aria-label="Editing tools">'+btn('Themes','themes:'+code,'link','theme')+
    tools.map(([k,label,glyph])=>btn(label,'tab:'+k,'plain',glyph)).join('')+
    btn(compact?'Meta':'Meta information','tab:meta','plain','news')+'</nav>'+
-   '<div class="canvas"><div class="coach">'+icon('edit')+'<span>Tap text to type or a category to rename it. Select a photo, link or '+(biz?'product':'post')+' to change it.</span></div>'+
+   '<div class="canvas"><div class="coach">'+icon('edit')+'<span>Tap a category to filter. Tap the selected name to rename it. Select a photo, link or '+(biz?'product':'post')+' to change it.</span></div>'+
    '<iframe id="design" title="Edit your card" allow="autoplay; fullscreen"></iframe></div>'+
    '<aside id="inspector" aria-label="Edit selection" hidden><div class="between panelbar"><h2 id="panel-title"></h2>'+btn('Done','done','primary')+'</div>'+
    '<div id="form"></div></aside></div><p id="problem" role="alert"></p></div>');
@@ -255,6 +303,7 @@ function editor(code){
  form.onchange=e=>{
   const el=e.target;
   if(el.dataset.image)upload(el);
+  if(/^posts[.]\d+[.](?:category|subcategory)$/.test(el.dataset.field||''))updateCategoryFields();
   if(el.id==='brand-hex'&&el.hasAttribute('aria-invalid')){chooseColour(work.theme_color||'');el.value=(work.theme_color||originalColour||'#303450').toUpperCase()}
   if(postField(el)&&el.value){
    const url=importedPost(el.value);
@@ -277,6 +326,14 @@ function editor(code){
   for(const n of keys)src=src[n];
   if(postField(el))verifyPosts.add(src);
   src[last]=e.target.value;markEdited(k);
+  if(last==='category'){
+   const child=el.closest('.category-pair').querySelector('[data-field$=".subcategory"]');
+   child.disabled=!el.value.trim();
+   if(child.disabled&&src.subcategory){
+    src.subcategory='';child.value='';child.classList.remove('example');markEdited(child.dataset.field)
+   }
+   el.closest('.category-pair').querySelector('datalist').innerHTML=categoryOptions(child.disabled?[]:categoryNames(el.value.trim()))
+  }
   e.target.classList.remove('example');liveText(k,e.target.value);changed()
  };
  refreshCard();
@@ -312,7 +369,7 @@ function showFields(){
  const full=section==='colour'||section==='photo'||section==='posts'||section==='articles';
  let items=full?[]:fields[section].filter(a=>!focusPath||a[0]===focusPath.split('.').pop());
  let content=section==='colour'?colourTools():section==='photo'?photos():full?entries():items.map(a=>section==='social'?input(a,work.social,'social.'+a[0]):input(a)).join('');
- const hint=section==='posts'?(biz?'Each product has a unique number for quotes.':'Add a title, category and public post link. Visitors see your work without shopping controls.'):group[2];
+ const hint=section==='posts'?(biz?'Choose or type a category and optional subcategory. Product numbers stay the same for quotes.':'Enter a category, optional subcategory and public post link. Visitors can share the selected group.'):group[2];
  $('#form').innerHTML='<div class="stack">'+(!focusPath&&section!=='photo'?'<p>'+esc(hint)+'</p>':'')+
   (section!=='photo'&&content.includes('class="example"')?exampleHint:'')+content+
   (focusPath||entryIndex!==null?btn('All '+$('#panel-title').textContent.toLowerCase(),'tab:'+section,'link','back'):'')+'</div>';
@@ -481,7 +538,7 @@ function prepareCanvas(frame,scroll){
  const mapping={'h1':'name','.identity .role':'headline','.identity .company':'company','.practice>strong':'company','.local':'location','.about':'about',
  '.menu-title':'collection','.dial':'phone','.save-contact':'phone','.quick .btn:not(.jump)':'whatsapp',
  '.details h2':'name','.details .line':'address','.details a':'map_url','.reach .btn':'whatsapp'};
- const hot=Object.keys(mapping).concat(['.tabs [data-category]','[data-slot]','.tile','.networks .social','.reading-link','.profile-link']).join(',');
+ const hot=Object.keys(mapping).concat(['.tabs [data-category]','.sub-tabs [data-subcategory]','[data-slot]','.tile','.networks .social','.reading-link','.profile-link']).join(',');
  style.textContent=':is('+hot+'):hover:not(:has(:is('+hot+'):hover)){cursor:pointer;outline:2px dashed #8667ef;outline-offset:-2px} .tile iframe{pointer-events:none} #card header{cursor:pointer} #card .in-place{display:block;width:100%;min-width:4ch;min-height:1.3em;box-sizing:border-box;outline:2px solid #8864ea;outline-offset:3px;border:0;border-radius:2px;background:#a58eff30;color:inherit;padding:0;font:inherit;text-align:inherit;letter-spacing:inherit;text-transform:inherit;resize:vertical} #card :has(>.in-place){cursor:text;min-width:min(90%,220px)} #card :is(.local,.role):has(>.in-place){display:flex;flex:1} #card textarea.in-place{min-height:3em} #card .identity h1:hover,#card .about:hover{cursor:text}';
  // The phone search layout normally hides the heading while an input contains text.
  style.textContent+='#card .feed-heading .menu-title:has(>.in-place){display:flex!important;flex:1;min-width:0} #card .feed-heading:has(.in-place) .lookup{display:none} #card .menu-title>.in-place{max-width:100%;font-size:clamp(18px,5vw,34px)}';
@@ -491,6 +548,8 @@ function prepareCanvas(frame,scroll){
   // The background layer sits behind the identity, so hit-test its actual bounds.
   const el=e.target.closest(hot);
   if(!el&&!e.target.closest('header'))return;
+  if(el?.matches('[data-category],[data-subcategory]')&&
+     (el.getAttribute('aria-pressed')!=='true'||el.dataset.subcategory===''))return;
   e.preventDefault();e.stopImmediatePropagation();
   if(!el){
    const img=[...doc.querySelectorAll('header .landscape [data-slot]')].find(node=>{
@@ -499,7 +558,8 @@ function prepareCanvas(frame,scroll){
    });
    return editAt('photo',img?.dataset.slot||'banner_url')
   }
-  if(el.matches('.tabs [data-category]'))return editCategory(el.dataset.category==='all',el.textContent.trim());
+  if(el.matches('.tabs [data-category]'))return editCategory(el.dataset.category==='all',el.dataset.title);
+  if(el.matches('.sub-tabs [data-subcategory]'))return editCategory(false,el.dataset.subcategory,el.dataset.parent);
   if(el.dataset.slot)return editAt('photo',el.dataset.slot);
   if(el.matches('.social'))return editAt('social','social.'+el.dataset.platform);
   if(el.matches('.tile,.reading-link')){
@@ -528,7 +588,11 @@ function refreshCard(){
  const scroll=frame.contentWindow?.scrollY||0;
  frame.dataset.scroll=String(scroll);
  frame.onload=()=>prepareCanvas(frame,scroll);
- frame.src='draft/'+active.code+'?r='+active.revision
+ const url=new URL('draft/'+active.code,base);
+ url.searchParams.set('r',active.revision);
+ const selected=new URLSearchParams(frame.contentWindow.location.search);
+ for(const key of ['category','subcategory'])if(selected.get(key))url.searchParams.set(key,selected.get(key));
+ frame.src=url.href
 }
 
 async function save(){
@@ -580,6 +644,11 @@ async function handle(action){
  if(a==='resetColour')return chooseColour('');
  if(a==='reloadColour')return loadColour();
  if(a==='category')return editCategory(id==='0',categoryNames()[Number(id)-1]);
+ if(a==='subcategory'){
+  const [i,j]=id.split('-').map(Number),parent=categoryNames()[i];
+  if(parent)return editCategory(false,categoryNames(parent)[j],parent);
+  return
+ }
  if(a==='image')return editAt('photo',id);
  if(a==='kit'&&guides[id]){
   const themeId=work.theme;
@@ -650,7 +719,9 @@ async function handle(action){
   const r={title:'',url:''};
   if(section==='posts'){
    let no=1;while(work.posts.some(x=>Number(x.number)===no))no++;
-   Object.assign(r,{category:'',details:'',number:String(no).padStart(3,'0')})
+   const selected=new URLSearchParams($('#design').contentWindow.location.search);
+   const category=selected.get('category')||'',subcategory=selected.get('subcategory')||'';
+   Object.assign(r,{category,subcategory,details:'',number:String(no).padStart(3,'0')})
   }
   if(work[section].length>=60)return tell('You can add up to 60 items.');
   markEdited(section);work[section].push(r);const n=work[section].length-1;

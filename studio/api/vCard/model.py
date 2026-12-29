@@ -199,7 +199,9 @@ def draft(src, plan):
                 num = text(row, 'number', 3)
                 check(re.fullmatch('[0-9]{3}', num) and num != '000' and num not in seen, 'POST_NUMBER')
                 seen.add(num)
-                entry.update(category=text(row, 'category', 50), number=num,
+                category = text(row, 'category', 50)
+                subcategory = text(row, 'subcategory', 50)
+                entry.update(category=category, subcategory=subcategory if category else '', number=num,
                              details=text(row, 'details', 700) if plan == 'business' else '')
             out[group].append(entry)
     return out
@@ -235,7 +237,7 @@ def render_record(code, plan, data, address):
                 title=data['headline'], company=data['company'], field_ids=[], highlights=[],
                 actions='save call whatsapp collection directions email share qr_download website review'.split(),
                 collection_label={'en': data['collection'] or ('Products' if plan == 'business' else 'My work')})
-    groups, items = {}, []
+    groups, children, items = {}, {}, []
     for p in data['posts']:
         if not p['url']:
             continue
@@ -245,8 +247,15 @@ def render_record(code, plan, data, address):
                           facts=[dict(label='Details', value=p['details'])] if p['details'] else []))
         if p['category']:
             groups.setdefault(p['category'], []).append(key)
+            if p.get('subcategory'):
+                children.setdefault(p['category'], {}).setdefault(p['subcategory'], []).append(key)
     categories = [dict(id='all', title=data.get('all_title') or 'All', item_ids=[i['id'] for i in items])]
-    categories.extend(dict(id='group'+str(i), title=k, item_ids=v) for i,(k,v) in enumerate(groups.items()))
+    for i, (title, ids) in enumerate(groups.items()):
+        group = dict(id='group'+str(i), title=title, item_ids=ids)
+        if title in children:
+            group['subcategories'] = [dict(title=name, item_ids=members)
+                                      for name, members in children[title].items()]
+        categories.append(group)
     return dict(schema_version='2.2.0', card_id=code, template_id=data['theme'], default_locale='en',
                 common=common, favicon=data.get('favicon',''), roles=[role], primary_role_id='main', answers={}, field_meta={},
                 categories=categories, items=items, articles=data['articles'], translations=[], custom_sections=[],

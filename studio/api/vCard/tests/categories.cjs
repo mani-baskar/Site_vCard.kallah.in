@@ -1,0 +1,195 @@
+// Run against the built shells without making network requests.
+const fs = require('node:fs');
+const assert = require('node:assert/strict');
+const {JSDOM,VirtualConsole} = require('jsdom');
+const asset = file => fs.readFileSync(process.env.VCARD_ASSETS+'/'+file,'utf8');
+const sample = id => JSON.parse(asset(id+'.json'));
+const origin = 'https://vcard.kallah.in/';
+const query = (category,subcategory) => '?'+new URLSearchParams(subcategory?{category,subcategory}:{category});
+
+async function check(record,search,test,route={}){
+  const id=record.template_id, url=origin+(route.publicPath||'sample/'+id);
+  record.outbound={...record.outbound,card_url:url+'?owner=private#edit'};
+  const html=asset(id+'.html').replace('@@RECORD@@',()=>JSON.stringify(record).replaceAll('<','\\u003c'))
+    .replaceAll('@@ENDS@@',String(Math.ceil(Date.now()/1000)+1800)).replaceAll('@@BASE@@',origin);
+  let copied,shared;
+  const errors=[], log=new VirtualConsole();
+  log.on('jsdomError',e=>{if(e.type!=='css parsing')errors.push(e.detail||e)});
+  const dom=new JSDOM(html,{url:(route.viewPath?origin+route.viewPath:url)+search,virtualConsole:log,runScripts:'dangerously',pretendToBeVisual:true,beforeParse(w){
+    w.TextEncoder=TextEncoder;
+    w.matchMedia=()=>({matches:false,addEventListener(){}});
+    w.IntersectionObserver=w.ResizeObserver=class{observe(){} disconnect(){} unobserve(){}};
+    w.HTMLElement.prototype.scrollIntoView=()=>{};
+    w.HTMLDialogElement.prototype.showModal=function(){this.open=true};
+    w.HTMLDialogElement.prototype.close=function(){this.open=false;this.dispatchEvent(new w.Event('close'))};
+    w.HTMLMediaElement.prototype.pause=w.HTMLMediaElement.prototype.load=()=>{};
+    w.fetch=async()=>({ok:false,json:async()=>({})});
+    w.navigator.clipboard={writeText:async text=>{copied=text}};
+    w.navigator.share=async payload=>{shared=payload.url};
+  }});
+  try{
+    const w=dom.window, $=q=>w.document.querySelector(q);
+    const tiles=()=>[...w.document.querySelectorAll('.grid-posts .tile')].map(t=>t.dataset.item);
+    function share(suffix,selector='.tool.share'){
+      const expected=url+suffix;
+      $(selector).click();
+      if(suffix){
+        assert.ok($('#panel .share-selection'));
+        assert.equal(new URL($('#panel .whatsapp-share').href).searchParams.get('text'),expected);
+      }else assert.equal($('#panel .share-selection'),null);
+      $('#panel .copy-link').click();
+      assert.equal(copied,expected);
+      $('#panel .share-more button').click();
+      assert.equal(shared,expected);
+      $('dialog[open]').close();
+    }
+    test({$,tiles,share,w});
+    await new Promise(resolve=>setImmediate(resolve));
+    if(errors.length)throw errors[0];
+  }finally{dom.window.close()}
+}
+
+
+async function editor(plan){
+  const read=file=>fs.readFileSync(__dirname+'/../web/'+file,'utf8');
+  const data={theme:'t002',defaults:[],posts:['Cakes','Cookies','Cakes',''].map((category,i)=>({
+    category,number:'00'+(i+1),title:'Product '+i,url:'',...(category?{subcategory:'Chocolate'}:{})
+  }))};
+  const card={code:'ABC123',revision:1,plan,data};
+  const launch={screen:'mine',code:card.code,gallery:{cards:[]}};
+  const markup=read('index.html').replace('@@BASE@@',origin).replace('@@DATA@@',JSON.stringify(launch))
+    .replace('@@ENDS@@',String(Math.ceil(Date.now()/1000)+1800))
+    .replace(/<script src="(posts|ui|studio).js"><\/script>/g,(_,name)=>'<script>'+read(name+'.js')+'</script>');
+  const dom=new JSDOM(markup,{url:origin,runScripts:'dangerously',pretendToBeVisual:true,beforeParse(w){
+    w.TextEncoder=TextEncoder;w.structuredClone=structuredClone;
+    w.matchMedia=()=>({matches:false});w.scrollTo=()=>{};
+    w.CSS={escape:x=>x};
+    w.HTMLDialogElement.prototype.showModal=function(){this.open=true};
+    w.HTMLDialogElement.prototype.close=function(){this.open=false};
+    w.fetch=async(url,options)=>{
+      if(url.pathname==='/save'){
+        card.data=JSON.parse(options.body).data;
+        card.revision++;
+      }
+      const body=url.pathname==='/me'?{logged:true,cards:[card]}:url.pathname==='/save'?card:
+        {slots:{banner_url:{text:'#ff0000',file:'sample'}},images:{}};
+      return {ok:true,json:async()=>body};
+    };
+  }});
+  const $=q=>dom.window.document.querySelector(q), tick=()=>new Promise(r=>setImmediate(r));
+  try{
+    await tick();
+    $('[data-go="tab:posts"]').click();
+    const child=$('[data-field="posts.3.subcategory"]');
+    assert.equal(child.disabled,true);
+    assert.equal(child.value,'');
+    const change=(el,value)=>{
+      el.value=value;
+      for(const type of ['input','change'])el.dispatchEvent(new dom.window.Event(type,{bubbles:true}));
+    };
+    const parent=$('[data-field="posts.3.category"]');
+    change(parent,'Cookies');
+    assert.equal(child.disabled,false);
+    assert.equal($('#children-3 option').value,'Chocolate');
+    change(child,'Lemon');
+    assert.deepEqual([...$('#children-0').options].map(o=>o.value),['Chocolate']);
+    change(parent,'');
+    assert.equal(child.disabled,true);
+    assert.equal(child.value,'');
+    $('#design').contentWindow.history.replaceState(null,'',query('Cakes','Chocolate'));
+    $('[data-go="subcategory:0-0"]').click();
+    change($('#category-name'),'Dark chocolate');
+    $('#rename-category').click();
+    await tick();
+    assert.deepEqual(card.data.posts.map(p=>p.subcategory),['Dark chocolate','Chocolate','Dark chocolate','']);
+    assert.ok(card.data.defaults.includes('posts.edited'));
+    assert.equal(new URL($('#design').src).searchParams.get('subcategory'),'Dark chocolate');
+    const frame=$('#design').contentWindow;
+    frame.history.replaceState(null,'',query('Cookies','Chocolate'));
+    $('[data-go="add"]').click();
+    assert.equal($('[data-field="posts.4.category"]').value,'Cookies');
+    assert.equal($('[data-field="posts.4.subcategory"]').value,'Chocolate');
+    $('[data-go="save"]').click();
+    await tick();
+    assert.equal(card.data.posts[4].number,'005');
+    assert.equal(new URL($('#design').src).searchParams.get('subcategory'),'Chocolate');
+  }finally{dom.window.close()}
+}
+
+async function main(){
+  for(const plan of ['individual','business'])await editor(plan);
+  for(let i=1;i<=21;i++){
+    const r=sample('t'+String(i).padStart(3,'0'));
+    const g=r.categories.find(g=>g.subcategories?.length),c=g.subcategories[0];
+    const suffix=query(g.title,c.title);
+    await check(r,suffix,({$,tiles,share})=>{
+      assert.equal($('.tabs [aria-pressed=true]').dataset.title,g.title,r.template_id);
+      assert.equal($('.sub-tabs [aria-pressed=true]').dataset.subcategory,c.title);
+      assert.deepEqual(tiles(),g.item_ids.filter(id=>c.item_ids.includes(id)).slice(0,6));
+      share(suffix);
+    });
+  }
+  const bakery=sample('t002');
+  await check(bakery,'?lang=en&category=cakes&subcategory=chocolate&plan=business#top',({$,tiles,share,w})=>{
+    assert.deepEqual(tiles(),['banana','chip_cake']);
+    share(query('Cakes','Chocolate'),'.category-share');
+    $('[data-category=cookies]').click();
+    assert.equal($('.sub-tabs [aria-pressed=true]').dataset.subcategory,'');
+    assert.equal(w.location.search,'?lang=en&plan=business&category=Cookies');
+    share(query('Cookies'));
+    $('[data-subcategory=Chocolate]').click();
+    assert.deepEqual(tiles(),['double_choc','chips']);
+    share(query('Cookies','Chocolate'));
+    $('[data-category=cakes]').click();
+    assert.equal(tiles().length,6);
+    $('.more-posts').click();
+    assert.equal(tiles().length,7);
+    $('[data-subcategory=Chocolate]').click();
+    assert.equal(tiles().length,2);
+    $('[data-subcategory=""]').click();
+    share(query('Cakes'));
+    $('[data-category=all]').click();
+    assert.equal($('.sub-tabs'),null);
+    assert.equal(w.location.search,'?lang=en&plan=business');
+    share('');
+  });
+  await check(bakery,query('Cakes','Missing'),({share})=>share(query('Cakes')));
+  await check(bakery,query('Missing','Chocolate'),({share})=>share(''));
+  await check(bakery,'?subcategory=Chocolate',({share})=>share(''));
+  // Draft URLs, language, platform and revision never become part of a public link.
+  const draft=sample('t002');
+  draft.card_id='ABC234';
+  delete draft.outbound.whatsapp_preview;
+  const cookies=query('Cookies','Chocolate');
+  await check(draft,cookies+'&r=8&lang=ta',({$,tiles,share})=>{
+    assert.deepEqual(tiles(),['double_choc','chips']);
+    $('.grid-posts .open-post').click();
+    assert.match($('.nextprev .position').textContent,/^1 \/ 2/);
+    $('.nextprev button:last-child').click();
+    assert.match($('.nextprev .position').textContent,/^2 \/ 2/);
+    $('dialog[open]').close();
+    $('[data-network=facebook]').click();
+    assert.deepEqual(tiles(),['chips']);
+    share(cookies);
+    $('.language').click();
+    $('[data-locale=en]').click();
+    assert.deepEqual(tiles(),['chips']);
+    share(cookies,'.category-share');
+  },{viewPath:'draft/ABC234',publicPath:'sample-bakery'});
+  const special=sample('t002'), parent=special.categories[1];
+  parent.title='பேக்கரி & A+B';
+  parent.subcategories[0].title='பால் #1 / 50%';
+  delete special.outbound.whatsapp_preview;
+  const encoded=query(parent.title,parent.subcategories[0].title);
+  await check(special,encoded,({share,tiles})=>{
+    assert.deepEqual(tiles(),['banana','chip_cake']);
+    share(encoded);
+  });
+  delete parent.subcategories;
+  await check(special,encoded,({share,$})=>{
+    assert.equal($('.sub-tabs'),null);
+    share(query(parent.title));
+  });
+  console.log('Both editors, 21 themes, nested filters, load more, sibling isolation, clean share links and older cards passed');
+}
+main().catch(e=>{console.error(e);process.exitCode=1});

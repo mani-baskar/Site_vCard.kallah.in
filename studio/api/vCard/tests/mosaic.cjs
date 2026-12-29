@@ -4,7 +4,7 @@ const {readFileSync} = require('node:fs');
 const {join} = require('node:path');
 const vm = require('node:vm');
 const code = readFileSync(join(__dirname,'../web/mosaic.js'),'utf8');
-const {packTiles,wallShape,isFilm} = vm.runInNewContext(code+'\n;({packTiles,wallShape,isFilm})',{
+const {packTiles,wallShape,isFilm,layoutGroupPair} = vm.runInNewContext(code+'\n;({packTiles,wallShape,isFilm,layoutGroupPair})',{
   pageSize:6, sourceFor:item=>item.state, platform:item=>item.platform
 });
 const reel={platform:'instagram',url:'https://www.instagram.com/reel/Sample/'};
@@ -44,3 +44,15 @@ for(const cols of [2,3,4,6]){
   }
 }
 console.log('Mosaic shapes and 3,156 packing cases passed');
+
+for(const shapes of [['tall','wide'],['wide','tall'],['square','wide'],['wide','square']]){
+  const grid={classList:{contains:s=>s==='group-results'},style:{}}, tiles=[{style:{}},{style:{}}];
+  assert.ok(layoutGroupPair(grid,tiles,shapes,360,3));
+  assert.deepEqual(tiles.map(t=>t.style.gridColumn),['1','1']);
+  assert.deepEqual(tiles.map(t=>t.style.gridRow),['1','2']);
+  assert.ok(layoutGroupPair(grid,tiles,shapes,920,3));
+  assert.deepEqual(tiles.map(t=>t.style.gridColumn),['1','2']);
+  assert.deepEqual(tiles.map(t=>t.style.gridRow),['1','1']);
+  assert.equal(layoutGroupPair(grid,tiles,['wide','wide'],920,3),false);
+  assert.equal(grid.style.gridTemplateRows,'');
+}

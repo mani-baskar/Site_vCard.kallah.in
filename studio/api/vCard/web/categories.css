@@ -1,0 +1,30 @@
+#card .wall-top .tabs .tab{overflow-wrap:anywhere;max-width:100%;white-space:normal}
+#card .wall-top:has(.sub-tabs) .tabs{flex:1 1 100%;justify-content:flex-start;gap:4px 10px}
+#card .sub-tabs{display:flex;flex:1 1 auto;flex-wrap:wrap;gap:6px;max-width:100%;min-width:0;align-items:center}
+#card .sub-tab,#card .category-share{
+  font:600 14px/1.35 var(--font,system-ui);color:var(--ink);cursor:pointer;
+  background:color-mix(in srgb,var(--green) 5%,transparent);
+  border:1px solid color-mix(in srgb,var(--green) 24%,transparent);border-radius:24px;
+  min-height:42px;min-width:44px;max-width:100%;overflow-wrap:anywhere;white-space:normal;
+  padding:8px 15px;transition:background .15s,color .15s
+}
+#card .sub-tab[aria-pressed=true]{background:var(--green);color:var(--cream);border-color:var(--green)}
+#card .sub-tab:focus-visible,#card .category-share:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+#card .category-share{width:42px;height:42px;min-width:42px;padding:0;justify-content:center;flex:none}
+#card .category-share svg{width:18px;height:18px}
+#card .wall-top .filterbar:has(.category-share){flex-wrap:wrap}
+#panel .share-selection{display:flex;gap:10px;align-items:center;border-radius:12px;background:#f1f5f4;color:#153c34;padding:12px 14px;font:650 1rem/1.4 system-ui;overflow-wrap:anywhere}
+#panel .share-selection svg{width:19px;height:19px;flex:none}
+@media(hover:hover){
+  #card .sub-tab[aria-pressed=false]:hover,#card .category-share:hover{background:color-mix(in srgb,var(--green) 13%,transparent)}
+}
+@media(max-width:700px){
+  #card .sub-tabs{gap:5px}
+  #card .sub-tab{padding:8px 13px;min-height:44px}
+  #card .wall-top:has(.sub-tabs) .tabs{gap:2px}
+  #card .wall-top .filterbar:has(.category-share) .filter-tools{margin-inline-start:auto;gap:6px}
+  #card .wall-top .filterbar:has(.category-share):has(.source:nth-child(4)) .count{display:none}
+}
+@media(min-width:720px){
+  #card .motion-wall.group-results.portrait-only:has(>.tile:nth-child(2):last-child){max-width:min(820px,88svh);margin-inline:auto}
+}

@@ -55,6 +55,68 @@ def localize(s, web):
     return s
 
 
+def sample_groups(record, web):
+    """Put examples in the starter catalogue only. Saved owner content is never reclassified."""
+    mapping = json.loads((web.parent/'sample_groups.json').read_text(encoding='utf-8'))
+    groups = mapping.get(record['template_id'], {})
+    if isinstance(groups, str):
+        groups = mapping[groups]
+    parents = {row['id']:row for row in record['categories'] if row['id'] != 'all'}
+    for key, labels in groups.items():
+        parent = parents[key]
+        remaining = set(parent['item_ids'])
+        result = []
+        for title, items in labels.items():
+            if not title or len(title)>50 or not items or not set(items)<=remaining:
+                raise ValueError('Invalid sample grouping for '+record['template_id']+' '+key)
+            remaining.difference_update(items)
+            result.append(dict(title=title, item_ids=items))
+        parent['subcategories'] = result
+    return record
+
+
+def category_filters(s, web):
+    """Add parent-scoped filters and share links to the common compiled renderer."""
+    start = s.index('  const groups=catalog(), current=groups.find(')
+    end = s.index("  for(const key of ['all',...keys])", start)
+    s = s[:start] + """  const groups=catalog(), {subnav,subset}=categoryControls(groups,tabs);
+  if(categoryTitle)grid.classList.add('group-results');
+  const keys=Object.keys(networks).filter(k=>subset.some(x=>platform(x)===k));
+  if(!keys.includes(network))network='all';
+  const matches=subset.filter(x=>network==='all'||platform(x)===network);
+  visibleProducts=matches;
+""" + s[end:]
+    changes = {
+        '</head>': '<style>' + (web/'categories.css').read_text() + '</style></head>',
+        'function catalog(){': (web/'categories.js').read_text() + '\nfunction catalog(){',
+        'top.append(controls);section.append(top,grid,more);':
+            'if(subnav)top.append(subnav);\n  categoryShare(tools);\n  top.append(controls);section.append(top,grid,more);',
+        "filterId='all';network=key;refresh();":
+            "filterId='all';childTitle='';network=key;refresh();reflectSelection();",
+        "const selected=sequence||catalog().find(g=>g.id===filterId).items.filter(v=>network==='all'||platform(v)===network);":
+            "const selected=sequence||visibleProducts;",
+        'root.replaceChildren(header(),main,foot);':'root.replaceChildren(header(),main,foot);scrollToCategory();',
+        'if(cardURL())payload.url=cardURL();':"if(selectionURL())payload.url=selectionURL();",
+        'const url=cardURL(), sharing=':'const url=selectionURL(), sharing=',
+        'function downloadQR(){\n  const url=cardURL();':'function downloadQR(){\n  const url=selectionURL();',
+        "  if(preview){\n    const card=el('div','share-preview')":"""  if(sharing&&selectionLabel){
+    const label=el('div','share-selection',selectionLabel);
+    label.prepend(icon('share'));parts.push(label);
+  }
+  if(preview){
+    const card=el('div','share-preview')""",
+        '    card.append(cover,caption);':'''    card.append(cover,caption);parts.push(card);
+  }
+  if(preview||(sharing&&url&&selectionLabel)){''',
+        'parts.push(card,wa);':'parts.push(wa);',
+    }
+    for old,new in changes.items():
+        if s.count(old)!=1:
+            raise ValueError('Unexpected category hook '+old[:70])
+        s=s.replace(old,new)
+    return s
+
+
 def pack(src, gallery, images, out):
     out.mkdir(parents=True,exist_ok=True)
     g=json.loads(re.search(r'<script[^>]+id="gallery-data"[^>]*>(.*?)</script>',(gallery/'index.html').read_text(),re.S)[1])
@@ -75,6 +137,7 @@ def pack(src, gallery, images, out):
         s=(d/'index.html').read_text()
         r=json.loads((d/'A.json').read_text())
         assert r['template_id']==t
+        sample_groups(r, Path(__file__).resolve().parent/'web')
         shutil.copyfile(gallery/'previews'/(t+'.jpg'),out/(t+'.jpg'))
         (out/(t+'.json')).write_text(json.dumps(r,ensure_ascii=False))
         match=re.search('const art=(.+?);',s)
@@ -212,7 +275,7 @@ const pendingClips=new Map()""")
   if(parent!==window&&location.pathname.includes('/draft/'))parent.postMessage('vcard:ready',location.origin);""")
         assert 'vcard:ready' in s and 'decorateHeader(h,back,intro)' in s
         assert 'const requestPlan=null' in s and '@@RECORD@@' in s and 'metaPath(' in s
-        (out/(t+'.html')).write_text(localize_names(localize(s, web), web))
+        (out/(t+'.html')).write_text(category_filters(localize_names(localize(s, web), web), web))
 
 
 if __name__=='__main__':
