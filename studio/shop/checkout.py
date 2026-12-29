@@ -14,15 +14,24 @@ from ..store import Store
 CATALOG = json.loads(Path(__file__).with_name("catalog.json").read_text(encoding="utf8"))
 DESIGNS = {d["id"]: d for d in json.loads(Path(__file__).with_name("designs.json").read_text(encoding="utf8"))}
 PACK = "Kallah-Stand-Previews-v1.zip"
+KEY_PACK = "Kallah-Keychain-Previews-v1.zip"
+# One existing price/stock record per design collection. Extra model records,
+# sample photos and finishes stay in the operator catalogue and old receipts.
+COLLECTIONS = {
+    "stands": ("arch", "QR Stand", PACK),
+    "keys": ("coral", "QR Keychain", KEY_PACK),
+}
 
 
-def stand_previews(assets, body):
+def product_previews(assets, body):
     """Only flattened, low-resolution mockups are installed in private storage."""
+    kind = body.get("category", "stands")
+    check(isinstance(kind, str) and kind in COLLECTIONS, "DESIGN")
     codes, mode = body.get("ids"), body.get("light")
     check(mode in ("L", "D") and isinstance(codes, list) and 1 <= len(codes) <= 12
           and all(isinstance(c, str) and c in DESIGNS for c in codes)
           and len(set(codes)) == len(codes), "DESIGN")
-    with ZipFile(assets.parent / PACK) as pack:
+    with ZipFile(assets.parent / COLLECTIONS[kind][2]) as pack:
         return dict(previews={c: "data:image/webp;base64," +
                              base64.b64encode(pack.read(c + mode + ".webp")).decode("ascii")
                              for c in codes})
@@ -33,7 +42,15 @@ def inventory(q, admin=False):
     products = {p["id"]: dict(p, revision=0, active=True) for p in CATALOG["items"]}
     for r in q.all("SELECT sku,record_json,revision FROM vc_shop_products ORDER BY sku"):
         products[r["sku"]] = dict(json.loads(r["record_json"]), revision=r["revision"])
-    return [p for p in products.values() if admin or p["active"]]
+    if admin:
+        return list(products.values())
+    visible = []
+    for category, (sku, name, _) in COLLECTIONS.items():
+        p = products.get(sku)
+        if p and p["active"] and p["category"] == category:
+            visible.append(dict(id=sku, name=name, price=p["price"], category=category))
+    visible.extend(p for p in products.values() if p["active"] and p["category"] not in COLLECTIONS)
+    return visible
 
 
 def shipment(row):
@@ -65,8 +82,7 @@ def calculate(body, tax_bps, items):
     website = body.get("website")
     check(isinstance(goods, dict) and (goods or website is not None), "CART")
     products = {p["id"]: p for p in items}
-    # Plain SKUs remain valid for older Studio tabs and standard products.
-    # A colon is outside the Admin SKU grammar. Stand variants are SKU:DDD.
+    # A colon is outside the Admin SKU grammar. Designed items use SKU:DDD.
     check(all(isinstance(k, str) for k in goods), "CART")
     lines = []
     counts = {}
@@ -80,12 +96,18 @@ def calculate(body, tax_bps, items):
         p = products[sku]
         unit = p["price"] * 100
         line = dict(id=sku, name=p["name"], unit=unit, count=n, amount=n*unit)
-        if separator:
-            check(p["category"] == "stands" and code in DESIGNS, "DESIGN")
+        if p["category"] in COLLECTIONS:
+            default, title, _ = COLLECTIONS[p["category"]]
+            check(sku == default and separator and code in DESIGNS, "DESIGN")
             design = DESIGNS[code]
-            line.update(design_id=code, design_name=design["name"], design_category=design["group"])
+            line.update(product_category=p["category"], design_id=code,
+                        design_name=design["name"], design_category=design["group"])
             # Existing Admin, receipt and history views all render the saved line name.
-            line["name"] += " · #" + code + " " + design["name"]
+            line["name"] = title + " · #" + code + " " + design["name"]
+            if p["category"] == "keys":
+                line["shape"] = "rectangle"
+        else:
+            check(not separator, "DESIGN")
         lines.append(line)
     if website is not None:
         check(isinstance(website, dict) and isinstance(website.get("id"), str)
@@ -234,7 +256,7 @@ class ShopStore(Store):
         if action == "shop-previews":
             with self.transaction() as q:
                 self.session(q, sid)
-            return stand_previews(self.assets, b)
+            return product_previews(self.assets, b)
         if action not in ("shop-catalog", "shop-quote", "shop-orders", "shop-link"):
             return super().action(sid, action, b, ip)
         with self.transaction() as q:

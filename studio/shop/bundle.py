@@ -64,7 +64,9 @@ def render():
     config = json.loads((HERE / "catalog.json").read_text(encoding="utf8"))
     validate(config)
     config["plans"] = prices()
-    config["cover"] = image("cover")
+    # The two QR collections use session-gated mockups. Never embed the
+    # retired samples, their options or the old hero showing those models.
+    config["items"] = [p for p in config["items"] if p["category"] not in ("stands", "keys")]
     for p in config["items"]:
         p["image"] = image(p["id"])
     payload = json.dumps(config, separators=(",", ":"), sort_keys=True)

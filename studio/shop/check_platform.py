@@ -86,7 +86,8 @@ if __name__ == "__main__":
         assert 'base64' not in json.dumps(ticket)
         aid=ticket['approval_id']
         assert request('/approvals/'+aid+'/commit',dict(code=approve(aid)))['status']=='completed'
-        new=next(x for x in fixture.call('shop-catalog')['items'] if x['id']=='sample-stand')
+        new=next(x for x in manager.read(store,'products',{})['items'] if x['id']=='sample-stand')
+        assert all(x['id']!='sample-stand' for x in fixture.call('shop-catalog')['items'])
         assert [new['image'],*new['gallery']]==images and new['youtube']==['123456789AB']
         payload=request('/approvals',req)
         assert payload['status']=='pending' and request('/approvals',req)==payload

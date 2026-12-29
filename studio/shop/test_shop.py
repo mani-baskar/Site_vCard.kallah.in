@@ -18,8 +18,12 @@ class ShopTests(unittest.TestCase):
         self.assertTrue(result.endswith("</body>" + after))
         self.assertEqual(result.count('id="ks-data"'), 1)
         config = json.loads(result.split('id="ks-data">')[1].split('</script>')[0])
-        self.assertEqual([p['id'] for p in config['items']], [p['id'] for p in self.data['items']])
+        self.assertEqual([p['id'] for p in config['items']], ['pocket'])
         self.assertTrue(all(p['image'].startswith('data:image/webp;base64,') for p in config['items']))
+        self.assertNotIn('cover', config)
+        for old in ("Arch Stand","Onyx Stand","Violet Stand","Stand options","Stand model","Orbit Keychain","Coral Keychain"):
+            self.assertNotIn(old, result)
+        self.assertIn("#shop/keychains", result)
         self.assertEqual(config['plans'], json.loads(json.dumps(bundle.prices())))
         self.assertEqual(bundle.render().decode(), result)
 
@@ -32,7 +36,7 @@ class ShopTests(unittest.TestCase):
                     bundle.validate(self.data)
 
     def test_product_text_is_data(self):
-        self.data['items'][0]['name'] = '</script>@@BASE@@'
+        self.data['items'][3]['name'] = '</script>@@BASE@@'
         with patch.object(bundle.json, 'loads', return_value=self.data):
             result = bundle.render().decode()
         self.assertNotIn('</script>@@BASE@@', result)

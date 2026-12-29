@@ -166,7 +166,7 @@ class Operations(unittest.TestCase):
         self.assertEqual(manager.read(self.db,"stands",{})["counts"],{"stock":2})
 
     def test_catalogue(self):
-        product = self.call("shop-catalog")["items"][0]
+        product = manager.read(self.db,"products",{})["items"][0]
         values = {k: product[k] for k in ("name","category","price","finish","detail","active")}
         for bad in (True, -1, 0, 1.5, 1000001):
             with self.assertRaises(Denied):
@@ -176,38 +176,52 @@ class Operations(unittest.TestCase):
         art = base64.b64encode((co.HERE/"images/violet.webp").read_bytes()).decode()
         data = dict(values,name="New stand",price=347,image="data:image/webp;base64,"+art)
         self.change(self.request(manager.PRODUCT,"qr-new",data,op="create"))
-        self.assertEqual(self.call("shop-quote",items={"qr-new":2})["quote"]["goods"],69400)
+        with self.assertRaisesRegex(Denied,"CART"):
+            self.call("shop-quote",items={"qr-new:001":2})
+        # A new stand may be managed privately but cannot appear as a choice.
+        self.assertFalse(any(p["id"]=="qr-new" for p in self.call("shop-catalog")["items"]))
         self.change(self.request(manager.PRODUCT,"qr-new",dict(values,active=False),1))
-        self.assertEqual(len(self.call("shop-catalog")["items"]),6)
+        self.assertEqual(len(self.call("shop-catalog")["items"]),3)
         self.assertEqual(len(manager.read(self.db,"products",{})["items"]),7)
         with self.assertRaises(Denied):
             self.call("shop-quote",items={"qr-new":1})
+
+    def test_hiding_price_source_does_not_offer_another_model(self):
+        for sku,category in [("arch","stands"),("coral","keys")]:
+            fields=dict(name="Hidden",category=category,price=100,finish="Gloss",detail="Desk",active=False)
+            self.change(self.request(manager.PRODUCT,sku,fields))
+            self.assertFalse(any(p["category"]==category for p in self.call("shop-catalog")["items"]))
+            with self.assertRaisesRegex(Denied,"CART"):
+                self.call("shop-quote",items={sku+":027":1})
 
     def test_receipt_after_reprice(self):
         self.finish(self.begin())
         review=self.call("shop-quote",**co.MIX)
         fields=dict(name="Test",category="stands",price=125,finish="Gloss",detail="Desk",active=True)
-        request=self.request(manager.PRODUCT,"violet",fields)
+        request=self.request(manager.PRODUCT,"arch",fields)
         self.change(request)
         with self.assertRaisesRegex(Denied,"STALE_REVISION"):
             self.change(request)
         with self.assertRaisesRegex(Denied,"REVIEW"):
             self.begin(review=review["review"])
         self.assertEqual(self.call("shop-orders")["orders"][0]["quote"],review["quote"])
-        self.assertEqual(self.call("shop-quote",items={"violet":1})["quote"]["goods"],12500)
+        self.assertEqual(self.call("shop-quote",items={"arch:027":1})["quote"]["goods"],12500)
 
     def test_designs_survive_standalone_and_combined_checkout(self):
         for plan in (None, co.PLAN):
-            basket = dict(items={"arch:027":2,"arch:001":1,"coral":1}, website=plan)
+            basket = dict(items={"arch:027":2,"arch:001":1,"coral:027":1}, website=plan)
             tx = self.begin(basket)
             quote = tx["quote"]
             self.assertEqual(quote["goods"], 164600)
             self.assertEqual(quote["delivery"], 0)
             a,b,c = quote["items"]
             self.assertEqual([a["design_id"],b["design_id"]], ["001","027"])
-            self.assertEqual(b["name"], "Arch Stand · #027 Photographer")
+            self.assertEqual(b["name"], "QR Stand · #027 Photographer")
             self.assertEqual(b["count"], 2)
-            self.assertNotIn("design_id",c)
+            self.assertEqual(c["design_id"],"027")
+            self.assertEqual(c["name"],"QR Keychain · #027 Photographer")
+            self.assertEqual(c["shape"], "rectangle")
+            self.assertEqual([b["product_category"],c["product_category"]],["stands","keys"])
             rid = self.finish(tx)["receipt"]
             detail = manager.read(self.db,"detail",dict(receipt=rid))
             self.assertEqual(detail["quote"], quote)
@@ -350,7 +364,7 @@ class Operations(unittest.TestCase):
         self.assertNotIn("base64",json.dumps(payload["changes"]))
         self.change(payload)
         def get():
-            return next(x for x in self.call("shop-catalog")["items"] if x["id"]=="stand-set")
+            return next(x for x in manager.read(self.db,"products",{})["items"] if x["id"]=="stand-set")
         item=get()
         self.assertEqual(item["image"],a)
         self.assertEqual(item["gallery"],[b])
@@ -364,5 +378,5 @@ class Operations(unittest.TestCase):
         self.assertEqual((get()["image"],get()["gallery"],get()["youtube"]),(b,[],[]))
         self.change(self.request(manager.PRODUCT,"violet",dict(values,photos=[b,""])))
         self.change(self.request(manager.PRODUCT,"violet",dict(values,photos=["",b]),1))
-        seed=next(x for x in self.call("shop-catalog")["items"] if x["id"]=="violet")
+        seed=next(x for x in manager.read(self.db,"products",{})["items"] if x["id"]=="violet")
         self.assertEqual((seed["image"],seed["gallery"]),("",[b]))

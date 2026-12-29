@@ -77,17 +77,28 @@ To release a stand, enter a unique marketplace order-line reference, choose Mark
 
 Deploy checkout.py as vCard/shop/__init__.py alongside manager.py in the DEV overlay with the paired Platform Admin V05 API and Dev_v01 Shop UI. Requires the existing operations.sql tables and private batch CSVs. No new tables. Use the normal test commands above plus studio/shop/check_platform.py with the paired V05 source to test the signed approval flow. Run only against isolated fixtures.
 
-### QR stand designs
+### QR stands and keychains
 
-Open [QR stand designs](https://vcard.kallah.in/#shop/stands) after the usual DEV unlock. The Shop banner and each stand's **Choose design** button lead to the same view. Search by number or name, change category and compare Light and Dark. These switch the surroundings only. Select the model and finish in the detail dialog. Prices, active models, tax and delivery still come from the shop. Change design in Cart preserves the quantity.
+After the usual DEV unlock, open [QR stands](https://vcard.kallah.in/#shop/stands) or [QR keychains](https://vcard.kallah.in/#shop/keychains). Each collection offers the same 132 design numbers across 15 categories. Search by category, name or number, compare Light and Dark, then add the design to the cart. Lighting only changes the photo. The keychain previews show one rectangular 3 mm clear acrylic blank. Confirm its face dimensions, hole clearance and a scan proof before printing.
 
-Only the small composed product mockups belong on the server. Never publish the source HTML, print artwork, editor assets or the preview archive. To reproduce the private pack offline, outside the repository, run the following with a new output directory.
+The two collections each use one existing Admin product as a price and availability source. Use **arch** for stands and **coral** for keychains. Their old sample titles, finishes, photos and alternate models are omitted from the customer catalogue. Hidden price sources disable the respective collection. An extra Admin model cannot become a customer choice automatically. Card products retain their usual media and checkout flow. Historical receipts retain their original descriptions.
+
+Customer orders require a design on each stand or keychain. The server checks each SKU:DDD against the live product and the design list. It saves product_category, design_id, design_name, design_category and the display name for fulfilment. Keychains also record the rectangular shape. There are no new columns. The signed quote binds each selection. The 99-unit limit applies per product across designs. A stand and a keychain with the same design stay separate. Changing a design keeps the quantity. Stale orders containing unavailable items must be reviewed again.
+
+### Private preview packs
+
+Place these files next to the DEV assets directory, outside the web root, with mode 0600. Keep both ZIPs, the original HTML document, all print assets and editor exports out of Git. The authenticated shop-previews request serves up to 12 approved WebPs for one category and lighting at a time. The browser can capture any visible mockup. It never receives these archives or the original artwork.
+
+| Private archive | Files | Frame size | SHA-256 |
+| --- | --- | --- | --- |
+| Kallah-Stand-Previews-v1.zip | 264 | 306 × 382 | 9e763fdf966ce19ba0cc239cdd393b04f40302bf7cf2dadd227c4927fcb9ebfe |
+| Kallah-Keychain-Previews-v1.zip | 264 | 416 × 520 | eafe6b01507f6d613a111bc0d3ea572bcd294021dbfb51c3577bb9d3a197ac82 |
+
+Both packs contain 001L.webp to 132L.webp and their D equivalents. Keep numbers stable. Keep the keychain pack as a separate private master. To reproduce the stand pack only, run the following offline with a fresh output directory.
 
 ```sh
 python -B studio/shop/pack_previews.py /private/Kallah-QR-Studio-132.html /private/stand-output
 cmp /private/stand-output/designs.json studio/shop/designs.json
 ```
 
-Install Kallah-Stand-Previews-v1.zip privately next to the DEV assets directory, mode 0600. The verified v1 pack has 264 WebP frames at 306 × 382. Its SHA-256 is 9e763fdf966ce19ba0cc239cdd393b04f40302bf7cf2dadd227c4927fcb9ebfe. The overlay installs shop/designs.json and the order handler together with web/index.html. No database change. Keep the previous overlay when upgrading. Restore it as a set for rollback. Keep existing design numbers stable.
-
-An authenticated shop-previews request returns up to 12 approved mockups at one lighting setting. The preview watermark and disabled dragging discourage casual copying. Any displayed preview can be captured. The printable artwork is absent from the site. The cart retains only SKU, design number, quantity and website selection. Each SKU:DDD line validates an active stand and a known design. Old plain SKUs remain supported. Server-side quotes bind the selection to approval and save design_id, design_name, design_category and the display name for both buyer and Admin history. Different designs on the same stand remain separate lines.
+Install both verified packs before upgrading the DEV shop overlay. Back up the previous shop handler and web shell. Install shop/__init__.py and web/index.html together. Keep shop/designs.json in place. No database change, platform restart or other deployment environment is required.

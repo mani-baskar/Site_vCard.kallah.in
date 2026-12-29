@@ -15,8 +15,8 @@ spec.loader.exec_module(shop)
 
 ADDRESS = dict(name="Sample User", street="24 Example Street", city="Trichy", state="Tamil Nadu", pin="620001")
 PLAN = dict(id="t002", plan="business", years=3)
-MIX = dict(items={"violet":1, "coral":2}, website=PLAN)
-GOODS = dict(items={"arch":2})
+MIX = dict(items={"arch:027":1, "coral:001":2}, website=PLAN)
+GOODS = dict(items={"arch:001":2})
 WEB = dict(website=dict(id="t007", plan="individual", years=1))
 
 
@@ -62,8 +62,8 @@ class Checkout(unittest.TestCase):
         return reply
 
     def test_totals(self):
-        for data, subtotal, fee, tax in [(MIX,194700,5900,36108),(WEB,36500,0,6570),
-                                        (GOODS,99800,5900,19026),({"items":{"onyx":2}},119800,0,21564)]:
+        for data, subtotal, fee, tax in [(MIX,204700,5900,37908),(WEB,36500,0,6570),
+                                        (GOODS,99800,5900,19026),({"items":{"arch:027":2,"coral:002":1}},114700,0,20646)]:
             bill = self.call("shop-quote",**data)["quote"]
             self.assertEqual((bill["subtotal"],bill["delivery"],bill["tax"],bill["total"]),
                              (subtotal,fee,tax,subtotal+fee+tax))
@@ -79,6 +79,24 @@ class Checkout(unittest.TestCase):
             line, = self.call("shop-quote", items={"arch:"+d["id"]:1})["quote"]["items"]
             self.assertEqual((line["design_id"], line["design_name"]), (d["id"], d["name"]))
 
+            key, = self.call("shop-quote", items={"coral:"+d["id"]:1})["quote"]["items"]
+            self.assertEqual((key["product_category"], key["shape"], key["design_id"]),
+                             ("keys", "rectangle", d["id"]))
+            self.assertEqual(key["name"], "QR Keychain · #"+d["id"]+" "+d["name"])
+
+    def test_only_available_collections(self):
+        products = self.call("shop-catalog")["items"]
+        self.assertEqual({p["id"] for p in products}, {"arch", "coral", "pocket"})
+        for p in products:
+            if p["category"] != "cards":
+                self.assertEqual(set(p), {"id","name","category","price"})
+        for key in ("onyx:027","orbit:001","violet:001","orbit","onyx","violet"):
+            with self.assertRaisesRegex(Denied, "CART"):
+                self.call("shop-quote", items={key:1})
+        old = self.call("shop-quote", items={"arch:001":1})
+        with self.assertRaisesRegex(Denied,"REVIEW"):
+            self.begin(dict(items={"coral:001":1}), review=old["review"])
+
     def test_stand_preview_scope(self):
         from zipfile import ZipFile
         from base64 import b64decode
@@ -87,10 +105,18 @@ class Checkout(unittest.TestCase):
         with ZipFile(root / shop.PACK, "w") as z:
             z.writestr("027L.webp", b"light")
             z.writestr("027D.webp", b"dark")
+        with ZipFile(root / shop.KEY_PACK, "w") as z:
+            z.writestr("027L.webp", b"key light")
+            z.writestr("027D.webp", b"key dark")
         for light, expected in [("L",b"light"),("D",b"dark")]:
+            key = self.call("shop-previews", ids=["027"], light=light, category="keys")
+            self.assertEqual(b64decode(key["previews"]["027"].split(",")[1]), b"key "+expected)
             data = self.call("shop-previews", ids=["027"], light=light)
             self.assertEqual(list(data["previews"]), ["027"])
             self.assertEqual(b64decode(data["previews"]["027"].split(",")[1]), expected)
+        for invalid in ["artwork", "cards", "../keys", "shop", [], {}, None]:
+            with self.assertRaisesRegex(Denied, "DESIGN"):
+                self.call("shop-previews", ids=["027"], light="L", category=invalid)
         for ids, light in [([], "L"), ([27], "D"), (["027"], "asset"), (["../027"], "L"),
                            (["133"], "D"), (["027"]*2, "L"), ([f"{i:03}" for i in range(1,14)], "L")]:
             with self.assertRaisesRegex(Denied,"DESIGN"):
@@ -100,7 +126,7 @@ class Checkout(unittest.TestCase):
 
     def test_invalid_stand_choices(self):
         self.db.issuer = lambda *args:self.fail("Unexpected OTP")
-        for key in ("arch:000", "arch:1", "arch:001:D", "arch:", "coral:001", "pocket:012", "arch:999"):
+        for key in ("arch:000", "arch:1", "arch:001:D", "arch:", "coral:000", "pocket:012", "arch", "coral", "coral:027L", "arch:999"):
             with self.assertRaisesRegex(Denied,"DESIGN"):
                 self.call("shop-quote", items={key:1})
         with self.assertRaisesRegex(Denied,"CART"):
@@ -157,7 +183,7 @@ class Checkout(unittest.TestCase):
     def test_bad_input_never_issues_otp(self):
         self.db.issuer = lambda *args:self.fail("Unexpected OTP")
         for bad in [{},{"items":{"missing":1}},{"website":{}},{"website":dict(PLAN,years=2)}]+[
-                dict(items={"arch":n}) for n in (0,100,True,-1,"1",1.2)]:
+                dict(items={"arch:027":n}) for n in (0,100,True,-1,"1",1.2)]:
             with self.assertRaises(Denied):
                 self.call("shop-quote",**bad)
         with self.assertRaisesRegex(Denied,"PIN"):
