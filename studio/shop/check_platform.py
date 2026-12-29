@@ -139,5 +139,50 @@ if __name__ == "__main__":
             assert key not in str(rows)
         print('Stand scope, no-store, key audit, approved sale, OTP claim and retirement PASS')
         print('Admin auth, CSRF, duplicate, detail, signed approval, commit, replay, customer tracking and stale revision PASS')
+        from studio.shop.test_printing import setup,example,request as make_request
+        from vCard.shop import printing
+        setup(store)
+        url='/vcard-shop/print/'
+        request(url+'templates',client=app.test_client(),expect=401)
+        request(url+'templates',from_phone=True,expect=403)
+        request(url+'approval',{},header={**headers,'X-CSRF-Token':'invalid'},expect=403)
+        def print_change(kind,details):
+            body=make_request(kind,details)
+            a=request(url+'approval',body)
+            assert 'png' not in json.dumps(a) and 'url_box' not in json.dumps(a)
+            assert request(url+'approval',body)['approval_id']==a['approval_id']
+            aid=a['approval_id']
+            path='/approvals/'+aid+'/commit'
+            confirmation=dict(code=approve(aid))
+            result=request(path,confirmation)
+            assert result['status']=='completed'
+            if kind==printing.TEMPLATE:
+                request(path,confirmation,expect=409)
+            return result['target_id']
+        # Exercise the scoped upload override against the API's ordinary 2 MiB limit.
+        from PIL import Image
+        app.config.update(MAX_CONTENT_LENGTH=2*1024*1024)
+        sample=example()
+        png=printing.art.png(Image.frombytes("RGB",(1100,880),os.urandom(1100*880*3)))
+        sample["png"]=base64.b64encode(png).decode()
+        assert len(sample["png"])>app.config["MAX_CONTENT_LENGTH"]
+        request('/approvals',make_request(printing.TEMPLATE,sample),expect=413)
+        tpl=print_change(printing.TEMPLATE,sample)
+        assert request(url+'config?id='+tpl)['qr']['margin']==4
+        assert request(url+'symbol',dict(url=example()['url']))['matrix']
+        batch=print_change(printing.BATCH,dict(template_id=tpl,revision=1,mode='new',count=2,plan='individual',years=1))
+        assert request(url+'advance',dict(id=batch))['counts']['ready']==2
+        job=request(url+'batch?id='+batch)
+        assert job['items'][0]['inventory']=='stock'
+        request(url+'files/output/'+batch+'/1',client=app.test_client(),expect=401)
+        for kind,id_,prefix in [('base',tpl,b'\x89PNG'),('output',batch,b'\x89PNG'),('zip',batch,b'PK')]:
+            with web.get('/api/v1/admin'+url+'files/'+kind+'/'+id_+'/1',headers=headers,base_url=host) as result:
+                assert result.status_code==200 and result.get_data().startswith(prefix)
+                assert result.headers['Cache-Control']=='no-store' and 'attachment' in result.headers['Content-Disposition']
+        sale=print_change(printing.SALE,dict(batch_id=batch,seqs=[1],channel='dealer',dealer='Fixture',order_ref='W-1',gross=20000))
+        print_change(printing.PAYMENT,dict(batch_id=batch,sale_id=sale,amount=10000,previous=0))
+        assert request(url+'sale?id='+sale)['received']==10000
+        assert request(url+'history',dict(search='W-1'))['totals']['units']==1
+        print('Print template, batch, signed sale and payment, protected PNG and ZIP, replay PASS')
     tests()
     fixture.doCleanups()

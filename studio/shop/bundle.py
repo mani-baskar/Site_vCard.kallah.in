@@ -98,6 +98,8 @@ def overlay(dest):
         "shop/manager.py": (HERE / "manager.py").read_bytes(),
         "shop/orders.sql": (HERE / "orders.sql").read_bytes(),
     }
+    for name in ("printing.py","artwork.py","printing.sql","print-requirements.txt"):
+        content["shop/"+name]=(HERE/name).read_bytes()
     dest.mkdir()
     for filename, data in content.items():
         output = dest / filename

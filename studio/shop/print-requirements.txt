@@ -1,0 +1,4 @@
+# Private DEV Shop overlay, Python 3.10+ (install binary wheels for Pillow and ZXing).
+Pillow==12.3.0
+qrcode==8.3.1
+zxing-cpp==3.1.1

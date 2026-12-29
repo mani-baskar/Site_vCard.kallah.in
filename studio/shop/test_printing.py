@@ -1,0 +1,208 @@
+"""Isolated production workflow tests. No private art, live keys or customer data."""
+import base64
+from io import BytesIO
+import json
+from pathlib import Path
+from unittest import TestCase
+from unittest.mock import patch
+import uuid
+from zipfile import ZipFile
+from PIL import Image
+import zxingcpp
+
+from . import test_manager as ops
+from vCard.model import Denied
+from vCard.shop import printing as p, artwork as art
+
+def setup(store):
+    with store.transaction() as q:
+        for command in Path(p.__file__).with_name("printing.sql").read_text().split(";"):
+            if command.strip():
+                q.execute(command.split(" ENGINE=")[0])
+
+
+def example():
+    base=Image.new("RGBA",(700,560),"#fefdfa")
+    base.putpixel((0,0),(50,150,170,120))
+    return dict(name="Test · கல்லா",category="qr-code",design_id="027",url="https://example.org/a?x=1&b=2",
+                png=base64.b64encode(art.png(base)).decode(),
+                qr=dict(corners=[[.24,.18],[.71,.18],[.71,.7675],[.24,.7675]],margin=4,rotation=0,scale=1,
+                        foreground="#10233d",background="#ffffff",transparent=False))
+
+
+def request(kind,details,target=None,rev=0):
+    return dict(resource=kind,operation="update" if rev else "create",target_id=target or uuid.uuid4().hex,
+                expected_revision=rev,changes=details,idempotency_key=str(uuid.uuid4()))
+
+
+class Printing(TestCase):
+    new,call,begin,finish=ops.Operations.new,ops.Operations.call,ops.Operations.begin,ops.Operations.finish
+
+    def setUp(self):
+        ops.Operations.setUp(self)
+        setup(self.db)
+        home=patch.object(ops.manager,"HOME",Path(self.tmp.name))
+        home.start()
+        self.addCleanup(home.stop)
+        self.details=example()
+        self.tpl=self.save(p.TEMPLATE,self.details)
+
+    def save(self,*args):
+        change=p.prepare(self.db,request(*args))
+        self.assertNotIn("base64",json.dumps(change))
+        approval=str(uuid.uuid4())
+        result=p.execute(self.db,change,approval)
+        self.assertEqual(result,p.execute(self.db,change,approval))
+        return result["target_id"]
+
+    def job(self,**kw):
+        return self.save(p.BATCH,dict(template_id=self.tpl,revision=1,**kw))
+
+    def render(self,key):
+        while p.advance(self.db,key)["counts"].get("queued"):
+            pass
+        return p.view(self.db,"batch",dict(id=key))["items"]
+
+    def test_full_hundred(self):
+        key=self.job(mode="new",count=100,plan="business",years=1,print_cost=54000,print_paid=40000)
+        rows=self.render(key)
+        self.assertEqual(len({x['link_id'] for x in rows}),100)
+        stream,_=p.download(self.db,"zip",key,0)
+        with ZipFile(BytesIO(b"".join(stream))) as z:
+            self.assertEqual(len(z.namelist()),100)
+            for row in rows:
+                self.assertEqual(row['state'],'ready')
+                data=z.read(row["link_id"]+".png")
+                with Image.open(BytesIO(data)) as im:
+                    self.assertEqual(im.size,(700,560))
+                    self.assertEqual(im.getpixel((0,0)),(50,150,170,120))
+                    self.assertEqual(zxingcpp.read_barcode(im).text,row["url"])
+        code=rows[0]["link_id"]
+        self.assertTrue(ops.manager.read(self.db,"stand-key",{"code":code})["activation_key"])
+        sale=dict(batch_id=key,channel="dealer",dealer="Trichy",seqs=[1,2],order_ref="DL-1",gross=140000,received=100000)
+        self.save(p.SALE,sale)
+        history=p.view(self.db,"history",{"search":code})
+        self.assertEqual(history["totals"]["gross"],140000)
+        self.assertEqual(history["totals"]["print_paid"],40000)
+        self.assertEqual(ops.manager.read(self.db,"stand-detail",dict(code=code))["state"],"sold")
+        with self.assertRaises(Denied):
+            self.save(p.SALE,dict(sale,order_ref="DL-2"))
+        with self.assertRaises(Denied):
+            self.save(p.SALE,dict(sale,seqs=[3]))
+        self.assertEqual(p.view(self.db,"batch",dict(id=key))["items"][2]["inventory"],"stock")
+
+    def test_copy_edit_archive_old_revision(self):
+        key=self.job(mode="links",links=[self.details["url"]])
+        spec={k:v for k,v in self.details.items() if k!="png"}
+        spec.update(source=self.tpl,source_revision=1,category="keychain",name="Copy")
+        self.save(p.TEMPLATE,spec)
+        self.save(p.TEMPLATE,spec,self.tpl,1)
+        with self.assertRaises(Denied):
+            self.save(p.TEMPLATE,spec,self.tpl,1)
+        self.save(p.TEMPLATE,dict(delete=True),self.tpl,2)
+        self.assertEqual(len(p.view(self.db,"templates",{})["templates"]),1)
+        self.assertEqual(self.render(key)[0]["state"],"ready")
+        self.assertEqual(p.download(self.db,"output",key,1)[0],
+                         art.render(base64.b64decode(self.details["png"]),self.details["qr"],self.details["url"]))
+
+    def test_invalid(self):
+        for link in ("javascript:alert(1)","https://bad host","https://a:b@example.org","https://vcard.kallah.in/ABC-234"):
+            with self.assertRaises(Denied):
+                self.job(mode="links",links=[link])
+        for override in ({"corners":[[.1,.1]]*4},{"foreground":"#ffffff"},{"margin":-1},{"scale":False}):
+            with self.assertRaises(Denied):
+                self.save(p.TEMPLATE,dict(self.details,qr=dict(self.details["qr"],**override)))
+        with self.assertRaises(Denied):
+            art.load_png(b"fake.png")
+        with self.assertRaises(Denied):
+            p.asset("../config.json")
+
+    def test_perspective_transparent(self):
+        q=dict(self.details["qr"],transparent=True,rotation=9,corners=[[.28,.10],[.77,.21],[.67,.89],[.15,.72]])
+        k=self.save(p.TEMPLATE,dict(self.details,qr=q))
+        self.assertEqual(p.download(self.db,"base",k,0)[0],base64.b64decode(self.details["png"]))
+        self.assertEqual(p.view(self.db,"config",dict(id=k))["qr"]["corners"],q["corners"])
+
+    def test_inventory_and_stale_sale(self):
+        ops.Operations.batch(self)
+        key=self.job(mode="inventory",links=["ABC234","ABC-235"])
+        with self.assertRaises(Denied):
+            p.download(self.db,"zip",key,0)
+        self.render(key)
+        sale=request(p.SALE,dict(batch_id=key,channel="flipkart",order_ref="OD-123",gross=80000,seqs=[1,2]))
+        prepared=p.prepare(self.db,sale)
+        with self.db.transaction() as q:
+            q.execute("UPDATE vc_cards SET state='sold',sale_ref='Other' WHERE code='ABC235'")
+        with self.assertRaises(Denied):
+            p.execute(self.db,prepared,str(uuid.uuid4()))
+        self.assertEqual(ops.manager.read(self.db,"stand-detail",dict(code="ABC234"))["state"],"stock")
+
+    def test_linked_order(self):
+        receipt=self.finish(self.begin())["receipt"]
+        k=self.job(mode="shop",receipt=receipt,line_no=0)
+        self.assertEqual(self.render(k)[0]["inventory"],"claimed")
+        with self.assertRaises(Denied):
+            self.job(mode="shop",receipt=receipt,line_no=1)
+        req=dict(batch_id=k,seqs=[1],order_ref="ignored",channel="shop",gross=1)
+        sid=self.save(p.SALE,req)
+        sale=p.view(self.db,"sale",dict(id=sid))
+        self.assertEqual(sale["gross"],ops.manager.read(self.db,"detail",dict(receipt=receipt))["quote"]["items"][0]["amount"])
+        self.assertEqual(self.render(k)[0]["inventory"],"claimed")
+
+    def test_partial_payments_and_concurrent_approval(self):
+        key=self.job(mode="links",links=["https://example.com/service"],print_cost=9000,print_paid=4500)
+        self.render(key)
+        sid=self.save(p.SALE,dict(batch_id=key,seqs=[1],channel="amazon",order_ref="AMZ-42",gross=67500,received=30000))
+        printer=dict(batch_id=key,previous=4500,amount=3500,note="Receipt 2")
+        stale=p.prepare(self.db,request(p.PAYMENT,printer))
+        self.save(p.PAYMENT,printer)
+        with self.assertRaises(Denied):
+            p.execute(self.db,stale,str(uuid.uuid4()))
+        with self.assertRaises(Denied):
+            self.save(p.PAYMENT,dict(printer,previous=8000))
+        self.save(p.PAYMENT,dict(batch_id=key,sale_id=sid,previous=30000,amount=37500))
+        receipt=p.view(self.db,"sale",dict(id=sid))
+        self.assertEqual(receipt["received"],67500)
+        self.assertEqual(len(receipt["payments"]),1)
+        info=p.view(self.db,"batch",dict(id=key))["job"]
+        self.assertEqual(info["print_paid"],8000)
+        self.assertEqual(info["payments"][0]["note"],"Receipt 2")
+
+    def test_url_with_category_and_stock_transition(self):
+        ops.Operations.batch(self)
+        link=p.DOMAIN+"ABC-234?category=gold&sub=short"
+        key=self.job(mode="links",links=[link])
+        self.assertEqual(self.render(key)[0]["url"],link)
+        with self.db.transaction() as q:
+            q.execute("INSERT INTO vc_accounts VALUES('o1','p1',42)")
+            q.execute("UPDATE vc_cards SET state='claimed',owner_id='o1',key_mac=NULL WHERE code='ABC234'")
+        with self.assertRaises(Denied):
+            self.save(p.SALE,dict(batch_id=key,seqs=[1],channel="local",order_ref="POS-56",gross=1000))
+
+    def test_pasted_hundred_resume_and_scan_failure(self):
+        links=["https://example.org/products/"+str(i) for i in range(100)]
+        k=self.job(mode="links",links=links,job_ref="BILL-123")
+        with patch.object(p.time,"monotonic",side_effect=(0,10)):
+            counts=p.advance(self.db,k)["counts"]
+        self.assertEqual(counts,dict(ready=1,queued=99))
+        self.assertEqual(p.view(self.db,"history",dict(search="bill-123"))["jobs"][0]["batch_id"],k)
+        rows=self.render(k)
+        self.assertEqual([x["url"] for x in rows],links)
+        self.assertTrue(all(x["state"]=="ready" for x in rows))
+        fail=self.job(mode="links",links=["https://example.org/"+"x"*950])
+        self.assertEqual(self.render(fail)[0]["state"],"failed")
+        for kind in ("zip","output"):
+            with self.assertRaises(Denied):
+                p.download(self.db,kind,fail,1)
+
+    def test_high_resolution_lossless(self):
+        base=Image.new("RGBA",(2400,3600),(250,241,225,203))
+        base.info.update(dpi=(600,600),srgb=0,gamma=0.45455)
+        qr=dict(self.details["qr"],corners=[[.20,.30],[.80,.30],[.80,.70],[.20,.70]])
+        data=art.render(art.png(base),qr,self.details["url"])
+        with Image.open(BytesIO(data)) as final:
+            self.assertEqual(final.size,base.size)
+            self.assertAlmostEqual(final.info["dpi"][0],600,places=1)
+            self.assertEqual((final.info["gamma"],final.info["srgb"]),(0.45455,0))
+            for bounds in ((0,0,2400,1080),(0,1080,480,2520),(1920,1080,2400,2520),(0,2520,2400,3600)):
+                self.assertEqual(final.crop(bounds).tobytes(),base.crop(bounds).tobytes())
