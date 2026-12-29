@@ -3,6 +3,7 @@ import base64
 import binascii
 import csv
 import hashlib
+import io
 import json
 import os
 import re
@@ -79,7 +80,51 @@ def template(q, key, lock=False):
     return row
 
 
+def originals():
+    """Optional DEV pack, outside both web roots. Never use a customer preview."""
+    folder=manager.HOME/"print-originals-v1"
+    try:
+        items=json.loads((folder/"index.json").read_bytes())
+    except (OSError,ValueError):
+        return {}
+    if not isinstance(items,dict):
+        return {}
+    result={}
+    for key,item in items.items():
+        if not re.fullmatch(r"k?[0-9]{3}",key) or not isinstance(item,dict):
+            continue
+        if key[-3:] not in DESIGNS or item.get("name")!=DESIGNS[key[-3:]]["name"]:
+            continue
+        x,y,s=(item.get(a) for a in ("x","y","s"))
+        sha=item.get("sha256")
+        if (all(type(n) is int for n in (x,y,s)) and min(x,y)>=0 and s>0
+                and x+s<=1024 and y+s<=1536 and isinstance(sha,str) and re.fullmatch(r"[a-f0-9]{64}",sha)):
+            result[key]=dict(x=x,y=y,s=s,sha256=sha)
+    return result
+
+
+def shop_png(design,category,expected):
+    # Only these two product choices and registered numeric codes can select files.
+    check(isinstance(design,str) and design in DESIGNS and category in ("qr-code","keychain"),"PRINT_DESIGN")
+    records=originals()
+    key="k"+design if category=="keychain" and "k"+design in records else design
+    item=records.get(key)
+    check(item,"PRINT_UNAVAILABLE",404)
+    check(expected==item["sha256"],"STALE_REVISION",409)
+    try:
+        raw=(manager.HOME/"print-originals-v1"/(key+".webp")).read_bytes()
+        check(hashlib.sha256(raw).hexdigest()==expected,"PRINT_UNAVAILABLE",409)
+        with art.Image.open(io.BytesIO(raw),formats=["WEBP"]) as image:
+            check(image.size==(1024,1536) and not getattr(image,"is_animated",False),"PRINT_PNG")
+            return art.png(image.convert("RGBA"))
+    except (OSError,ValueError):
+        raise Denied("PRINT_UNAVAILABLE",404) from None
+
+
 def source_png(q, data):
+    if "original_sha256" in data:
+        check(not any(k in data for k in ("source","png","chunks")),"PRINT_PNG")
+        return shop_png(data.get("design_id"),data.get("category"),data["original_sha256"])
     if "png" in data:
         raw=data["png"]
         check(isinstance(raw,str) and len(raw) <= 28000000, "PRINT_PNG")
@@ -536,10 +581,12 @@ def view(store,action,args):
         return advance(store,identifier(key))
     with store.transaction() as q:
         if action=="templates":
+            pack=originals()
             return dict(templates=q.all("""SELECT template_id,category,name,design_id,revision,updated,
                         base_path,config_path,preview_path FROM vc_print_templates
                         WHERE archived=0 ORDER BY updated DESC,name"""),
-                        designs=[dict(id=x,name=y["name"]) for x,y in sorted(DESIGNS.items())])
+                        designs=[dict(id=x,name=y["name"],original=pack.get(x),keychain=pack.get("k"+x))
+                                 for x,y in sorted(DESIGNS.items())])
         if action=="config":
             row=template(q,key)
             return json.loads(asset(row["config_path"]).read_bytes())
@@ -633,6 +680,13 @@ def zip_chunks(files):
 
 
 def download(store,which,key,seq):
+    if which=="original":
+        check(seq in (0,1) and isinstance(key,str) and key in DESIGNS,"PRINT_DESIGN")
+        category=("qr-code","keychain")[seq]
+        pack=originals()
+        meta=(pack.get("k"+key) if seq else None) or pack.get(key)
+        check(meta,"PRINT_UNAVAILABLE",404)
+        return shop_png(key,category,meta["sha256"]),category+"-"+key+".png"
     with store.transaction() as q:
         if which in ("base","preview","thumbnail"):
             tpl=template(q,key)

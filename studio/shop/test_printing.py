@@ -1,5 +1,6 @@
 """Isolated production workflow tests. No private art, live keys or customer data."""
 import base64
+import hashlib
 from io import BytesIO
 import json
 from pathlib import Path
@@ -57,6 +58,42 @@ class Printing(TestCase):
 
     def job(self,**kw):
         return self.save(p.BATCH,dict(template_id=self.tpl,revision=1,**kw))
+
+    def test_shop_original_private_and_pinned(self):
+        folder=ops.manager.HOME/"print-originals-v1"
+        with self.assertRaises(Denied):
+            p.download(self.db,"original","001",0)
+        folder.mkdir()
+        index={}
+        for k,color in [("001","#fffefa"),("k001","#defedf")]:
+            b=BytesIO()
+            Image.new("RGBA",(1024,1536),color).save(b,format="WEBP",lossless=True)
+            payload=b.getvalue()
+            (folder/(k+".webp")).write_bytes(payload)
+            index[k]=dict(name=p.DESIGNS["001"]["name"],x=343,y=746,s=592,
+                          sha256=hashlib.sha256(payload).hexdigest())
+        (folder/"index.json").write_text(json.dumps(index))
+        design=next(r for r in p.view(self.db,"templates",{})["designs"] if r["id"]=="001")
+        original=design["original"]
+        self.assertEqual(original["x"],343)
+        data,_=p.download(self.db,"original","001",0)
+        self.assertEqual(art.load_png(data).size,(1024,1536))
+        self.assertNotEqual(p.download(self.db,"original","001",1)[0],data)
+        details=dict(self.details,design_id="001",original_sha256=original["sha256"])
+        details.pop("png")
+        template=self.save(p.TEMPLATE,details)
+        self.assertEqual(p.download(self.db,"base",template,0)[0],data)
+        for invalid in (dict(category="keychain"),dict(original_sha256="0"*64),
+                        dict(design_id="../001"),dict(png=""),dict(design_id="002")):
+            with self.assertRaises(Denied):
+                p.source_png(None,dict(details,**invalid))
+        for key,seq in (("001",2),("000",0),("../001",0),("k001",1)):
+            with self.assertRaises(Denied):
+                p.download(self.db,"original",key,seq)
+        (folder/"001.webp").write_bytes(b"corrupt")
+        with self.assertRaises(Denied):
+            p.download(self.db,"original","001",0)
+        self.assertEqual(p.download(self.db,"base",template,0)[0],data)
 
     def render(self,key):
         while p.advance(self.db,key)["counts"].get("queued"):
