@@ -79,6 +79,22 @@ class Printing(TestCase):
         data,_=p.download(self.db,"original","001",0)
         self.assertEqual(art.load_png(data).size,(1024,1536))
         self.assertNotEqual(p.download(self.db,"original","001",1)[0],data)
+        # The optional preview must never be used as the saved print base.
+        self.assertNotIn("preview_base",original)
+        self.assertEqual(p.download(self.db,"quick","001",0)[0],data)
+        previews=ops.manager.HOME/"print-previews-v1"
+        previews.mkdir()
+        fast=base64.b64decode(self.details["png"])
+        sha=original["sha256"]
+        manifest={sha:dict(base=hashlib.sha256(data).hexdigest(),digest=hashlib.sha256(fast).hexdigest())}
+        (previews/"index.json").write_text(json.dumps(manifest))
+        (previews/(sha+".png")).write_bytes(fast)
+        record=next(r for r in p.view(self.db,"templates",{})["designs"] if r["id"]=="001")
+        self.assertEqual(record["original"]["preview_base"],manifest[sha]["base"])
+        self.assertNotIn("preview_base",record["keychain"])
+        self.assertEqual(p.download(self.db,"quick","001",0)[0],fast)
+        self.assertNotEqual(p.download(self.db,"quick","001",1)[0],fast)
+        self.assertEqual(p.download(self.db,"original","001",0)[0],data)
         details=dict(self.details,design_id="001",original_sha256=original["sha256"])
         details.pop("png")
         template=self.save(p.TEMPLATE,details)
@@ -90,6 +106,12 @@ class Printing(TestCase):
         for key,seq in (("001",2),("000",0),("../001",0),("k001",1)):
             with self.assertRaises(Denied):
                 p.download(self.db,"original",key,seq)
+            with self.assertRaises(Denied):
+                p.download(self.db,"quick",key,seq)
+        (previews/(sha+".png")).write_bytes(b"wrong image")
+        self.assertEqual(p.download(self.db,"quick","001",0)[0],data)
+        (previews/"index.json").write_text("[]")
+        self.assertEqual(p.preview_index(),{})
         (folder/"001.webp").write_bytes(b"corrupt")
         with self.assertRaises(Denied):
             p.download(self.db,"original","001",0)

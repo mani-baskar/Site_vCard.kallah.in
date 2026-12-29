@@ -106,6 +106,19 @@ def design_identity(q, data, old=None, lock=False):
     return expected,manager.clean(data,"name",90)
 
 
+def preview_index():
+    """Optional private 640 x 960 proofs keyed by the original WebP digest."""
+    try:
+        items=json.loads((manager.HOME/"print-previews-v1"/"index.json").read_bytes())
+    except (OSError,ValueError):
+        return {}
+    if not isinstance(items,dict):
+        return {}
+    return {k:item for k,item in items.items() if isinstance(item,dict) and
+            all(isinstance(v,str) and re.fullmatch("[0-9a-f]{64}",v)
+                for v in (k,item.get("base"),item.get("digest")))}
+
+
 def originals():
     """Optional DEV pack, outside both web roots. Never use a customer preview."""
     folder=manager.HOME/"print-originals-v1"
@@ -615,6 +628,12 @@ def view(store,action,args):
     with store.transaction() as q:
         if action=="templates":
             pack=originals()
+            proofs=preview_index()
+            for original in pack.values():
+                record=proofs.get(original["sha256"])
+                if record:
+                    # A saved design can reuse this proof only for that exact base PNG.
+                    original["preview_base"]=record["base"]
             return dict(next_design_id=next_design(q),
                         templates=q.all("""SELECT template_id,category,name,design_id,revision,updated,
                         base_path,config_path,preview_path FROM vc_print_templates
@@ -714,12 +733,23 @@ def zip_chunks(files):
 
 
 def download(store,which,key,seq):
-    if which=="original":
+    if which in ("original","quick"):
         check(seq in (0,1) and isinstance(key,str) and key in DESIGNS,"PRINT_DESIGN")
         category=("qr-code","keychain")[seq]
         pack=originals()
         meta=(pack.get("k"+key) if seq else None) or pack.get(key)
         check(meta,"PRINT_UNAVAILABLE",404)
+        if which=="quick":
+            sha=meta["sha256"]
+            proof=preview_index().get(sha)
+            if proof:
+                try:
+                    data=(manager.HOME/"print-previews-v1"/(sha+".png")).read_bytes()
+                except OSError:
+                    data=None
+                if data and hashlib.sha256(data).hexdigest()==proof["digest"]:
+                    return data,"quick-"+key+".png"
+        # A stale or incomplete preview pack must never prevent editing.
         return shop_png(key,category,meta["sha256"]),category+"-"+key+".png"
     with store.transaction() as q:
         if which in ("base","preview","thumbnail"):
