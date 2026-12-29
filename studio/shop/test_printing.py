@@ -133,6 +133,7 @@ class Printing(TestCase):
         spec={k:v for k,v in self.details.items() if k!="png"}
         spec.update(source=self.tpl,source_revision=1,category="keychain",name="Copy")
         self.save(p.TEMPLATE,spec)
+        spec["category"]="qr-code"
         self.save(p.TEMPLATE,spec,self.tpl,1)
         with self.assertRaises(Denied):
             self.save(p.TEMPLATE,spec,self.tpl,1)
@@ -141,6 +142,44 @@ class Printing(TestCase):
         self.assertEqual(self.render(key)[0]["state"],"ready")
         self.assertEqual(p.download(self.db,"output",key,1)[0],
                          art.render(base64.b64decode(self.details["png"]),self.details["qr"],self.details["url"]))
+
+    def test_number_identity_and_signed_revision(self):
+        cfg=lambda:p.view(self.db,"config",dict(id=self.tpl))
+        self.assertEqual(cfg()["name"],p.DESIGNS["027"]["name"])
+        with self.assertRaises(Denied):
+            self.save(p.TEMPLATE,self.details)
+        for change in (dict(category="keychain"),dict(design_id="001")):
+            with self.assertRaises(Denied):
+                self.save(p.TEMPLATE,dict(self.details,**change),self.tpl,1)
+        revised=dict(self.details,name="Accidental rename",qr=dict(self.details["qr"],margin=6))
+        self.save(p.TEMPLATE,revised,self.tpl,1)
+        self.assertEqual((cfg()["revision"],cfg()["name"],cfg()["qr"]["margin"]),
+                         (2,p.DESIGNS["027"]["name"],6))
+        self.assertEqual(len(p.view(self.db,"templates",{})["templates"]),1)
+        self.save(p.TEMPLATE,dict(self.details,category="keychain"))
+        self.assertEqual(len(p.view(self.db,"templates",{})["templates"]),2)
+
+    def test_last_plus_one_archives_duplicates_and_stale_approval(self):
+        next_id=lambda:p.view(self.db,"templates",{})["next_design_id"]
+        first=f"{max(map(int,p.DESIGNS))+1:03d}"
+        self.assertEqual(next_id(),first)
+        spec=dict(self.details,design_id=first,name="Private original")
+        stale=p.prepare(self.db,request(p.TEMPLATE,dict(spec,category="keychain")))
+        key=self.save(p.TEMPLATE,spec)
+        with self.assertRaises(Denied):
+            p.execute(self.db,stale,str(uuid.uuid4()))
+        with self.assertRaises(Denied):
+            self.save(p.TEMPLATE,dict(spec,design_id="999"))
+        self.save(p.TEMPLATE,dict(spec,name="Renamed"),key,1)
+        cfg=p.view(self.db,"config",dict(id=key))
+        self.assertEqual((cfg["name"],cfg["design_id"]),("Private original",first))
+        copy=dict(spec,design_id="",category="keychain",source=key,source_revision=2,name="Copy")
+        del copy["png"]
+        dup=self.save(p.TEMPLATE,copy)
+        self.assertEqual(int(p.view(self.db,"config",dict(id=dup))["design_id"]),int(first)+1)
+        self.assertEqual(p.download(self.db,"base",key,0)[0],p.download(self.db,"base",dup,0)[0])
+        self.save(p.TEMPLATE,dict(delete=True),dup,1)
+        self.assertEqual(int(next_id()),int(first)+2)
 
     def test_invalid(self):
         for link in ("javascript:alert(1)","https://bad host","https://a:b@example.org","https://vcard.kallah.in/ABC-234"):
@@ -156,7 +195,7 @@ class Printing(TestCase):
 
     def test_perspective_transparent(self):
         q=dict(self.details["qr"],transparent=True,rotation=9,corners=[[.28,.10],[.77,.21],[.67,.89],[.15,.72]])
-        k=self.save(p.TEMPLATE,dict(self.details,qr=q))
+        k=self.save(p.TEMPLATE,dict(self.details,design_id="",qr=q))
         self.assertEqual(p.download(self.db,"base",k,0)[0],base64.b64decode(self.details["png"]))
         self.assertEqual(p.view(self.db,"config",dict(id=k))["qr"]["corners"],q["corners"])
 

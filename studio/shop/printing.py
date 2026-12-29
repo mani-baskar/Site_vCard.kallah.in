@@ -80,6 +80,32 @@ def template(q, key, lock=False):
     return row
 
 
+def next_design(q, lock=False):
+    """Both products share the catalogue sequence. Archived numbers stay used."""
+    row=q.one("SELECT design_id FROM vc_print_templates WHERE design_id<>'' ORDER BY design_id DESC LIMIT 1",
+              lock=lock)
+    last=max(max(map(int,DESIGNS),default=0),int(row["design_id"]) if row else 0)
+    return f"{last+1:03d}" if last<999 else None
+
+
+def design_identity(q, data, old=None, lock=False):
+    """Resolve the same identity before approval and at commit."""
+    design=text(data,"design_id",3)
+    category=data["category"]
+    if old:
+        check((design,category)==(old["design_id"],old["category"]),"STALE_REVISION",409)
+        return design,old["name"]
+    if design in DESIGNS:
+        check(not q.one("""SELECT template_id FROM vc_print_templates
+                        WHERE category=? AND design_id=? AND archived=0 LIMIT 1""",
+                        category,design,lock=lock),"STALE_REVISION",409)
+        return design,DESIGNS[design]["name"]
+    expected=next_design(q,lock)
+    check(expected,"PRINT_DESIGN",409)
+    check(not design or design==expected,"STALE_REVISION",409)
+    return expected,manager.clean(data,"name",90)
+
+
 def originals():
     """Optional DEV pack, outside both web roots. Never use a customer preview."""
     folder=manager.HOME/"print-originals-v1"
@@ -137,12 +163,10 @@ def source_png(q, data):
     return asset(src["base_path"]).read_bytes()
 
 
-def configuration(q, key, revision, data, folder):
+def configuration(q, key, revision, data, folder, old=None):
+    design,name=design_identity(q,data,old)
     base=source_png(q,data)
     width,height=art.load_png(base).size
-    name=manager.clean(data,"name",90)
-    design=text(data,"design_id",3)
-    check(not design or design in DESIGNS,"PRINT_DESIGN")
     qr=art.placement(data.get("qr"),width,height)
     url=art.website(data.get("url"))
     proof=art.render(base,qr,url)
@@ -355,7 +379,7 @@ def prepare(store, body):
                 category=text(data,"category",12)
                 check(category in ("qr-code","keychain"),"PRINT_CATEGORY")
                 folder=f"templates/{category}/{key}/r{rev+1}"
-                payload,base,proof=configuration(q,key,rev,data,folder)
+                payload,base,proof=configuration(q,key,rev,data,folder,old)
                 pending=asset("pending/"+ticket)
                 try:
                     write(pending/"base.png",base)
@@ -364,7 +388,7 @@ def prepare(store, body):
                 except BaseException:
                     discard_upload(pending)
                     raise
-                reason="Save "+category+" · "+payload["name"]
+                reason="Save "+category+" #"+payload["design_id"]+" · "+payload["name"]
         elif kind==BATCH:
             payload=batch_request(q,data)
             reason=f'{payload["count"]} × {payload["name"]} · {payload["mode"]}'
@@ -388,12 +412,15 @@ def prepare(store, body):
 
 
 def save_template(q,key,rev,p,ticket,approval,now):
+    current=None
     if rev:
-        check(template(q,key,True)["revision"]==rev,"STALE_REVISION",409)
+        current=template(q,key,True)
+        check(current["revision"]==rev,"STALE_REVISION",409)
     if p.get("delete"):
         q.execute("UPDATE vc_print_templates SET archived=1,revision=?,change_id=?,updated=? WHERE template_id=?",
                   rev+1,approval,now,key)
         return
+    check(design_identity(q,p,current,True)==(p["design_id"],p["name"]),"STALE_REVISION",409)
     folder=asset(p["base_path"]).parent
     pending=asset("pending/"+ticket)
     check(hashlib.sha256((pending/"base.png").read_bytes()).hexdigest()==p["base_sha256"] and
@@ -491,6 +518,12 @@ def execute(store,change,approval):
     table,field=TABLES[kind]
     ticket=identifier(change["changes"]["ticket"])
     with store.transaction() as q:
+        if kind==TEMPLATE and q.mysql:
+            # Serialize even the first insert, when the registry is empty. Each
+            # Store transaction closes its connection after commit or rollback,
+            # releasing this database-specific lock. SQLite uses BEGIN IMMEDIATE.
+            guard=q.one("SELECT GET_LOCK(CONCAT(DATABASE(),'.vc_print_templates'),5) AS acquired")
+            check(guard["acquired"]==1,"STALE_REVISION",409)
         prior=q.one(f"SELECT {field} FROM {table} WHERE change_id=?",approval,lock=True)
         if prior:
             check(prior[field]==key,"PRINT_CHANGED",409)
@@ -582,9 +615,10 @@ def view(store,action,args):
     with store.transaction() as q:
         if action=="templates":
             pack=originals()
-            return dict(templates=q.all("""SELECT template_id,category,name,design_id,revision,updated,
+            return dict(next_design_id=next_design(q),
+                        templates=q.all("""SELECT template_id,category,name,design_id,revision,updated,
                         base_path,config_path,preview_path FROM vc_print_templates
-                        WHERE archived=0 ORDER BY updated DESC,name"""),
+                        WHERE archived=0 ORDER BY updated DESC,revision DESC,template_id"""),
                         designs=[dict(id=x,name=y["name"],original=pack.get(x),keychain=pack.get("k"+x))
                                  for x,y in sorted(DESIGNS.items())])
         if action=="config":
