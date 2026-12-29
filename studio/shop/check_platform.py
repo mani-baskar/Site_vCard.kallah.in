@@ -43,6 +43,8 @@ if __name__ == "__main__":
         hd={'Authorization':'Bearer '+mobile['token'],'X-Kallah-Env':'dev'} if from_phone else header
         res=client.open('/api/v1/admin'+path,method='POST' if body is not None else 'GET',json=body,headers=hd,base_url=host)
         if res.status_code!=expect:raise AssertionError((path,res.status_code,res.json.get('error')))
+        if path.startswith('/vcard-shop/stand'):
+            assert res.headers.get('Cache-Control') == 'no-store'
         return res.json.get("data")
     def approve(id):
         ref='/approvals/'+id
@@ -97,6 +99,44 @@ if __name__ == "__main__":
         request(ref,dict(code=code),expect=409)
         assert 'QRT-1456' in json.dumps(fixture.call("shop-orders"))
         request('/approvals',{**req,"idempotency_key":c.uid()},expect=409)
+        fixture.batch()
+        listing, detail, reveal = ['/vcard-shop/'+s for s in ('stands','stand-detail','stand-key')]
+        lookup = dict(code='ABC-234')
+        for path in (listing, detail, reveal):
+            body = {} if path == listing else lookup
+            request(path, body, client=app.test_client(), expect=401)
+            request(path, body, from_phone=True, expect=403)
+            request(path, body, header={**headers,'X-CSRF-Token':'bad'}, expect=403)
+            request(path, body, header={**headers,'Origin':'https://example.invalid'}, expect=403)
+            request(path, expect=404)
+        assert request(listing,dict(search='abc234'))['counts']=={'stock':1}
+        key=request(reveal,lookup)['activation_key']
+        assert key not in json.dumps(request(detail,lookup))
+        sale=dict(resource=manager.STAND,operation='update',target_id='ABC-234',
+                  expected_revision=0,idempotency_key=c.uid(),changes={'sale_ref':'TEST-01'})
+        request('/approvals',sale,from_phone=True,expect=403)
+        ticket=request('/approvals',sale)
+        assert ticket==request('/approvals',sale) and key not in json.dumps(ticket)
+        aid=ticket['approval_id']
+        ref='/approvals/'+aid+'/commit'
+        request(ref,dict(code='123456'),expect=409)
+        assert request(detail,lookup)['state']=='stock'
+        code=approve(aid)
+        assert request(ref,dict(code=code))['status']=='completed'
+        request(ref,dict(code=code),expect=409)
+        assert request(detail,lookup)['state']=='sold'
+        assert request(reveal,lookup)['activation_key']==key
+        fixture.call('key',code='ABC234',key=key)
+        fixture.call('begin',purpose='claim')
+        fixture.call('verify',otp='4821')
+        claimed=request(detail,lookup)
+        assert claimed['state']=='claimed' and claimed['customer_mobile']=='9123456789'
+        request(reveal,lookup,expect=409)
+        with engine.connect() as db:
+            rows=db.execute(t.audit.select().where(t.audit.c.event=='vcard.stand.key')).mappings().all()
+            assert len(rows)==2 and all(x['target_id']=='ABC-234' for x in rows)
+            assert key not in str(rows)
+        print('Stand scope, no-store, key audit, approved sale, OTP claim and retirement PASS')
         print('Admin auth, CSRF, duplicate, detail, signed approval, commit, replay, customer tracking and stale revision PASS')
     tests()
     fixture.doCleanups()

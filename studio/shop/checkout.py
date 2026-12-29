@@ -152,10 +152,11 @@ class ShopStore(Store):
         op = json.loads(s["operation"] or "{}")
         result = self.verify_order(q, s, b)
         # The parent verifies the OTP and locks the matching owner before rotating
-        # the session. Only keep a contact for an account with a completed order.
+        # the session. Keep a verified contact for purchases and activated stands.
         owner = self.session(q, self.mac("session", result["_cookie"]))["owner_id"]
         if not q.one("SELECT owner_id FROM vc_order_contacts WHERE owner_id=?", owner):
-            if (op.get("shop") or op.get("quote") or
+            if (op.get("shop") or op.get("quote") or op.get("mode")=="claim" or
+                    q.one("SELECT code FROM vc_cards WHERE owner_id=? AND channel='stand' AND state='claimed' LIMIT 1", owner) or
                     q.one("SELECT receipt FROM vc_orders WHERE owner_id=? LIMIT 1", owner) or
                     q.one("SELECT receipt FROM vc_shop_orders WHERE owner_id=? LIMIT 1", owner)):
                 mobile = self.phone_box().decrypt(op["contact"].encode()).decode()

@@ -57,7 +57,7 @@ The customer shop reloads product data on entry. Checkout reads server prices ag
 
 Apply the new CREATE TABLE IF NOT EXISTS vc_order_contacts statement in operations.sql before upgrading a running DEV shop. An OTP-confirmed purchase stores one encrypted mobile per buyer in the order transaction. The authenticated admin queue gets only mobile_last4. The audited receipt detail returns customer_mobile for tap-to-call. Neither field is in customer order history. Do not log the decrypted number or copy a profile's editable contact into this record.
 
-For older orders the reader can use the same account's encrypted delivery mobile after verifying the account match. If no verified contact exists, the number stays unavailable until that owner next completes OTP sign-in. An account without orders does not get an order contact. Remove the associated contact before retiring a buyer account.
+For older orders the reader can use the same account's encrypted delivery mobile after verifying the account match. If no verified contact exists, the number stays unavailable until that owner next completes OTP sign-in. Verified activation of a prepaid stand also qualifies for this contact record. Remove the associated contact before retiring a buyer account.
 
 ### Find a buyer and edit product media
 
@@ -66,3 +66,13 @@ In Admin → Orders enter the full ten-digit Indian number, optionally prefixed 
 In Admin → Products select one to five photos. Set cover moves the selection to the first position. Add up to three YouTube links, including Shorts. Save with the existing phone confirmation. The new scoped product-approval route accepts a compressed gallery. Existing single-photo records and price-only edits remain compatible.
 
 The first photo remains in image. Additional ordered photos are in gallery. An empty source resolves to the corresponding original bundled SKU photo for a seed product. The editor fits WebP data into a combined 49,000-character budget. The signed approval contains photo digests in its visible summary. Only validated video IDs are retained in youtube. The storefront opens a YouTube player on selection and provides an external link for videos that disallow embedding. The shop stores no video files. No database migration is needed for these changes.
+
+### Printed QR inventory
+
+Open [Admin → Shop → QR Inventory](https://admin.kallah.in/dev/shop/#inventory). Search a visiting ID with or without a hyphen, its prefix or a scanned KALLAH URL. Filter by plan and status. Only channel=stand appears. Web orders remain in Orders.
+
+Select a row to open the audited detail. Show activation key reads one matching entry from the stored batch in the private operator directory and validates it against the database. The key is never included in the list, detail, approval, scan URL or audit. Only In stock and Sold qualify. The field clears on close, leaving the tab or after 30 seconds. A copied key stays on the system clipboard. Only share it privately with that buyer. If the batch is missing or mismatched restore its protected original. Never regenerate stock to resolve an export error.
+
+To release a stand, enter a unique marketplace order-line reference, choose Mark as sold and approve the signed change on the registered Admin phone. Enter the six-digit confirmation in the initiating browser. A stale or duplicate sale cannot take over a stand. Activation consumes the verifier and links one verified account. Its term begins at first publication. The detail shows the account ID and verified mobile where available. A published name is a separate profile field. A historical contact can populate at the next verified sign-in.
+
+Deploy checkout.py as vCard/shop/__init__.py alongside manager.py in the DEV overlay with the paired Platform Admin V05 API and Dev_v01 Shop UI. Requires the existing operations.sql tables and private batch CSVs. No new tables. Use the normal test commands above plus studio/shop/check_platform.py with the paired V05 source to test the signed approval flow. Run only against isolated fixtures.

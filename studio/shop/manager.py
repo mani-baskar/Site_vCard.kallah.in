@@ -1,12 +1,16 @@
 """Shop operations called only from the authenticated DEV Platform Admin API."""
 from hashlib import sha256
+import csv
+import hmac
 import json
+import os
 import re
+import stat
 from urllib.parse import urlsplit, parse_qs
 from cryptography.fernet import InvalidToken
 from . import CATALOG, RECEIPTS, FIELDS, ShopStore, as_order, inventory
-from .. import settings, mysql_connect
-from ..model import Denied, check, dump, photo, text
+from .. import HOME, settings, mysql_connect
+from ..model import ALPHABET, code_of, display, Denied, check, dump, photo, text
 
 PRODUCT = "vcard-products"
 SHIPMENT = "vcard-dispatch"
@@ -85,8 +89,152 @@ def listing(store, q, args):
     return dict(orders=orders, more=len(rows)>20, counts=counts)
 
 
-def read(store, view, args):
+# Only authenticated Platform Admin calls reach these functions. Printable keys
+# stay in the operator's private batch file. No inventory list reads those files.
+STAND = "vcard-stand-sale"
+STAND_STATES = ("stock", "sold", "claimed", "void")
+STAND_COLUMNS = "code,plan,years,batch,state,first_publish,expires,created"
+
+
+def visiting_id(raw):
+    code = code_of(raw.strip().replace(" ", "")) if isinstance(raw, str) else ""
+    check(code, "VISITING_ID")
+    return code
+
+
+def stand_list(q, args):
+    check(set(args) <= {"page", "status", "search", "plan"})
+    status = text(args, "status", 12) or "all"
+    plan = text(args, "plan", 12) or "all"
+    check(plan in ("all", "business", "individual"))
+    page = str(args.get("page", 0))
+    check(status in ("all", *STAND_STATES) and re.fullmatch(r"[0-9]{1,6}", page))
+    term = text(args, "search", 24).replace(" ", "")
+    base, values = " FROM vc_cards WHERE channel='stand'", []
+    if plan != "all":
+        base += " AND plan=?"
+        values.append(plan)
+    if term:
+        check(term.isascii(), "VISITING_ID")
+        term = term.upper()
+        check(re.fullmatch(f"[{ALPHABET}]{{1,2}}|[{ALPHABET}]{{3}}-?[{ALPHABET}]{{0,3}}", term),
+              "VISITING_ID")
+        code = term.replace("-", "")
+        base += " AND code=?" if len(code) == 6 else " AND code LIKE ?"
+        values.append(code if len(code) == 6 else code + "%")
+    counts = {r["state"]:r["total"] for r in q.all(
+        "SELECT state,COUNT(*) AS total"+base+" GROUP BY state", *values)}
+    if status != "all":
+        base += " AND state=?"
+        values.append(status)
+    rows = q.all("SELECT "+STAND_COLUMNS+base+" ORDER BY created DESC,code LIMIT 21 OFFSET ?",
+                 *values, int(page)*20)
+    return dict(counts=counts, more=len(rows)>20,
+                stands=[dict(r,code=display(r["code"])) for r in rows[:20]])
+
+
+def stand_row(q, code, lock=False):
+    row = q.one("SELECT "+STAND_COLUMNS+",sale_ref,owner_id,key_mac FROM vc_cards "
+                "WHERE channel='stand' AND code=?", code, lock=lock)
+    check(row, "STAND_MISSING", 404)
+    return row
+
+
+def stand_detail(store, q, row):
+    out = {k:row[k] for k in ("plan","years","batch","state","sale_ref","first_publish","expires","created")}
+    out.update(code=display(row["code"]), can_reveal=bool(row["state"] in ("stock","sold")
+               and not row["owner_id"] and row["key_mac"]))
+    if row["state"] == "claimed":
+        account = q.one("""SELECT a.owner_id,a.phone_lookup,b.mobile_box
+                           FROM vc_accounts a LEFT JOIN vc_order_contacts b ON a.owner_id=b.owner_id
+                           WHERE a.owner_id=?""", row["owner_id"])
+        check(account, "STAND_MISSING", 404)
+        # A profile can show somebody else's name. Use the verified account as
+        # identity and label the published display name separately.
+        snap = q.one("SELECT snapshot FROM vc_cards WHERE code=?", row["code"])["snapshot"]
+        name = json.loads(snap).get("name") if snap else None
+        out.update(account_id=account["owner_id"], customer_mobile=buyer(store,q,account),
+                   profile_name=name if isinstance(name,str) else None)
+    return out
+
+
+def stand_key(store, row):
+    code, batch = row["code"], row["batch"]
+    check(row["state"] in ("stock","sold") and not row["owner_id"] and row["key_mac"],
+          "KEY_RETIRED",409)
+    check(isinstance(batch,str) and re.fullmatch(r"[A-Za-z0-9_-]{1,40}",batch),"KEY_OFFLINE",409)
+    path = HOME / (batch + ".csv")
+    try:
+        # The filename is derived only from the stored batch, never the request.
+        check(stat.S_ISREG(path.lstat().st_mode), "KEY_OFFLINE", 409)
+        flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0)
+        with os.fdopen(os.open(path, flags), "r",
+                       encoding="utf-8-sig", newline="") as stream:
+            check(stat.S_ISREG(os.fstat(stream.fileno()).st_mode), "KEY_OFFLINE", 409)
+            for record in csv.DictReader(stream, strict=True):
+                if (record.get("batch") != batch or code_of(record.get("visiting_id")) != code
+                        or record.get("plan") != row["plan"] or record.get("years") != str(row["years"])):
+                    continue
+                key = (record.get("private_activation_key") or "").replace("-", "").strip().upper()
+                if (re.fullmatch(f"[{ALPHABET}]{{16}}",key)
+                        and hmac.compare_digest(row["key_mac"],store.mac("stand:"+code,key))):
+                    return dict(code=display(code), activation_key="-".join(key[i:i+4] for i in range(0,16,4)))
+    except (OSError, UnicodeError, csv.Error):
+        pass
+    raise Denied("KEY_OFFLINE",409)
+
+
+def sale_request(store, body):
+    check(set(body) <= {"resource","operation","target_id","changes","expected_revision","idempotency_key"})
+    code = visiting_id(body.get("target_id"))
+    changes = body.get("changes")
+    check(isinstance(changes,dict) and set(changes)=={"sale_ref"}
+          and body.get("operation")=="update" and type(body.get("expected_revision")) is int
+          and body["expected_revision"]==0)
+    ref = text(changes,"sale_ref",90)
+    check(re.fullmatch(r"[a-zA-Z0-9_./:-]{3,90}",ref),"ORDER_REFERENCE")
     with store.transaction() as q:
+        row = stand_row(q,code)
+        check(row["state"]=="stock" and not row["owner_id"] and not row["sale_ref"]
+              and row["key_mac"],"NOT_IN_STOCK",409)
+        check(not q.one("SELECT code FROM vc_cards WHERE sale_ref=?",ref),"DUPLICATE_SALE",409)
+        before = {k:row[k] for k in ("state","batch","plan","years")}
+    return dict(resource=STAND, target_id=code, operation="update", expected_revision=0,
+                reason="Mark stand "+display(code)+" sold · "+ref, before=before,
+                changes=dict(state="sold",sale_ref=ref))
+
+
+def sell_stand(store, change):
+    code = visiting_id(change["target_id"])
+    ref = change["changes"]["sale_ref"]
+    check(change["changes"].get("state")=="sold" and re.fullmatch(r"[a-zA-Z0-9_./:-]{3,90}",ref),
+          "ORDER_REFERENCE")
+    result = dict(target_id=code,revision=1)
+    with store.transaction() as q:
+        row = stand_row(q,code,True)
+        # A retry after the store committed must never reset a claimed card.
+        if row["sale_ref"]==ref and row["state"] in ("sold","claimed"):
+            return result
+        check(row["state"]=="stock" and not row["owner_id"] and row["key_mac"]
+              and change["before"]=={k:row[k] for k in ("state","batch","plan","years")},
+              "NOT_IN_STOCK",409)
+        check(not q.one("SELECT code FROM vc_cards WHERE sale_ref=?",ref),"DUPLICATE_SALE",409)
+        check(q.execute("""UPDATE vc_cards SET state='sold',sale_ref=? WHERE code=? AND
+                           channel='stand' AND state='stock' AND owner_id IS NULL AND sale_ref IS NULL""",
+                        ref,code)==1,"NOT_IN_STOCK",409)
+    return result
+
+
+def read(store, view, args):
+    if view == "stand-key":
+        store.throttle("admin-stand-reveal", 12, 300)
+    with store.transaction() as q:
+        if view == "stands":
+            return stand_list(q,args)
+        if view in ("stand-detail","stand-key"):
+            check(set(args)=={"code"})
+            row = stand_row(q,visiting_id(args["code"]),view=="stand-key")
+            return stand_key(store,row) if view=="stand-key" else stand_detail(store,q,row)
         if view == "products":
             return dict(items=inventory(q, True), categories=CATALOG["categories"])
         if view == "orders":
@@ -171,6 +319,8 @@ def photo_digests(images):
 
 def prepare(store, body):
     kind = body.get("resource")
+    if kind == STAND:
+        return sale_request(store,body)
     key = text(body, "target_id", 40)
     req = body.get("changes")
     check(isinstance(req, dict))
@@ -237,6 +387,8 @@ def execute(store, change, approval):
     Keep an approval ID on each row so a retried platform commit cannot apply twice.
     """
     kind, key = change["resource"], change["target_id"]
+    if kind == STAND:
+        return sell_stand(store, change)
     with store.transaction() as q:
         old, rev, last = current(q, kind, key, True)
         if last == approval:

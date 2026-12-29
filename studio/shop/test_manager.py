@@ -6,7 +6,10 @@ import sys
 import unittest
 import uuid
 from . import test_checkout as co
-from vCard.model import Denied
+from pathlib import Path
+from unittest.mock import patch
+from vCard.stock import reserve
+from vCard.model import Denied, ALPHABET
 
 # The overlay packages checkout.py as vCard.shop.
 sys.modules.setdefault("vCard.shop",co.shop)
@@ -26,6 +29,141 @@ class Operations(unittest.TestCase):
         one = manager.execute(self.db,payload,key)
         self.assertEqual(manager.execute(self.db,payload,key),one)
         return one["revision"]
+
+    def batch(self, extra=0):
+        root = Path(self.tmp.name)
+        codes = ["ABC-234", "ABC-235"]
+        # Use only symbols from the visiting ID alphabet.
+        codes += ["DEF2" + ALPHABET[i//32] + ALPHABET[i%32] for i in range(extra)]
+        reserve(self.db, "trial", "business", 3, len(codes), root/"trial.csv", codes)
+        home = patch.object(manager, "HOME", root)
+        home.start()
+        self.addCleanup(home.stop)
+        return root/"trial.csv"
+
+    def test_stand_search_and_web_separation(self):
+        self.batch(21)
+        purchased = self.finish(self.begin(co.WEB))["code"]
+        first = manager.read(self.db, "stands", {})
+        self.assertEqual(first["counts"], {"stock":23})
+        self.assertTrue(first["more"])
+        self.assertEqual(len(first["stands"]), 20)
+        last = manager.read(self.db, "stands", dict(page=1))
+        self.assertFalse(last["more"])
+        self.assertEqual(len(last["stands"]), 3)
+        for key in ("owner_id","key_mac","sale_ref","activation_key","mobile","draft"):
+            self.assertNotIn(key, json.dumps(first))
+        for term in ("abc-234","ABC234","abc 234"):
+            rows = manager.read(self.db,"stands",dict(search=term))["stands"]
+            self.assertEqual([r["code"] for r in rows], ["ABC-234"])
+        self.assertEqual(len(manager.read(self.db,"stands",dict(search="abc-"))["stands"]),2)
+        for term in ("%", "ABC-2_", "../x", "ABC-2345"):
+            with self.assertRaises(Denied):
+                manager.read(self.db,"stands",dict(search=term))
+        for view in ("stand-detail","stand-key"):
+            with self.assertRaisesRegex(Denied,"STAND_MISSING"):
+                manager.read(self.db,view,dict(code=purchased))
+        with self.assertRaisesRegex(Denied,"STAND_MISSING"):
+            self.request(manager.STAND,purchased,dict(sale_ref="TEST-3"))
+
+    def test_stand_plan_and_batch_integrity(self):
+        batch = self.batch()
+        reserve(self.db, "extra", "individual", 1, 1, batch.with_name("extra.csv"), ["ABC-236"])
+        result = manager.read(self.db,"stands",dict(plan="individual",search="abc"))
+        self.assertEqual([r["code"] for r in result["stands"]],["ABC-236"])
+        self.assertEqual(result["counts"],{"stock":1})
+        with self.assertRaises(Denied):
+            manager.read(self.db,"stands",dict(plan="invalid"))
+        with self.assertRaises(Denied):
+            manager.read(self.db,"stand-key",dict(code="ABC234",batch="extra"))
+        batch.write_text(batch.read_text().replace("business","individual"))
+        with self.assertRaisesRegex(Denied,"KEY_OFFLINE"):
+            manager.read(self.db,"stand-key",dict(code="ABC234"))
+
+    def test_stand_sale_activation_and_owner(self):
+        self.batch()
+        code = "ABC-234"
+        def detail():
+            return manager.read(self.db,"stand-detail",dict(code=code))
+        def reveal():
+            return manager.read(self.db,"stand-key",dict(code=code))["activation_key"]
+        self.assertTrue(detail()["can_reveal"])
+        self.assertNotIn("activation_key",detail())
+        key = reveal()
+        with self.assertRaises(Denied):
+            self.call("key",code=code,key=key)
+        order = self.request(manager.STAND,"abc234",dict(sale_ref="TEST-1"))
+        stale = self.request(manager.STAND,code,dict(sale_ref="TEST-2"))
+        self.assertNotIn(key,json.dumps(order))
+        self.assertEqual(detail()["state"],"stock")
+        self.change(order)
+        self.assertEqual(detail()["state"],"sold")
+        self.assertEqual(detail()["sale_ref"],"TEST-1")
+        self.assertTrue(reveal()==key)
+        with self.assertRaisesRegex(Denied,"NOT_IN_STOCK"):
+            self.change(stale)
+        with self.assertRaisesRegex(Denied,"DUPLICATE_SALE"):
+            self.request(manager.STAND,"ABC235",dict(sale_ref="TEST-1"))
+        self.call("key",code=code,key=key)
+        mobile = "9123456789"
+        self.call("begin",purpose="claim",mobile=mobile)
+        self.sid=self.db.mac("session", self.call("verify",otp="4821")["_cookie"])
+        self.change(order)
+        row = detail()
+        self.assertEqual((row["state"],row["customer_mobile"]),("claimed",mobile))
+        self.assertTrue(row["account_id"])
+        self.assertIsNone(row["profile_name"])
+        self.assertIsNone(row["first_publish"])
+        self.assertFalse(row["can_reveal"])
+        with self.assertRaisesRegex(Denied,"KEY_RETIRED"):
+            reveal()
+        self.call("save",code=code,revision=0,data=dict(name="Sample shop",theme="t001",phone="9987654321"))
+        self.assertIsNone(detail()["profile_name"])
+        self.call("publish",code=code,revision=1)
+        self.assertEqual(detail()["profile_name"],"Sample shop")
+        self.assertTrue(detail()["first_publish"])
+        with self.db.transaction() as q:
+            self.assertNotIn(mobile,q.one("SELECT mobile_box FROM vc_order_contacts")["mobile_box"])
+            q.execute("DELETE FROM vc_order_contacts")
+        self.assertIsNone(detail()["customer_mobile"])
+        self.assertEqual(detail()["account_id"],row["account_id"])
+        self.new()
+        self.call("begin",purpose="login",mobile=mobile)
+        self.sid=self.db.mac("session", self.call("verify",otp="4821")["_cookie"])
+        self.assertEqual(detail()["customer_mobile"],mobile)
+        self.assertNotIn(mobile,json.dumps(manager.read(self.db,"stands",dict(status="claimed"))))
+
+    def test_stand_bad_export_and_void(self):
+        batch = self.batch()
+        args = dict(code="ABC234")
+        for invalid in ("","a b","<tag>","A"*91):
+            with self.assertRaises(Denied):
+                self.request(manager.STAND,"ABC234",dict(sale_ref=invalid))
+        contents = batch.read_text()
+        batch.write_text(contents.replace("ABC-234","other").replace("ABC-235","ABC-234")
+                         .replace("other","ABC-235"))
+        for code in ("ABC234","ABC235"):
+            with self.assertRaisesRegex(Denied,"KEY_OFFLINE"):
+                manager.read(self.db,"stand-key",dict(code=code))
+        batch.unlink()
+        with self.assertRaisesRegex(Denied,"KEY_OFFLINE"):
+            manager.read(self.db,"stand-key",args)
+        with self.db.transaction() as q:
+            q.execute("UPDATE vc_cards SET state='void' WHERE code='ABC234'")
+        with self.assertRaisesRegex(Denied,"KEY_RETIRED"):
+            manager.read(self.db,"stand-key",args)
+        with self.assertRaisesRegex(Denied,"NOT_IN_STOCK"):
+            self.request(manager.STAND,"ABC234",dict(sale_ref="TEST-1"))
+        self.assertFalse(manager.read(self.db,"stand-detail",args)["can_reveal"])
+        self.assertEqual(manager.read(self.db,"stands",dict(status="void"))["stands"][0]["code"],"ABC-234")
+
+    def test_stand_reveal_budget(self):
+        self.batch()
+        for _ in range(12):
+            manager.read(self.db,"stand-key",dict(code="ABC234"))
+        with self.assertRaisesRegex(Denied,"WAIT"):
+            manager.read(self.db,"stand-key",dict(code="ABC234"))
+        self.assertEqual(manager.read(self.db,"stands",{})["counts"],{"stock":2})
 
     def test_catalogue(self):
         product = self.call("shop-catalog")["items"][0]
