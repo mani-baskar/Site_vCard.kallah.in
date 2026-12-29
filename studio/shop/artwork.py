@@ -3,7 +3,15 @@ import io
 import math
 import re
 import struct
+import sys
+from pathlib import Path
 from urllib.parse import urlsplit
+
+# The shared host runs multiple environments in one Python installation.
+# Only the private DEV overlay can opt into its own pinned wheels.
+_dependencies = Path.home() / "private/kallah-vcard-dev/print-python-v1"
+if _dependencies.is_dir() and str(_dependencies) not in sys.path:
+    sys.path.insert(0, str(_dependencies))
 
 import qrcode
 import zxingcpp

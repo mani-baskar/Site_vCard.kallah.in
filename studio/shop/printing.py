@@ -498,7 +498,37 @@ def advance(store,key):
     return dict(counts=counts)
 
 
+def upload_part(store,action,data):
+    # Session-bound tickets reside only in the private DEV store. No URL or file name from the browser.
+    owner=store.mac("print-upload",data["session"])
+    with store.transaction() as q:
+        if action=="chunk":
+            block=data.get("block")
+            check(isinstance(block,str) and 0<len(block)<=1600000 and block.isascii(),"PRINT_PNG")
+            try:
+                base64.b64decode(block,validate=True)
+            except (ValueError,binascii.Error):
+                raise Denied("PRINT_PNG") from None
+            cleanup(store,q)
+            ticket=secrets.token_hex(16)
+            q.execute("INSERT INTO vc_print_pending(ticket,deadline,request_box) VALUES(?,?,?)",
+                      ticket,store.now()+600,private(store,dict(owner=owner,block=block)))
+            return dict(ticket=ticket)
+        keys=data.get("chunks")
+        check(isinstance(keys,list) and 1<=len(keys)<=18 and len({identifier(k) for k in keys})==len(keys),"PRINT_PNG")
+        blocks=[]
+        for ticket in keys:
+            row=q.one("SELECT request_box FROM vc_print_pending WHERE ticket=? AND deadline>=?",ticket,store.now())
+            check(row,"PRINT_CHANGED",409)
+            entry=unpack(store,row["request_box"])
+            check(entry.get("owner")==owner,"PRINT_CHANGED",409)
+            blocks.append(entry["block"])
+        return "".join(blocks)
+
+
 def view(store,action,args):
+    if action in ("chunk","assemble"):
+        return upload_part(store,action,args)
     key=args.get("id")
     if action=="symbol":
         return dict(matrix=art.symbol(args.get("url")))
@@ -522,6 +552,8 @@ def view(store,action,args):
                         WHERE i.batch_id=? ORDER BY i.seq""",key)
             for item in items:
                 item["url"]=unpack(store,item.pop("url_box"))
+                if item["state"]=="ready":
+                    item["size"]=asset(item["output_path"]).stat().st_size
             if job["receipt"]:
                 _,line=lookup_line(q,job["receipt"],job["line_no"])
                 job["line_amount"]=line["amount"]

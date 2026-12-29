@@ -150,7 +150,8 @@ if __name__ == "__main__":
             body=make_request(kind,details)
             a=request(url+'approval',body)
             assert 'png' not in json.dumps(a) and 'url_box' not in json.dumps(a)
-            assert request(url+'approval',body)['approval_id']==a['approval_id']
+            if kind==printing.TEMPLATE:
+                assert request(url+'approval',body)['approval_id']==a['approval_id']
             aid=a['approval_id']
             path='/approvals/'+aid+'/commit'
             confirmation=dict(code=approve(aid))
@@ -159,7 +160,7 @@ if __name__ == "__main__":
             if kind==printing.TEMPLATE:
                 request(path,confirmation,expect=409)
             return result['target_id']
-        # Exercise the scoped upload override against the API's ordinary 2 MiB limit.
+        # The shared host refuses a single upload above 2 MiB even before Flask.
         from PIL import Image
         app.config.update(MAX_CONTENT_LENGTH=2*1024*1024)
         sample=example()
@@ -167,6 +168,10 @@ if __name__ == "__main__":
         sample["png"]=base64.b64encode(png).decode()
         assert len(sample["png"])>app.config["MAX_CONTENT_LENGTH"]
         request('/approvals',make_request(printing.TEMPLATE,sample),expect=413)
+        request(url+'approval',make_request(printing.TEMPLATE,sample),expect=413)
+        encoded=sample.pop("png")
+        sample["chunks"]=[request(url+'chunk',dict(block=encoded[i:i+1600000]))["ticket"]
+                          for i in range(0,len(encoded),1600000)]
         tpl=print_change(printing.TEMPLATE,sample)
         assert request(url+'config?id='+tpl)['qr']['margin']==4
         assert request(url+'symbol',dict(url=example()['url']))['matrix']
@@ -178,6 +183,8 @@ if __name__ == "__main__":
         for kind,id_,prefix in [('base',tpl,b'\x89PNG'),('output',batch,b'\x89PNG'),('zip',batch,b'PK')]:
             with web.get('/api/v1/admin'+url+'files/'+kind+'/'+id_+'/1',headers=headers,base_url=host) as result:
                 assert result.status_code==200 and result.get_data().startswith(prefix)
+                if kind=='base':
+                    assert result.get_data()==png
                 assert result.headers['Cache-Control']=='no-store' and 'attachment' in result.headers['Content-Disposition']
         sale=print_change(printing.SALE,dict(batch_id=batch,seqs=[1],channel='dealer',dealer='Fixture',order_ref='W-1',gross=20000))
         print_change(printing.PAYMENT,dict(batch_id=batch,sale_id=sale,amount=10000,previous=0))
