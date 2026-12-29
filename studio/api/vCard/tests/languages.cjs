@@ -61,3 +61,60 @@ const [,search,list]=p.open();
 search.value='हिंदी';search.input();search.keydown({key:'Enter',preventDefault(){}});
 assert.equal(p.reload().current(),'hi');
 assert.equal(p.tr('Name not in the dictionary'),'Name not in the dictionary');
+
+// Execute the exact translation step from every compiled visitor card when supplied.
+const nameSource=fs.readFileSync(path.join(__dirname,'../web/names.js'),'utf8');
+const display=new Function(nameSource+'\nreturn cardNameForScript')();
+for(const {code} of languages){
+  const converted=display('Dr. Nila Raman',code);
+  assert.ok(converted&&!converted.includes('undefined'));
+  if(code!=='en')assert.notEqual(converted,'Dr. Nila Raman');
+  assert.equal(display('டாக்டர் நிலா ராமன்',code),converted);
+}
+assert.equal(display('Dr. Nila Raman','as'),'ডাঃ নিলা ৰামন');
+assert.equal(display('Vaan Clinic','as'),'ৱান ক্লিনিক');
+assert.equal(display('Dr. Nila Raman','ta'),'டாக்டர் நிலா ராமன்');
+assert.equal(display('Vaan Clinic','ta'),'வான் கிளினிக்');
+assert.equal(display('S. Ravi & Kavitha','ta'),'S. ரவி & கவிதா');
+assert.equal(display('S. Ravi','hi'),'S. रवि');
+assert.equal(display('A. DnA · MBBS 24/7','ta'),'A. DnA · MBBS 24/7');
+assert.equal(display('https://example.org Ravi@test.example','hi'),'https://example.org Ravi@test.example');
+assert.equal(display('Müller','hi'),'Müller');
+assert.equal(display('Pavani','gu'),'પવની');
+assert.equal(display('A. Kavin','xx'),'A. Kavin');
+
+if(process.env.VCARD_ASSETS){
+  for(let i=1;i<=21;i++){
+    const file='t'+String(i).padStart(3,'0');
+    const asset=suffix=>fs.readFileSync(path.join(process.env.VCARD_ASSETS,file+suffix),'utf8');
+    const html=asset('.html'), record=JSON.parse(asset('.json'));
+    const body=html.slice(html.indexOf('const locales='),html.indexOf('function show(title,'));
+    assert.ok(body.includes('function translate(){'));
+    const bind=new Function('source','document','location','localStorage',body+
+      '\nreturn code=>{lang=code;translate();return {displayIdentity,common,role}}');
+    const setup=data=>bind(data,{documentElement:{}},{search:''},{getItem:()=>null});
+    const read=setup(record),snapshot=JSON.stringify(record);
+    for(const {code} of languages){
+      const view=read(code);
+      const specified=record.translations.find(x=>x.locale===code&&x.path==='/common/name');
+      assert.equal(view.displayIdentity.name,specified?specified.text:display(record.common.name,code));
+      assert.equal(view.common.name,specified?specified.text:record.common.name);
+      assert.equal(view.common.phone,record.common.phone);
+    }
+    assert.equal(JSON.stringify(record),snapshot);
+    const edited=JSON.parse(snapshot);
+    edited.translations=[];
+    edited.common.name='Ravi Kumar';
+    const refresh=setup(edited);
+    assert.equal(refresh('ta').displayIdentity.name,'ரவி குமார்');
+    assert.equal(refresh('hi').displayIdentity.name,'रवि कुमार');
+    assert.equal(refresh('en').displayIdentity.name,'Ravi Kumar');
+    edited.common.name='Nila Raman';
+    assert.equal(refresh('as').displayIdentity.name,'নিলা ৰামন');
+    edited.translations=[{locale:'as',path:'/common/name',text:'Preferred spelling'}];
+    assert.equal(refresh('as').displayIdentity.name,'Preferred spelling');
+    assert.ok(html.includes("el('h1','',displayIdentity.name,'name')"));
+    assert.ok(html.includes("el('h2','',displayIdentity.name,'heading')"));
+    assert.ok(html.includes("'FN:'+escape(common.name)"));
+  }
+}

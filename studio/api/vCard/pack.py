@@ -6,6 +6,30 @@ import sys
 from pathlib import Path
 
 
+def localize_names(s, web):
+    """Only change displayed identity. Contacts and outbound messages retain their own spellings."""
+    js = (web / 'names.js').read_text(encoding='utf-8')
+    css = """html:not(:lang(en)) #card .wide-cover h1{letter-spacing:normal;line-height:1.35;overflow-wrap:anywhere}
+html:not(:lang(en)) #card :is(.company,.details h2,.practice>strong){letter-spacing:normal;line-height:1.45;overflow-wrap:anywhere}"""
+    changes = {
+        '</head>': '<style>' + css + '</style></head>',
+        'function translate(){': js + '\nfunction translate(){',
+        'document.title=common.meta_title||[common.name,role.title]':
+            'displayIdentity=namesForCard(source,common,role,lang);\n  document.title=common.meta_title||[displayIdentity.name,role.title]',
+        "el('h1','',common.name,'name')": "el('h1','',displayIdentity.name,'name')",
+        "art.split&&common.name.includes(' ')": "art.split&&displayIdentity.name.includes(' ')",
+        "const words=common.name.split(' ')": "const words=displayIdentity.name.split(' ')",
+        "el('div','company',role.company)": "el('div','company',displayIdentity.company)",
+        "el('h2','',common.name,'heading')": "el('h2','',displayIdentity.name,'heading')",
+        "el('strong','',role.company)": "el('strong','',displayIdentity.company)",
+    }
+    for original, replacement in changes.items():
+        if s.count(original) != 1:
+            raise ValueError(f'Unexpected display name hook {original!r}')
+        s = s.replace(original, replacement)
+    return s
+
+
 def localize(s, web):
     """Compile the shared visitor controls once per design, with no runtime translation calls."""
     rows = json.loads((web / 'languages.json').read_text(encoding='utf-8'))
@@ -188,7 +212,7 @@ const pendingClips=new Map()""")
   if(parent!==window&&location.pathname.includes('/draft/'))parent.postMessage('vcard:ready',location.origin);""")
         assert 'vcard:ready' in s and 'decorateHeader(h,back,intro)' in s
         assert 'const requestPlan=null' in s and '@@RECORD@@' in s and 'metaPath(' in s
-        (out/(t+'.html')).write_text(localize(s, web))
+        (out/(t+'.html')).write_text(localize_names(localize(s, web), web))
 
 
 if __name__=='__main__':

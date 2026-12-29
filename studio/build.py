@@ -7,7 +7,7 @@ import shutil
 import tempfile
 
 HERE = Path(__file__).resolve().parent
-PACK_SHA256 = "b5e01f3731a8646f1d04dc45a594b392262143f2059df0f32a1057a0735398ef"
+PACK_SHA256 = "be27ae4e2b795edba6bf5cda5035b24930433c18ed115b08d0884d0904f31cca"
 RUNTIME = (
     "app/__init__.py", "vCard/__init__.py", "vCard/metadata.py", "vCard/model.py", "vCard/appearance.py", "vCard/web/posts.js",
     "vCard/starter.py", "vCard/stock.py", "vCard/store.py", "vCard/web/gate.html",
