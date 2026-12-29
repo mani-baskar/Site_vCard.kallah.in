@@ -4,6 +4,11 @@
   if (launch.screen !== 'home') return;
   const {categories, items, plans, cover, delivery} = JSON.parse($('#ks-data').textContent);
   const defaults = new Map(items.map(p=>[p.id,p.image]));
+  const designs = new Map(), shots = new Map();
+  const standProducts = () => items.filter(p=>p.category==='stands');
+  const shopHash = () => ['#shop','#shop/stands'].includes(location.hash);
+  let lighting='L', category='', query='', page=0, model='', selected='', editing='';
+  const pageSize = 12;
   let catalogRequest = 0, catalogReady = false;
   async function refreshCatalog() {
     const seq = ++catalogRequest;
@@ -16,7 +21,11 @@
         youtube:(p.youtube||[]).filter(id=>/^[A-Za-z0-9_-]{11}$/.test(id))
       }));
       if (next.some(p=>!p.image)) throw Error('CATALOG');
+      designs.clear();
+      for (const d of data.designs || []) if (/^[0-9]{3}$/.test(d.id)) designs.set(d.id,d);
       items.splice(0,items.length,...next);
+      const stands=standProducts();
+      if (!stands.some(p=>p.id===model)) model=(stands.find(p=>p.id==='arch')||stands[0])?.id || '';
       catalogReady=true;
       if (!ready) {restore(); ready=true}
       let removed=false;
@@ -30,7 +39,20 @@
       $('#ks-grid').innerHTML='<p role="alert">Products are unavailable. <button class="ks-text" data-ks="retry">Try again</button></p>';
     }
   }
-  const find = id => items.find(p => p.id === id);
+  function find(key) {
+    const [sku,code,...rest]=key.split(':');
+    const p=items.find(p=>p.id===sku);
+    if (code===undefined) return p;
+    const design=designs.get(code);
+    if (p?.category==='stands' && design && !rest.length)
+      return {...p,id:key,design,name:p.name+' · #'+code+' '+design.name};
+  }
+  function modelCount(id) {
+    const sku=id.split(':')[0];
+    let n=0;
+    for (const [key,count] of list) if (key.split(':')[0]===sku) n+=count;
+    return n;
+  }
   const storageKey = 'kallah-shop-v1';
   const bag = '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 7h16l1 14H3L4 7ZM8 10V6a4 4 0 0 1 8 0v4"/></svg>';
   const price = n => money(n * 100);
@@ -54,9 +76,8 @@
     try {
       const data = JSON.parse(sessionStorage.getItem(storageKey));
       if (!data) return;
-      for (const p of items) {
-        const n = data.items?.[p.id];
-        if (Number.isInteger(n) && n > 0 && n <= 99) list.set(p.id,n);
+      for (const [key,n] of Object.entries(data.items||{})) {
+        if (Number.isInteger(n) && n > 0 && find(key) && modelCount(key)+n<=99) list.set(key,n);
       }
       const w = data.website;
       if (w && [1,3].includes(w.years) && ['business','individual'].includes(w.plan) && theme(w.id))
@@ -81,15 +102,173 @@
       $('#ks-status').textContent = count+' '+(count === 1 ? 'item' : 'items')+' in cart';
     }
   }
-  function stepper(p) {
+  function stepper(p, inCart=false) {
+    if (!inCart && p.category==='stands' && !p.design && designs.size)
+      return `<button class="ks-add" data-ks="choose" data-id="${p.id}">Choose design ${icon('next')}</button>`;
     const n = list.get(p.id) || 0;
     if (!n) return `<button class="ks-add" data-ks="plus" data-id="${p.id}" aria-label="Add ${esc(p.name)} to cart">${icon('plus')} Add to cart</button>`;
     return `<div class="ks-step">
       <button aria-label="Decrease ${esc(p.name)}" data-ks="minus" data-id="${p.id}">−</button>
       <strong>${n}</strong>
-      <button aria-label="Increase ${esc(p.name)}" data-ks="plus" data-id="${p.id}" ${n>=99?'disabled':''}>+</button>
+      <button aria-label="Increase ${esc(p.name)}" data-ks="plus" data-id="${p.id}" ${modelCount(p.id)>=99?'disabled':''}>+</button>
     </div>`;
   }
+  // Keep the original files off the web tier. This cache only holds small,
+  // flattened product photos for the pages visited in this tab.
+  function thumbnail(d) {
+    return `<span class="ks-shot" data-shot="${d.id}" data-light="${lighting}">
+      <img width="306" height="382" alt="${esc(d.name)} stand in ${lighting==='L'?'light':'dark'} surroundings"
+        draggable="false" hidden></span>`;
+  }
+  const loading = new Map();
+  async function loadPhotos(root) {
+    const nodes=[...root.querySelectorAll('[data-shot]')];
+    const light=lighting;
+    const pending=[...new Set(nodes.filter(el=>el.dataset.light===light).map(el=>el.dataset.shot))];
+    const paint=()=>{
+      for (const node of nodes) {
+        if (!node.isConnected || node.dataset.light!==light) continue;
+        const photo=shots.get(light+node.dataset.shot);
+        if (!photo) continue;
+        const img=node.querySelector('img');
+        if (img.hidden) {img.src=photo;img.hidden=false}
+      }
+    };
+    paint();
+    const error=root.querySelector('[data-photo-error]');
+    if (error) error.hidden=true;
+    try {
+      while (pending.length) {
+        const keys=pending.splice(0,pageSize).map(id=>light+id);
+        const fresh=keys.filter(key=>!shots.has(key) && !loading.has(key));
+        if (fresh.length) {
+          const ids=fresh.map(k=>k.slice(1));
+          const req=api('shop-previews',{light,ids}).then(({previews})=>{
+            for (const id of ids) {
+              const url=previews[id];
+              if (!url?.startsWith('data:image/webp;base64,')) throw Error('DESIGN');
+              shots.set(light+id,url);
+            }
+          }).finally(()=>fresh.forEach(k=>loading.delete(k)));
+          fresh.forEach(k=>loading.set(k,req));
+        }
+        await Promise.all(keys.map(k=>loading.get(k)));
+        paint();
+      }
+    } catch {
+      if (error?.isConnected && nodes.some(n=>n.isConnected)) error.hidden=false;
+    }
+  }
+  const retryPhotos='<p data-photo-error hidden role="alert">Could not load previews. <button class="ks-text" data-ks="reload-photo">Try again</button></p>';
+  const lights=()=>`<div class="ks-lights" role="group" aria-label="Preview lighting">
+    ${['L','D'].map(k=>`<button data-ks="light" data-id="${k}" aria-pressed="${lighting===k}">${k==='L'?'Light':'Dark'}</button>`).join('')}
+  </div>`;
+  function galleryTop() {
+    const target=$('#ks-collection');
+    target.querySelector('h2')?.focus({preventScroll:true});
+    target.scrollIntoView({block:'start'});
+  }
+  function browseStands(sku='', key='') {
+    if (dialog.open) dialog.close();
+    if (sku) model=sku;
+    editing=key;
+    if (group!=='stands') {query='';category='';page=0}
+    group='stands';
+    if (location.hash!=='#shop/stands') history.pushState(null,'','#shop/stands');
+    grid();
+    galleryTop();
+  }
+  function showGallery() {
+    const spot=$('#ks-discover'), panel=$('#ks-collection');
+    spot.replaceChildren();panel.replaceChildren();
+    const enabled=!!(model && designs.size);
+    shop.classList.toggle('ks-designs',enabled && group==='stands');
+    if (!enabled) return;
+    if (group==='all') {
+      const picks=['001','027','051'].map(id=>designs.get(id)).filter(Boolean);
+      spot.innerHTML=`<button data-ks="choose" class="ks-banner"><span class="ks-fan" aria-hidden="true">${picks.map(thumbnail).join('')}</span>
+        <span><b>Explore ${designs.size} QR stand designs</b><span>Preview your favourite in light and dark</span></span>${icon('next')}</button>`;
+      loadPhotos(spot);
+      return;
+    }
+    if (group!=='stands') return;
+    const all=[...designs.values()], groups=[...new Set(all.map(d=>d.group))].sort();
+    panel.innerHTML=`<div class="ks-dhead"><h2 tabindex="-1">QR stand designs</h2>${lights()}</div>
+      <div class="ks-tools">
+        <select aria-label="Design category" id="ks-category">
+          <option value="">All categories (${all.length})</option>
+          ${groups.map(g=>`<option value="${esc(g)}">${esc(g)} (${all.filter(d=>d.group===g).length})</option>`).join('')}
+        </select>
+        <input type="search" id="ks-query" maxlength="80" aria-label="Find a stand design" placeholder="Search by name or number">
+      </div>
+      ${editing?`<p class="ks-editing">Changing ${esc(find(editing).name)} <button class="ks-text" data-ks="cancel-change">Cancel</button></p>`:''}
+      <div class="ks-dmeta"><span role="status" id="ks-found"></span><button class="ks-text" data-ks="clear">Reset</button></div>
+      <div id="ks-shots"></div>${retryPhotos}<div id="ks-turn"></div>
+      <h2 class="ks-models">Stand options</h2>`;
+    const filter=$('#ks-category'), search=$('#ks-query');
+    filter.value=category;search.value=query;
+    filter.onchange=()=>{category=filter.value;page=0;renderPage()};
+    search.oninput=()=>{query=search.value;page=0;renderPage()};
+    renderPage();
+  }
+  function renderPage() {
+    const panel=$('#ks-collection');
+    if (!panel?.querySelector('#ks-shots')) return;
+    const term=query.trim().toLowerCase().replace(/^#/,'');
+    const rows=[...designs.values()].filter(d=>(!category || category===d.group) &&
+      (/^\d{1,3}$/.test(term) ? d.id.includes(term) : term.split(/\s+/).every(w=>d.search.includes(w))));
+    const pages=Math.ceil(rows.length/pageSize);
+    page=Math.min(page,Math.max(0,pages-1));
+    const start=page*pageSize, batch=rows.slice(start,start+pageSize);
+    for (const b of panel.querySelectorAll('[data-ks="light"]')) b.setAttribute('aria-pressed',b.dataset.id===lighting);
+    $('#ks-found').textContent=rows.length?`${start+1}–${start+batch.length} of ${rows.length} · ${category||'All categories'}`:'No designs found';
+    $('#ks-shots').innerHTML=batch.map(d=>`<button class="ks-look" data-ks="preview" data-id="${d.id}" aria-label="Preview #${d.id} ${esc(d.name)}">
+        ${thumbnail(d)}<span class="ks-caption"><span>#${d.id} · ${esc(d.group)}</span><b>${esc(d.name)}</b>${icon('arrow')}</span>
+      </button>`).join('') || '<p>Try a different name or reset your filters.</p>';
+    $('#ks-turn').innerHTML=pages<=1?'':`<button data-ks="turn" data-id="-1" ${page===0?'disabled':''}>Previous</button>
+      <span>Page ${page+1} of ${pages}</span>
+      <button data-ks="turn" data-id="1" ${page===pages-1?'disabled':''}>Next</button>`;
+    loadPhotos(panel);
+  }
+  function showDesign(code) {
+    const d=designs.get(code);
+    selected=code;
+    openPanel('#'+code+' '+d.name,`<div class="ks-detail"><div id="ks-single"></div>
+      <div class="ks-config"><div>${lights()}${retryPhotos}</div>
+        <label>Stand model<select id="ks-model">${standProducts().map(p=>`<option value="${p.id}">${esc(p.name)} · ${price(p.price)}</option>`).join('')}</select></label>
+        <div id="ks-finish"></div>
+        <p>Light and dark show the same design. Your stand will use your own QR code and the finish shown above.</p>
+        ${notice}<button class="ks-dark ks-wide" data-ks="pick"></button>
+        <button class="ks-wide" data-ks="close">Back to designs</button>
+      </div></div>`,'design');
+    const select=$('#ks-model');
+    select.value=model;
+    select.onchange=()=>{model=select.value;paintDetail()};
+    paintDetail();
+  }
+  function paintDetail() {
+    const p=find(model);
+    $('#ks-single').innerHTML=thumbnail(designs.get(selected));
+    for (const b of dialog.querySelectorAll('[data-ks="light"]')) b.setAttribute('aria-pressed',b.dataset.id===lighting);
+    $('#ks-finish').innerHTML=`<img alt="" src="${esc(p.image)}"><span>${esc(p.finish)}</span>`;
+    dialog.querySelector('[data-ks="pick"]').textContent=(editing?'Update cart':'Add to cart')+' · '+price(p.price*(list.get(editing)||1));
+    loadPhotos(dialog);
+  }
+  function pickDesign() {
+    const key=model+':'+selected;
+    const count=list.get(editing)||1;
+    const same=editing.split(':')[0]===model;
+    if (modelCount(model)+(same?0:count)>99) {
+      const alert=dialog.querySelector('.ks-error');
+      alert.textContent='You can order up to 99 of this model. Reduce the quantity in your cart.';
+      alert.hidden=false;return;
+    }
+    if (editing) list.delete(editing);
+    list.set(key,(list.get(key)||0)+count);
+    editing='';update();
+    cart();
+  }
+
   function grid() {
     const products = items.filter(p => group === 'all' || p.category === group);
     if (sort !== 'featured') products.sort((a,b) => (a.price-b.price)*(sort==='asc'?1:-1));
@@ -109,6 +288,7 @@
     for (const b of shop.querySelectorAll('[data-ks="filter"]'))
       b.setAttribute('aria-pressed',b.dataset.id===group);
     $('#ks-results').textContent = products.length+(products.length===1?' product':' products');
+    showGallery();
   }
   function storefront() {
     const filters = [{id:'all',name:'All'},...categories.filter(c=>items.some(p=>p.category===c.id))];
@@ -126,6 +306,7 @@
           <p id="ks-plan-info"></p>
           <button class="ks-dark" data-ks="plan">${icon('theme')}<span id="ks-selected"></span>${icon('next')}</button></div>
         </div>
+        <div id="ks-discover"></div>
         <div class="ks-heading"><h2>QR accessories</h2>
           <label><span class="ks-sr">Sort products</span>
           <select id="ks-sort"><option value="featured">Featured</option><option value="asc">Price low to high</option><option value="desc">Price high to low</option></select></label>
@@ -134,6 +315,7 @@
           <div role="group" aria-label="Product categories">${filters.map(c=>`<button data-ks="filter" data-id="${c.id}">${esc(c.name)}</button>`).join('')}</div>
           <small id="ks-results" aria-live="polite"></small>
         </div>
+        <div id="ks-collection"></div>
         <div id="ks-grid"></div>
         <p class="ks-note">Sample products and prices. QR artwork is illustrative. GST is added at checkout. Delivery ${price(delivery.flatRupees)} · Free from ${price(delivery.freeFromRupees)} in accessories.</p>
         <div id="ks-status" class="ks-sr" role="status"></div>
@@ -241,6 +423,8 @@
   }
 
   function cart() {
+    editing='';
+    shop.querySelector('.ks-editing')?.remove();
     if (!website && !list.size) {
       openPanel('Your cart',`<div class="ks-empty">${bag}<h3>Your cart is empty</h3>
           <p>Choose a QR accessory or start with a VCard website.</p></div>
@@ -262,18 +446,23 @@
       const p = find(id);
       total += p.price*n;
       lines += `<div class="ks-item">
-        <img alt="" src="${esc(p.image)}"><div><b>${esc(p.name)}</b>
+        ${p.design ? thumbnail(p.design) : `<img alt="" src="${esc(p.image)}">`}
+        <div><b>${esc(p.name)}</b>
+        ${p.category==='stands' && designs.size?`<button class="ks-text" data-ks="change" data-id="${id}">Change design</button>`:''}
         <p>${price(p.price)} × ${n}</p>
-        ${stepper(p)}</div><div><b>${price(p.price*n)}</b>
+        ${stepper(p,true)}</div><div><b>${price(p.price*n)}</b>
         <button class="ks-text" data-ks="remove" data-id="${id}" aria-label="Remove ${esc(p.name)}">Remove</button></div></div>`;
     }
     openPanel('Your cart',lines+(!website ? `<button class="ks-text" data-ks="plan">${icon('plus')} Add a website</button>`:'')+`
       ${estimate(total)}${notice}
       <button class="ks-dark ks-wide" data-ks="review">Continue to checkout ${icon('next')}</button>
       <button class="ks-text" data-ks="close">Continue shopping</button>`,'cart');
+    loadPhotos(dialog);
   }
 
   const checkoutErrors = {
+    ORDER_SIZE:'This order has too many separate lines. Please split it into smaller orders.',
+    DESIGN:'Choose an available design for your QR stand.',
     CART:'Check your items and quantities, then try again.', PIN:'Enter a six-digit Indian PIN code.',
     ADDRESS:'Complete the delivery address.', REVIEW:'The price changed. Review the new total before requesting a code.',
     LOGIN:'Sign in to view your orders.', NOT_FOUND:'That card or order is no longer available.',
@@ -370,7 +559,7 @@
         list.clear();website=null;update();
         if (!shop.hidden) grid();
         const q=auth.quote;
-        if (!dialog.open || location.hash!=='#shop') {location.reload();return}
+        if (!dialog.open || !shopHash()) {location.reload();return}
         openPanel('Order confirmed',`<div class="ks-success">${icon('check')}<b>DEV order · ${esc(result.receipt.slice(0,10).toUpperCase())}</b></div>
           ${q.term?'<p>Your VCard is ready to edit. Your term starts when you first publish.</p>':''}
           ${result.code?pair('VCard',result.code.slice(0,3)+'-'+result.code.slice(3)):'<p>You can connect a VCard later from Orders.</p>'}
@@ -473,7 +662,26 @@
         mount();
         break;
       case 'close': dialog.close();break;
-      case 'filter': group=id;grid();break;
+      case 'filter':
+        if (id==='stands' && designs.size) browseStands();
+        else {
+          editing='';
+          history.replaceState(null,'','#shop');
+          group=id;grid();
+        }
+        break;
+      case 'choose': browseStands(id);break;
+      case 'change': browseStands(id.split(':')[0],id);break;
+      case 'cancel-change': editing='';showGallery();cart();break;
+      case 'light':
+        lighting=id;renderPage();
+        if (dialog.open) paintDetail();
+        break;
+      case 'turn': page+=Number(id);renderPage();galleryTop();break;
+      case 'clear': category='';query='';page=0;showGallery();break;
+      case 'preview': showDesign(id);break;
+      case 'pick': pickDesign();break;
+      case 'reload-photo': loadPhotos(dialog.open?dialog:shop);break;
       case 'details': details(find(id));break;
       case 'cart': cart();break;
       case 'plan': plan(dialog.open && dialog.dataset.view==='cart');break;
@@ -510,8 +718,11 @@
       if (compact.matches) stage.querySelector('.wrap').prepend(entry);
       else nav.querySelector('.row').before(entry);
     }
-    const open = !!available && location.hash==='#shop';
+    const open = !!available && shopHash();
     if (open && shop.hidden) {
+      editing='';
+      if (location.hash==='#shop/stands') group='stands';
+      else if (group==='stands') group='all';
       savedScroll=scrollY;
       catalogReady=false;
       storefront();
@@ -520,6 +731,11 @@
       document.body.classList.add('ks-shopping');
       window.scrollTo(0,0);
       shop.querySelector('.ks-back').focus({preventScroll:true});
+    } else if (open && catalogReady && (location.hash==='#shop/stands') !== (group==='stands' && !!model && !!designs.size)) {
+      if (dialog.open) dialog.close();
+      editing='';
+      group=location.hash==='#shop/stands' && model?'stands':'all';
+      grid();
     } else if (!open && !shop.hidden) {
       if (dialog.open) dialog.close();
       catalogRequest++;

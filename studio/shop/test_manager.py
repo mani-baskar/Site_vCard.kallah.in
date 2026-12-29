@@ -196,6 +196,25 @@ class Operations(unittest.TestCase):
         self.assertEqual(self.call("shop-orders")["orders"][0]["quote"],review["quote"])
         self.assertEqual(self.call("shop-quote",items={"violet":1})["quote"]["goods"],12500)
 
+    def test_designs_survive_standalone_and_combined_checkout(self):
+        for plan in (None, co.PLAN):
+            basket = dict(items={"arch:027":2,"arch:001":1,"coral":1}, website=plan)
+            tx = self.begin(basket)
+            quote = tx["quote"]
+            self.assertEqual(quote["goods"], 164600)
+            self.assertEqual(quote["delivery"], 0)
+            a,b,c = quote["items"]
+            self.assertEqual([a["design_id"],b["design_id"]], ["001","027"])
+            self.assertEqual(b["name"], "Arch Stand · #027 Photographer")
+            self.assertEqual(b["count"], 2)
+            self.assertNotIn("design_id",c)
+            rid = self.finish(tx)["receipt"]
+            detail = manager.read(self.db,"detail",dict(receipt=rid))
+            self.assertEqual(detail["quote"], quote)
+            for rows in (manager.read(self.db,"orders",{}), self.call("shop-orders")):
+                row = next(x for x in rows["orders"] if x["receipt"] == rid)
+                self.assertEqual(row["quote"],quote)
+
     def test_fulfilment(self):
         rid = self.finish(self.begin())["receipt"]
         self.finish(self.begin(co.GOODS,mobile=None))

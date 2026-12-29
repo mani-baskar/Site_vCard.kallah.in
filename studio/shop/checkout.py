@@ -4,6 +4,7 @@ import json
 import re
 import uuid
 from pathlib import Path
+from zipfile import ZipFile
 
 from cryptography.fernet import Fernet
 
@@ -11,6 +12,20 @@ from ..model import THEMES, check, display, dump, quote, text
 from ..store import Store
 
 CATALOG = json.loads(Path(__file__).with_name("catalog.json").read_text(encoding="utf8"))
+DESIGNS = {d["id"]: d for d in json.loads(Path(__file__).with_name("designs.json").read_text(encoding="utf8"))}
+PACK = "Kallah-Stand-Previews-v1.zip"
+
+
+def stand_previews(assets, body):
+    """Only flattened, low-resolution mockups are installed in private storage."""
+    codes, mode = body.get("ids"), body.get("light")
+    check(mode in ("L", "D") and isinstance(codes, list) and 1 <= len(codes) <= 12
+          and all(isinstance(c, str) and c in DESIGNS for c in codes)
+          and len(set(codes)) == len(codes), "DESIGN")
+    with ZipFile(assets.parent / PACK) as pack:
+        return dict(previews={c: "data:image/webp;base64," +
+                             base64.b64encode(pack.read(c + mode + ".webp")).decode("ascii")
+                             for c in codes})
 
 
 def inventory(q, admin=False):
@@ -50,14 +65,28 @@ def calculate(body, tax_bps, items):
     website = body.get("website")
     check(isinstance(goods, dict) and (goods or website is not None), "CART")
     products = {p["id"]: p for p in items}
-    check(goods.keys() <= products.keys(), "CART")
+    # Plain SKUs remain valid for older Studio tabs and standard products.
+    # A colon is outside the Admin SKU grammar. Stand variants are SKU:DDD.
+    check(all(isinstance(k, str) for k in goods), "CART")
     lines = []
-    for sku in sorted(goods):
-        n = goods[sku]
+    counts = {}
+    for key in sorted(goods):
+        sku, separator, code = key.partition(":")
+        check(sku in products, "CART")
+        n = goods[key]
         check(type(n) is int and 1 <= n <= 99, "CART")
+        counts[sku] = counts.get(sku, 0) + n
+        check(counts[sku] <= 99, "CART")
         p = products[sku]
         unit = p["price"] * 100
-        lines.append(dict(id=sku, name=p["name"], unit=unit, count=n, amount=n*unit))
+        line = dict(id=sku, name=p["name"], unit=unit, count=n, amount=n*unit)
+        if separator:
+            check(p["category"] == "stands" and code in DESIGNS, "DESIGN")
+            design = DESIGNS[code]
+            line.update(design_id=code, design_name=design["name"], design_category=design["group"])
+            # Existing Admin, receipt and history views all render the saved line name.
+            line["name"] += " · #" + code + " " + design["name"]
+        lines.append(line)
     if website is not None:
         check(isinstance(website, dict) and isinstance(website.get("id"), str)
               and website["id"] in THEMES, "THEME")
@@ -74,6 +103,8 @@ def calculate(body, tax_bps, items):
     tax = ((subtotal + fee) * tax_bps + 5000) // 10000
     bill.update(items=lines, goods=products_total, subtotal=subtotal, delivery=fee,
                 free_from=threshold, tax=tax, total=subtotal + fee + tax)
+    # Leave headroom for the encrypted delivery and OTP envelope in a TEXT column.
+    check(len(dump(bill).encode("utf8")) <= 60000, "ORDER_SIZE")
     return bill
 
 
@@ -200,12 +231,16 @@ class ShopStore(Store):
         return dict(orders=[as_order(r) for r in rows[:10]], more=len(rows)>10)
 
     def action(self, sid, action, b, ip):
+        if action == "shop-previews":
+            with self.transaction() as q:
+                self.session(q, sid)
+            return stand_previews(self.assets, b)
         if action not in ("shop-catalog", "shop-quote", "shop-orders", "shop-link"):
             return super().action(sid, action, b, ip)
         with self.transaction() as q:
             s = self.session(q, sid, lock=action=="shop-link")
             if action == "shop-catalog":
-                return dict(items=inventory(q))
+                return dict(items=inventory(q), designs=list(DESIGNS.values()))
             if action == "shop-quote":
                 return self.price(q, s, b)
             check(s["owner_id"], "LOGIN", 403)

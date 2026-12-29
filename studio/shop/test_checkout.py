@@ -68,6 +68,47 @@ class Checkout(unittest.TestCase):
             self.assertEqual((bill["subtotal"],bill["delivery"],bill["tax"],bill["total"]),
                              (subtotal,fee,tax,subtotal+fee+tax))
 
+    def test_stand_designs(self):
+        designs = self.call("shop-catalog")["designs"]
+        self.assertEqual(len(designs), 132)
+        self.assertEqual(len({d["group"] for d in designs}), 15)
+        self.assertEqual({d["id"] for d in designs}, {f"{n:03}" for n in range(1, 133)})
+        for d in designs:
+            self.assertEqual(set(d), {"id", "name", "group", "search"})
+            self.assertNotIn("data:", json.dumps(d))
+            line, = self.call("shop-quote", items={"arch:"+d["id"]:1})["quote"]["items"]
+            self.assertEqual((line["design_id"], line["design_name"]), (d["id"], d["name"]))
+
+    def test_stand_preview_scope(self):
+        from zipfile import ZipFile
+        from base64 import b64decode
+        root = Path(self.tmp.name)
+        self.db.assets = root / "assets"
+        with ZipFile(root / shop.PACK, "w") as z:
+            z.writestr("027L.webp", b"light")
+            z.writestr("027D.webp", b"dark")
+        for light, expected in [("L",b"light"),("D",b"dark")]:
+            data = self.call("shop-previews", ids=["027"], light=light)
+            self.assertEqual(list(data["previews"]), ["027"])
+            self.assertEqual(b64decode(data["previews"]["027"].split(",")[1]), expected)
+        for ids, light in [([], "L"), ([27], "D"), (["027"], "asset"), (["../027"], "L"),
+                           (["133"], "D"), (["027"]*2, "L"), ([f"{i:03}" for i in range(1,14)], "L")]:
+            with self.assertRaisesRegex(Denied,"DESIGN"):
+                self.call("shop-previews", ids=ids, light=light)
+        with self.assertRaisesRegex(Denied,"LOCKED"):
+            self.db.action("invalid", "shop-previews", dict(ids=["027"], light="D"), "fixture")
+
+    def test_invalid_stand_choices(self):
+        self.db.issuer = lambda *args:self.fail("Unexpected OTP")
+        for key in ("arch:000", "arch:1", "arch:001:D", "arch:", "coral:001", "pocket:012", "arch:999"):
+            with self.assertRaisesRegex(Denied,"DESIGN"):
+                self.call("shop-quote", items={key:1})
+        with self.assertRaisesRegex(Denied,"CART"):
+            self.call("shop-quote", items={"arch:027":96,"arch:031":4})
+        old=self.call("shop-quote", items={"arch:001":1})
+        with self.assertRaisesRegex(Denied,"REVIEW"):
+            self.begin(dict(items={"arch:002":1}), review=old["review"])
+
     def test_combined_order_only_once(self):
         op = self.begin()
         old = self.sid

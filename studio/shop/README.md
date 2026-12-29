@@ -76,3 +76,18 @@ Select a row to open the audited detail. Show activation key reads one matching 
 To release a stand, enter a unique marketplace order-line reference, choose Mark as sold and approve the signed change on the registered Admin phone. Enter the six-digit confirmation in the initiating browser. A stale or duplicate sale cannot take over a stand. Activation consumes the verifier and links one verified account. Its term begins at first publication. The detail shows the account ID and verified mobile where available. A published name is a separate profile field. A historical contact can populate at the next verified sign-in.
 
 Deploy checkout.py as vCard/shop/__init__.py alongside manager.py in the DEV overlay with the paired Platform Admin V05 API and Dev_v01 Shop UI. Requires the existing operations.sql tables and private batch CSVs. No new tables. Use the normal test commands above plus studio/shop/check_platform.py with the paired V05 source to test the signed approval flow. Run only against isolated fixtures.
+
+### QR stand designs
+
+Open [QR stand designs](https://vcard.kallah.in/#shop/stands) after the usual DEV unlock. The Shop banner and each stand's **Choose design** button lead to the same view. Search by number or name, change category and compare Light and Dark. These switch the surroundings only. Select the model and finish in the detail dialog. Prices, active models, tax and delivery still come from the shop. Change design in Cart preserves the quantity.
+
+Only the small composed product mockups belong on the server. Never publish the source HTML, print artwork, editor assets or the preview archive. To reproduce the private pack offline, outside the repository, run the following with a new output directory.
+
+```sh
+python -B studio/shop/pack_previews.py /private/Kallah-QR-Studio-132.html /private/stand-output
+cmp /private/stand-output/designs.json studio/shop/designs.json
+```
+
+Install Kallah-Stand-Previews-v1.zip privately next to the DEV assets directory, mode 0600. The verified v1 pack has 264 WebP frames at 306 × 382. Its SHA-256 is 9e763fdf966ce19ba0cc239cdd393b04f40302bf7cf2dadd227c4927fcb9ebfe. The overlay installs shop/designs.json and the order handler together with web/index.html. No database change. Keep the previous overlay when upgrading. Restore it as a set for rollback. Keep existing design numbers stable.
+
+An authenticated shop-previews request returns up to 12 approved mockups at one lighting setting. The preview watermark and disabled dragging discourage casual copying. Any displayed preview can be captured. The printable artwork is absent from the site. The cart retains only SKU, design number, quantity and website selection. Each SKU:DDD line validates an active stand and a known design. Old plain SKUs remain supported. Server-side quotes bind the selection to approval and save design_id, design_name, design_category and the display name for both buyer and Admin history. Different designs on the same stand remain separate lines.
