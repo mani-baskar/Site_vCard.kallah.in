@@ -59,6 +59,58 @@ class Printing(TestCase):
     def job(self,**kw):
         return self.save(p.BATCH,dict(template_id=self.tpl,revision=1,**kw))
 
+    def frosted(self):
+        return dict(self.details["qr"], background="#edd6e8", margin=2,
+                    frost=dict(frame=[.20,.14,.76,.82],opacity=60,zoom=100,
+                               diamond=False,auto=True,shade="near"))
+
+    def test_translucent_opening_and_independent_zoom(self):
+        base=base64.b64decode(self.details["png"])
+        spec=art.placement(self.frosted(),700,560)
+        proof=art.load_png(art.render(base,spec,self.details["url"]))
+        self.assertEqual(proof.getpixel((150,100)),(237,214,232,153))
+        self.assertEqual(proof.getpixel((0,0)),(50,150,170,120))
+        self.assertEqual(proof.getpixel((130,100)),art.load_png(base).getpixel((130,100)))
+        self.assertEqual(art.load_png(base).getpixel((150,100)),(254,253,250,255))
+        spec["frost"]["zoom"]=90
+        smaller=art.load_png(art.render(base,spec,self.details["url"]))
+        self.assertEqual(smaller.getpixel((150,100))[3],0)
+        self.assertEqual(proof.crop((168,101,497,430)).tobytes(),smaller.crop((168,101,497,430)).tobytes())
+        for invalid in (dict(frame=[.1,.1,.1,.4]),dict(zoom=45),dict(opacity=float('nan')),
+                        dict(auto=1),dict(diamond="false"),dict(shade="unknown")):
+            with self.subTest(invalid=invalid), self.assertRaises(Denied):
+                art.placement(dict(spec,frost=dict(spec["frost"],**invalid)),700,560)
+
+    def test_shade_priority_and_manual_choice(self):
+        spec=self.frosted()
+        for fails,expected in [(0,"near"),(1,"tint"),(2,"safe")]:
+            with patch.object(art,"render",side_effect=[Denied("PRINT_SCAN")]*fails+[b"ok"]) as attempt:
+                result,proof=art.verified_proof(b"",spec,self.details["url"])
+                self.assertEqual(proof,b"ok")
+                self.assertEqual(attempt.call_count,fails+1)
+                self.assertEqual(result["frost"]["shade"],expected)
+                if fails:
+                    self.assertEqual(attempt.call_args_list[1].args[1]["background"],"#e7e9ec")
+        spec["frost"]["auto"]=False
+        with patch.object(art,"render",side_effect=Denied("PRINT_SCAN")) as attempt, self.assertRaises(Denied):
+            art.verified_proof(b"",spec,self.details["url"])
+        self.assertEqual(attempt.call_count,1)
+
+    def test_matching_stand_revision(self):
+        link=dict(template_id=self.tpl,revision=1)
+        keychain=dict(self.details,category="keychain",qr=dict(self.frosted(),stand=link))
+        pending=p.prepare(self.db,request(p.TEMPLATE,keychain))
+        self.save(p.TEMPLATE,self.details,self.tpl,1)
+        with self.assertRaises(Denied):
+            p.execute(self.db,pending,str(uuid.uuid4()))
+        with self.assertRaises(Denied):
+            p.prepare(self.db,request(p.TEMPLATE,keychain))
+        link["revision"]=2
+        item=self.save(p.TEMPLATE,keychain)
+        config=p.view(self.db,"config",{"id":item})
+        self.assertEqual((config["stand_id"],config["stand_revision"]),(self.tpl,2))
+        self.assertEqual(config["qr"]["frost"],keychain["qr"]["frost"])
+
     def test_shop_original_private_and_pinned(self):
         folder=ops.manager.HOME/"print-originals-v1"
         with self.assertRaises(Denied):

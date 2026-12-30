@@ -119,6 +119,31 @@ def preview_index():
                 for v in (k,item.get("base"),item.get("digest")))}
 
 
+def frost_index():
+    """Colour and aperture measurements for the exact private numbered masters."""
+    try:
+        items=json.loads((manager.HOME/"print-frost-v1"/"index.json").read_bytes())
+    except (ValueError,OSError):
+        return {}
+    if not isinstance(items,dict):
+        return {}
+    result={}
+    for key,v in items.items():
+        if not isinstance(v,dict) or v.get("default") not in ("near","tint","safe"):
+            continue
+        if not all(isinstance(v.get(k),str) and re.fullmatch("#[0-9a-f]{6}",v[k])
+                   for k in ("fg","near","tint")):
+            continue
+        frame=v.get("frame")
+        if (not isinstance(frame,list) or len(frame)!=4 or
+                not all(type(n) in (int,float) and 0<=n<=1 for n in frame) or
+                frame[2]<=frame[0] or frame[3]<=frame[1] or type(v.get("diamond")) is not bool or
+                type(v.get("opacity")) is not int or not 0<v["opacity"]<=100):
+            continue
+        result[key]={k:v.get(k) for k in ("fg","near","tint","opacity","frame","diamond","default","sha256")}
+    return result
+
+
 def originals():
     """Optional DEV pack, outside both web roots. Never use a customer preview."""
     folder=manager.HOME/"print-originals-v1"
@@ -182,13 +207,22 @@ def configuration(q, key, revision, data, folder, old=None):
     width,height=art.load_png(base).size
     qr=art.placement(data.get("qr"),width,height)
     url=art.website(data.get("url"))
-    proof=art.render(base,qr,url)
+    qr,proof=art.verified_proof(base,qr,url)
     cfg=dict(version=1,template_id=key,name=name,category=data["category"],design_id=design,
              revision=revision+1,base_path=folder+"/base.png",config_path=folder+"/config.json",
              preview_path=folder+"/preview.png",base_sha256=hashlib.sha256(base).hexdigest(),
              original_width=width,original_height=height,output_width=width,output_height=height,
              coordinates="normalized TL TR BR BL, rotation and scale baked into corners",
              qr=qr,url=url)
+    # Provenance only. The link never grants access to a source or updates another product.
+    ref=data["qr"].get("stand")
+    if ref is not None:
+        check(cfg["category"]=="keychain" and design and isinstance(ref,dict)
+              and type(ref.get("revision")) is int,"PRINT_DESIGN")
+        stand=template(q,identifier(ref.get("template_id")))
+        check(stand["category"]=="qr-code" and stand["design_id"]==design and
+              stand["revision"]==ref["revision"],"STALE_REVISION",409)
+        cfg.update(stand_id=stand["template_id"],stand_revision=stand["revision"])
     return cfg,base,proof
 
 
@@ -434,6 +468,9 @@ def save_template(q,key,rev,p,ticket,approval,now):
                   rev+1,approval,now,key)
         return
     check(design_identity(q,p,current,True)==(p["design_id"],p["name"]),"STALE_REVISION",409)
+    if p.get("stand_id"):
+        stand=template(q,p["stand_id"],True)
+        check(stand["revision"]==p["stand_revision"],"STALE_REVISION",409)
     folder=asset(p["base_path"]).parent
     pending=asset("pending/"+ticket)
     check(hashlib.sha256((pending/"base.png").read_bytes()).hexdigest()==p["base_sha256"] and
@@ -629,7 +666,11 @@ def view(store,action,args):
         if action=="templates":
             pack=originals()
             proofs=preview_index()
-            for original in pack.values():
+            shades=frost_index()
+            for key,original in pack.items():
+                style=shades.get(key)
+                if style and style["sha256"]==original["sha256"]:
+                    original["style"]=style
                 record=proofs.get(original["sha256"])
                 if record:
                     # A saved design can reuse this proof only for that exact base PNG.

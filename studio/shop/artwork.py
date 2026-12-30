@@ -15,7 +15,7 @@ if _dependencies.is_dir() and str(_dependencies) not in sys.path:
 
 import qrcode
 import zxingcpp
-from PIL import Image, ImageColor, UnidentifiedImageError
+from PIL import Image, ImageColor, ImageChops, ImageDraw, UnidentifiedImageError
 from PIL.PngImagePlugin import PngInfo
 
 from ..model import check, Denied, text
@@ -90,10 +90,23 @@ def placement(raw, width, height):
         check(re.fullmatch("#[a-fA-F0-9]{6}",v), "PRINT_COLOR")
         colors[key] = v.lower()
     check(type(raw.get("transparent")) is bool, "PRINT_COLOR")
-    return dict(x=start[0], y=start[1], start=start, end=end, width=end[0]-start[0],
+    result=dict(x=start[0], y=start[1], start=start, end=end, width=end[0]-start[0],
                 height=end[1]-start[1], corners=corners, scale=number(raw.get("scale"), .01, 100),
                 rotation=number(raw.get("rotation"), -360, 360), margin=margin,
                 transparent=raw["transparent"], **colors)
+    if "frost" in raw:
+        f=raw["frost"]
+        check(isinstance(f,dict),"PRINT_GEOMETRY")
+        frame=f.get("frame")
+        check(isinstance(frame,list) and len(frame)==4,"PRINT_GEOMETRY")
+        l,t,r,b=[number(v,0,1) for v in frame]
+        check((r-l)*width>=2 and (b-t)*height>=2,"PRINT_GEOMETRY")
+        check(type(f.get("diamond")) is bool and type(f.get("auto")) is bool,"PRINT_GEOMETRY")
+        check(f.get("shade") in ("near","tint","safe","custom"),"PRINT_COLOR")
+        result["frost"]=dict(frame=[l,t,r,b],diamond=f["diamond"],auto=f["auto"],
+                             shade=f["shade"],opacity=number(f.get("opacity"),0,100),
+                             zoom=number(f.get("zoom"),50,200))
+    return result
 
 
 def inverse_map(points, size):
@@ -127,6 +140,71 @@ def png(img):
     return out.getvalue()
 
 
+def _frosted_art(img, layer, pos, spec):
+    """Composite a fixed aperture and a movable code behind the original art."""
+    f=spec["frost"]
+    l,t,r,b=[round(v*img.size[i%2]) for i,v in enumerate(f["frame"])]
+    w,h=r-l,b-t
+    cx,cy=(l+r)/2,(t+b)/2
+    def shape(draw,box,fill):
+        x1,y1,x2,y2=box
+        if f["diamond"]:
+            draw.polygon([(cx,y1),(x2-1,cy),(cx,y2-1),(x1,cy)],fill=fill)
+        else:
+            draw.rectangle((x1,y1,x2-1,y2-1),fill=fill)
+    # Only near-white pixels inside the opening can be cleared. Cutting the
+    # artwork and scaling the backing are independent of the QR transform.
+    frame=Image.new("L",img.size,0)
+    shape(ImageDraw.Draw(frame),(l,t,r,b),255)
+    crop=img.crop((l,t,r,b))
+    red,green,blue,_=crop.split()
+    bright=ImageChops.darker(red,ImageChops.darker(green,blue)).point(lambda v:255 if v>=220 else 0)
+    img.paste((0,0,0,0),(l,t,r,b),ImageChops.multiply(bright,frame.crop((l,t,r,b))))
+    del frame,crop,bright,red,green,blue
+    back=Image.new("RGBA",img.size,(0,0,0,0))
+    if not spec["transparent"]:
+        dx=w*f["zoom"]/200
+        dy=h*f["zoom"]/200
+        color=ImageColor.getrgb(spec["background"])+(int(f["opacity"]*255/100+.5),)
+        shape(ImageDraw.Draw(back),(round(cx-dx),round(cy-dy),round(cx+dx),round(cy+dy)),color)
+    back.paste(layer,pos,layer)
+    back.alpha_composite(img)
+    return back
+
+
+def _readable(final, url, color):
+    backing=Image.new("RGB",final.size,color)
+    backing.paste(final,mask=final.getchannel("A"))
+    grey=backing.convert("L")
+    found=zxingcpp.read_barcodes(grey,formats=zxingcpp.BarcodeFormat.QRCode)
+    return len(found)==1 and found[0].bytes==url.encode("utf-8")
+
+
+def tinted(ink):
+    return "#"+"".join(f"{(c+2300)//10:02x}" for c in ImageColor.getrgb(ink))
+
+
+def verified_proof(base,qr,url):
+    """Only automatic saves may choose a fallback. Pin the successful pair in JSON."""
+    f=qr.get("frost")
+    if not f or not f["auto"] or qr["transparent"]:
+        return qr,render(base,qr,url)
+    ink=qr["foreground"]
+    candidates=[qr]
+    if f["shade"]=="near":
+        candidates.append(dict(qr,background=tinted(ink),frost=dict(f,shade="tint")))
+    stronger="#"+"".join(f"{round(c*.72):02x}" for c in ImageColor.getrgb(ink))
+    candidates.append(dict(qr,foreground=stronger,background=tinted(stronger),
+                           frost=dict(f,shade="safe",opacity=max(82,f["opacity"]))))
+    for candidate in candidates:
+        try:
+            return candidate,render(base,candidate,url)
+        except Denied as exc:
+            if exc.code!="PRINT_SCAN":
+                raise
+    raise Denied("PRINT_SCAN")
+
+
 def render(base, qr, url):
     img = load_png(base)
     spec = placement(qr, *img.size)
@@ -138,7 +216,7 @@ def render(base, qr, url):
     xs,ys=zip(*points)
     x,y=math.floor(min(xs)),math.floor(min(ys))
     w,h=math.ceil(max(xs))-x,math.ceil(max(ys))-y
-    plane = Image.new("RGBA",(size,size),(0,0,0,0) if spec["transparent"] else spec["background"])
+    plane = Image.new("RGBA",(size,size),(0,0,0,0) if spec["transparent"] or "frost" in spec else spec["background"])
     ink = ImageColor.getrgb(spec["foreground"])+(255,)
     for j,row in enumerate(bits,m):
         for i,v in enumerate(row,m):
@@ -147,18 +225,18 @@ def render(base, qr, url):
     coeff = inverse_map([(a-x,b-y) for a,b in points],size)
     # Resample the QR alone, exactly once. Camera-like views may have four independent corners.
     layer=plane.transform((w,h),Image.Transform.PERSPECTIVE,coeff,Image.Resampling.NEAREST)
-    img.paste(layer,(x,y),layer)
+    if "frost" in spec:
+        img=_frosted_art(img,layer,(x,y),spec)
+    else:
+        img.paste(layer,(x,y),layer)
     del layer
     data = png(img)
     del img
-    # Decode actual encoded bytes on white stock. Reject additional conflicting QR codes.
+    # Test the real exported PNG on both stocks for translucent jobs.
     with Image.open(io.BytesIO(data)) as final:
-        white=Image.new("RGB",final.size,"white")
-        white.paste(final,mask=final.getchannel("A"))
-        grey=white.convert("L")
-        del white
-    found=zxingcpp.read_barcodes(grey,formats=zxingcpp.BarcodeFormat.QRCode)
-    check(len(found)==1 and found[0].bytes==url.encode("utf-8"), "PRINT_SCAN")
+        check(_readable(final,url,"white"),"PRINT_SCAN")
+        if "frost" in spec and not spec["transparent"]:
+            check(_readable(final,url,"#0f1116"),"PRINT_SCAN")
     return data
 
 
