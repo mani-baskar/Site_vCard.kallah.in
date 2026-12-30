@@ -81,6 +81,25 @@ class Printing(TestCase):
             with self.subTest(invalid=invalid), self.assertRaises(Denied):
                 art.placement(dict(spec,frost=dict(spec["frost"],**invalid)),700,560)
 
+    def test_white_underbase_is_local_and_scene_independent(self):
+        spec=self.frosted()
+        spec["frost"]["underbase"]=True
+        base=base64.b64decode(self.details["png"])
+        proof=art.load_png(art.render(base,spec,self.details["url"]))
+        self.assertEqual(proof.getpixel((0,0)),(50,150,170,120))
+        self.assertEqual(proof.getpixel((150,100)),(244,230,241,255))
+        self.assertEqual(proof.crop((168,101,497,430)).getchannel("A").getextrema(),(255,255))
+        spec["frost"]["zoom"]=60
+        small=art.load_png(art.render(base,spec,self.details["url"]))
+        self.assertEqual(small.getpixel((150,100))[3],0)
+        self.assertEqual(small.getpixel((169,102)),(255,255,255,255))
+        spec["transparent"]=True
+        clear=art.load_png(art.render(base,spec,self.details["url"]))
+        self.assertEqual(clear.getpixel((169,102))[3],0)
+        spec["frost"]["underbase"]="yes"
+        with self.assertRaises(Denied):
+            art.placement(spec,700,560)
+
     def test_shade_priority_and_manual_choice(self):
         spec=self.frosted()
         for fails,expected in [(0,"near"),(1,"tint"),(2,"safe")]:

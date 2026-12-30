@@ -106,6 +106,10 @@ def placement(raw, width, height):
         result["frost"]=dict(frame=[l,t,r,b],diamond=f["diamond"],auto=f["auto"],
                              shade=f["shade"],opacity=number(f.get("opacity"),0,100),
                              zoom=number(f.get("zoom"),50,200))
+        # Only new placements opt into white ink. Existing JSON is replayable.
+        if "underbase" in f:
+            check(type(f["underbase"]) is bool,"PRINT_COLOR")
+            result["frost"]["underbase"]=f["underbase"]
     return result
 
 
@@ -165,7 +169,17 @@ def _frosted_art(img, layer, pos, spec):
     if not spec["transparent"]:
         dx=w*f["zoom"]/200
         dy=h*f["zoom"]/200
-        color=ImageColor.getrgb(spec["background"])+(int(f["opacity"]*255/100+.5),)
+        rgb=ImageColor.getrgb(spec["background"])
+        if f.get("underbase"):
+            # White under the full symbol and quiet zone keeps it legible even
+            # if the operator moves the code or shrinks the coloured patch.
+            points=[(x*img.width,y*img.height) for x,y in spec["corners"]]
+            centre=[sum(axis)/4 for axis in zip(*points)]
+            ImageDraw.Draw(back).polygon([(int(x+(centre[0]-x)*1e-6),int(y+(centre[1]-y)*1e-6))
+                                           for x,y in points],fill=(255,255,255,255))
+            color=tuple(int(255+(v-255)*f["opacity"]/100+.5) for v in rgb)+(255,)
+        else:
+            color=rgb+(int(f["opacity"]*255/100+.5),)
         shape(ImageDraw.Draw(back),(round(cx-dx),round(cy-dy),round(cx+dx),round(cy+dy)),color)
     back.paste(layer,pos,layer)
     back.alpha_composite(img)
