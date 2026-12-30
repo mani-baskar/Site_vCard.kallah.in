@@ -11,19 +11,19 @@ function viewPicker(section,grid,more,matches,extend){
   const nav=el('div','view-nav');nav.append(prev,counter,next);line.append(switcher,nav);
   section.insertBefore(line,grid);
   function index(){
-    const start=grid.getBoundingClientRect();
-    let nearest=0,distance=Infinity;
-    [...grid.children].forEach((tile,i)=>{
-      const b=tile.getBoundingClientRect(), d=Math.abs(document.dir==='rtl'?start.right-b.right:b.left-start.left);
-      if(d<distance){distance=d;nearest=i}
-    });
-    return nearest
+    // Snap positions are uniform. Only two tiles are needed, even in a long feed.
+    const a=grid.children[0],b=grid.children[1];
+    if(!b)return 0;
+    const step=Math.abs(b.offsetLeft-a.offsetLeft);
+    return Math.min(grid.childElementCount-1,Math.round(Math.abs(grid.scrollLeft)/(step||1)))
   }
   function sync(){
     if(!grid.isConnected||!grid.classList.contains('swipe-view'))return;
-    feedIndex=index();
+    const current=index(),count=(current+1)+' / '+matches.length;
+    if(current===feedIndex&&counter.textContent===count)return;
+    feedIndex=current;
     if(feedIndex+2>=grid.childElementCount&&!more.hidden)extend();
-    counter.textContent=(feedIndex+1)+' / '+matches.length;
+    counter.textContent=count;
     prev.disabled=!feedIndex;next.disabled=feedIndex+1>=matches.length;
     scheduleLoops()
   }
@@ -45,7 +45,10 @@ function viewPicker(section,grid,more,matches,extend){
       sync();scheduleLoops()
     })
   }
-  grid.addEventListener('scroll',sync,{passive:true});
+  let queued=0;
+  grid.addEventListener('scroll',()=>{
+    if(!queued)queued=requestAnimationFrame(()=>{queued=0;sync()})
+  },{passive:true});
   grid.onkeydown=e=>{
     if(grid.classList.contains('swipe-view')&&['ArrowRight','ArrowLeft'].includes(e.key)){
       e.preventDefault();move((e.key==='ArrowRight')!==(document.dir==='rtl')?1:-1)
@@ -56,7 +59,7 @@ function viewPicker(section,grid,more,matches,extend){
   select();
   const watch=()=>{if(!grid.isConnected)phone.removeEventListener('change',watch);else if(!feedMode)select()};
   phone.addEventListener('change',watch);
-  grid.releasePicker=()=>phone.removeEventListener('change',watch);
+  grid.releasePicker=()=>{phone.removeEventListener('change',watch);cancelAnimationFrame(queued)};
 }
 const priceTag=n=>'₹'+Number(n).toLocaleString('en-IN',{maximumFractionDigits:2});
 const goods=new Map();
@@ -209,42 +212,61 @@ function productImage(p){
   return source.demo_plans?(art[p.sampleArt]||art.banner):web(p.url)
 }
 function showGood(p){show(p.name,productDetail(p))}
-function mapSection(){
+function placeDetails(){
+  if(common.hidden?.includes('map'))return;
   const address=common.address||field('location')||'',link=destination('map_url');
   let query=address;
-  if(link){
+  if(link&&!source.demo_plans){
     const url=new URL(link);
     if(/(^|\.)google\.(com|co\.in)$/.test(url.hostname)){
+      // Prefer the pinned location over a link's viewport centre.
+      const pin=/!3d(-?[\d.]+)!4d(-?[\d.]+)/.exec(url.pathname);
       const coords=/@(-?\d+\.\d+,-?\d+\.\d+)/.exec(url.pathname);
-      query=url.searchParams.get('query')||url.searchParams.get('q')||url.searchParams.get('destination')||coords?.[1]||address
+      const place=/\/place\/([^/]+)/.exec(url.pathname)?.[1];
+      let name='';
+      if(place)try{name=decodeURIComponent(place.replaceAll('+',' '))}catch{}
+      query=url.searchParams.get('destination')||url.searchParams.get('query')||url.searchParams.get('q')||
+        (pin&&pin[1]+','+pin[2])||name||coords?.[1]||address
     }
   }
-  if(source.demo_plans&&address)query=address;
-  if(!query)return;
-  const section=el('section','kc-map'),head=el('div','kc-heading'),frame=el('iframe');
-  const title=tr('Find us','வரைபடம்'),q=encodeURIComponent(query);
-  const directions=externalLink(tr('Directions','வழி காண்க'),link||'https://www.google.com/maps/dir/?api=1&destination='+q);
+  if(!query&&!link)return;
+  const href=link||'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(query);
+  return {address,query,href}
+}
+function mapSection(){
+  const place=placeDetails();if(!place)return;
+  const {address,query,href}=place;
+  const section=el('section','kc-map'),head=el('div','kc-heading');
+  const title=tr('Find us','வரைபடம்');
+  const directions=externalLink(tr('Directions','வழி காண்க'),href);
   head.append(el('h2','',title));if(directions)head.append(directions);
-  frame.title=title+' · '+query;frame.loading='lazy';frame.referrerPolicy='no-referrer';
-  frame.src='https://www.google.com/maps?q='+q+'&z=15&output=embed';
-  section.append(head,frame,el('p','',address||query));return section
+  section.append(head);
+  if(query){
+    const frame=el('iframe');
+    frame.title=title+' · '+query;frame.loading='lazy';frame.referrerPolicy='no-referrer';
+    const src='https://www.google.com/maps?q='+encodeURIComponent(query)+'&z=15&output=embed';
+    if(window.IntersectionObserver){
+      const watch=new IntersectionObserver(entries=>{
+        if(!entries.some(e=>e.isIntersecting))return;
+        watch.disconnect();frame.src=src
+      },{rootMargin:'380px 0px'});
+      watch.observe(frame);section.dispose=()=>watch.disconnect()
+    }else frame.src=src;
+    section.append(frame,el('p','',address||query))
+  }
+  return section
 }
-// Render Connect before constructing any post, article, map or quote controls.
-function basicShortcut(quick){
-  const wa=destination('whatsapp'),href=wa||destination('email');
-  if(!href)return;
+function directMessage(quick){
   const link=el('a','btn direct-message');
-  link.href=href;link.dataset.contact=wa?'whatsapp':'email';
-  link.append(icon(wa?'whatsapp':'envelope'),el('span','',wa?'WhatsApp':tr('Email','மின்னஞ்சல்')));
-  if(wa){link.target='_blank';link.rel='noopener noreferrer'}
-  quick.append(link)
+  link.href=destination('whatsapp');link.dataset.contact='whatsapp';
+  link.append(icon('whatsapp'),el('span','','WhatsApp'));
+  link.target='_blank';link.rel='noopener noreferrer';quick.append(link)
 }
-function renderBasicCard(){
-  const main=el('main','basic-main'),panel=el('div','basic-details'),foot=el('footer','basic-footer');
-  panel.setAttribute('aria-label',tr('Contact','தொடர்பு'));
+function contactSheet(){
+  const panel=el('div','kc-details');
   function line(key,glyph,label,value,href){
     if(!value)return;
-    const row=el(href?'a':'div','basic-line'),text=el('span');
+    const row=el(href?'a':'div','kc-line'),text=el('span');
     row.dataset.contact=key;
     if(href){
       row.href=href;
@@ -255,21 +277,34 @@ function renderBasicCard(){
     if(href)row.append(icon('arrow'));
     panel.append(row)
   }
-  const place=common.address||field('location'),map=destination('map_url')||
-    (place?'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(place):'');
   const hours=(common.hours||[]).map(h=>[h.days,h.time].filter(Boolean).join(' · ')).filter(Boolean).join(' / ');
-  line('phone','call',tr('Call','அழைக்க'),field('phone'),destination('phone'));
-  if(field('email'))line('email','envelope',tr('Email','மின்னஞ்சல்'),field('email'),destination('email'));
-  if(destination('whatsapp')&&field('whatsapp')!==field('phone'))
-    line('whatsapp','whatsapp','WhatsApp',field('whatsapp'),destination('whatsapp'));
-  if(destination('website'))line('website','globe',tr('Website','இணையதளம்'),field('website').replace(/^https:\/\//,'').replace(/\/$/,''),destination('website'));
-  if(map)line(common.address?'address':place?'location':'map_url','pin',tr('Directions','வழி காண்க'),place||tr('Get directions','வழி காண்க'),map);
+  if(allows('call'))line('phone','call',tr('Call','அழைக்க'),field('phone'),destination('phone'));
+  if(allows('whatsapp')&&destination('whatsapp'))line('whatsapp','whatsapp','WhatsApp',field('whatsapp'),destination('whatsapp'));
+  if(allows('email'))line('email','envelope',tr('Email','மின்னஞ்சல்'),field('email'),destination('email'));
+  if(allows('website')&&destination('website'))line('website','globe',tr('Website','இணையதளம்'),new URL(destination('website')).hostname,destination('website'));
+  const map=placeDetails();
+  if(map)line(common.address?'address':field('location')?'location':'map_url','pin',tr('Directions','வழி காண்க'),map.address||map.query||tr('Get directions','வழி காண்க'),map.href);
   line('hours','clock',tr('Hours','நேரம்'),hours);
-  if(panel.childElementCount)main.append(panel);
-  foot.append(el('p','credit','Powered by DnA Techy Solutions','footer'));
-  root.classList.add('basic-card');
-  root.replaceChildren(header(),main,foot);
-  if(parent!==window&&location.pathname.includes('/draft/'))parent.postMessage('vcard:ready',location.origin)
+  const actions=el('div','card-tools');
+  if(allows('save'))actions.append(button(tr('Save Contact','சேமிக்க'),'card-action save-contact',save,'save'));
+  if(allows('share'))actions.append(button(tr('Share','பகிர்')+' · QR','card-action',shareMenu,'qrCode'));
+  dialog(displayIdentity.name,panel,actions)
+}
+// Render only on a share request. No image service or visitor URL leaves the device.
+function appendScanCode(parts,url){
+  try{
+    const cells=qrMatrix(url),size=cells.length+8,ns='http://www.w3.org/2000/svg';
+    const svg=document.createElementNS(ns,'svg'),dots=document.createElementNS(ns,'path');
+    const lines=[];
+    cells.forEach((row,y)=>row.forEach((on,x)=>{if(on)lines.push('M'+(x+4)+' '+(y+4)+'h1v1h-1z')}));
+    svg.setAttribute('viewBox','0 0 '+size+' '+size);
+    svg.setAttribute('shape-rendering','crispEdges');
+    svg.setAttribute('role','img');svg.setAttribute('aria-label',tr('Scan to open','திறக்க ஸ்கேன் செய்யவும்'));
+    dots.setAttribute('d',lines.join(''));svg.append(dots);
+    const caption=el('figcaption','',tr('Scan to open','திறக்க ஸ்கேன் செய்யவும்'));
+    const scan=el('figure','kc-scan');scan.append(svg,caption);
+    parts.splice(selectionLabel?1:0,0,scan)
+  }catch{/* The regular share links remain available for very long URLs. */}
 }
 function samplePlan(){
   if(!source.demo_plans||parent!==window)return;
@@ -335,31 +370,100 @@ function composeSections(main){
   const selected=order.filter(k=>sections[k]&&sections[k].childElementCount&&(k==='posts'||!(common.hidden||[]).includes(k)));
   main.replaceChildren(...selected.map(k=>sections[k]));
   const labels={map:tr('Map','வரைபடம்'),week:tr('Hours','நேரம்'),callback:tr('Callback','அழைப்பு'),posts:inventory().length?tr('Collection','தொகுப்பு'):tr('Social','பதிவுகள்'),about:tr('About','அறிமுகம்'),products:tr('Products','பொருட்கள்'),articles:tr('Articles','கட்டுரைகள்'),services:tr('Services','சேவைகள்'),faq:tr('FAQs','கேள்விகள்'),links:tr('Links','இணைப்புகள்')};
-  const nav=el('nav','kc-nav');
-  for(const k of selected.filter(k=>labels[k])){
-    const target=sections[k];target.id||='kc-'+k;
-    nav.append(button(labels[k],'',()=>document.getElementById(target.id)?.scrollIntoView({block:'start'})))
+  const keys=selected.filter(k=>labels[k]),nav=el('nav','kc-nav'),track=el('div','kc-track');
+  const anchors=new Map(),buttons=new Map();
+  nav.setAttribute('aria-label',tr('Sections','பகுதிகள்'));
+  for(const k of selected){
+    if(['week','map','callback','services','faq','offer'].includes(k))sections[k].dataset.editSection=k;
   }
-  nav.append(button(tr('Contact','தொடர்பு'),'',()=>root.querySelector('footer')?.scrollIntoView({block:'start'}),'call'));
-  if(nav.childElementCount>2){
-    main.prepend(nav);
-    if(window.IntersectionObserver){
-      const pairs=selected.filter(k=>labels[k]).map((k,i)=>[sections[k],nav.children[i]]);
-      const active=new IntersectionObserver(entries=>{
-        if(!nav.isConnected){active.disconnect();return}
-        for(const entry of entries)if(entry.isIntersecting){
-          for(const [target,key] of pairs){
-            key.setAttribute('aria-current',String(entry.target===target));
-            if(entry.target===target&&nav.scrollWidth>nav.clientWidth){
-              const a=key.getBoundingClientRect(),b=nav.getBoundingClientRect();
-              if(a.left<b.left||a.right>b.right)nav.scrollLeft+=a.left-b.left-(b.width-a.width)/2
-            }
-          }
-        }
-      },{rootMargin:'-12% 0px -60% 0px'});
-      for(const [target] of pairs)active.observe(target);
-      nav.dispose=()=>active.disconnect()
+  function jump(k){
+    const dest=anchors.get(k);
+    if(!dest)return;
+    arrivals?.unobserve(dest);dest.classList.remove('kc-enter');
+    dest.tabIndex=-1;
+    dest.focus({preventScroll:true});
+    dest.scrollIntoView({block:'start',behavior:reduceMotion.matches?'instant':'smooth'});
+  }
+  function highlight(k){
+    const item=buttons.get(k);
+    if(!item||item.getAttribute('aria-current')==='true')return;
+    for(const [name,btn] of buttons)btn.setAttribute('aria-current',String(name===k));
+    if(track.scrollWidth>track.clientWidth){
+      const a=item.getBoundingClientRect(),b=track.getBoundingClientRect();
+      if(a.left<b.left||a.right>b.right)track.scrollLeft+=a.left-b.left-(b.width-a.width)/2
     }
+  }
+  for(const k of keys){
+    const target=sections[k];target.id||='kc-'+k;
+    const control=button(labels[k],'',()=>jump(k));
+    control.setAttribute('aria-controls',target.id);
+    track.append(control);buttons.set(k,control);anchors.set(k,target)
+  }
+  if(keys.length>3){
+    const all=button('','kc-jump',()=>{
+      const list=el('div','kc-jump-list');
+      for(const k of keys)list.append(button(labels[k],'',()=>{popup.close();jump(k)},'next'));
+      dialog(tr('Sections','பகுதிகள்'),list)
+    },'grid');
+    all.ariaLabel=tr('All sections','அனைத்துப் பகுதிகள்');all.setAttribute('aria-haspopup','dialog');
+    nav.append(all)
+  }
+  const contact=button(tr('Contact','தொடர்பு'),'kc-reach',contactSheet,'call');
+  contact.setAttribute('aria-haspopup','dialog');nav.append(track,contact);
+  main.prepend(nav);
+  if(keys.length){
+    highlight(keys[0]);
+    // Observe a band below the pinned tabs. Keep the current heading in view in both directions.
+    let active;
+    const visible=new Set();
+    function observe(){
+      if(!window.IntersectionObserver)return;
+      active?.disconnect();visible.clear();
+      active=new IntersectionObserver(entries=>{
+        if(!nav.isConnected)return;
+        for(const e of entries)e.isIntersecting?visible.add(e.target):visible.delete(e.target);
+        const current=keys.find(k=>visible.has(anchors.get(k)));
+        if(current)highlight(current)
+      },{rootMargin:'-60px 0px -'+Math.max(0,innerHeight-184)+'px 0px'});
+      for(const target of anchors.values())active.observe(target)
+    }
+    observe();
+    const orientation=matchMedia('(orientation: portrait)');
+    orientation.addEventListener?.('change',observe);
+    nav.replaceMenu=(before,after)=>{
+      active?.unobserve(before);visible.delete(before);
+      after.id=before.id;anchors.set('posts',after);active?.observe(after)
+    };
+    nav.dispose=()=>{active?.disconnect();orientation.removeEventListener?.('change',observe)}
+  }
+}
+function replaceCollection(old){
+  const next=menu();old.replaceWith(next);
+  root.querySelector('.kc-nav')?.replaceMenu?.(old,next)
+}
+
+// Content is visible by default. Never animate a whole, potentially very tall, social wall.
+let arrivals;
+function revealSections(main,foot){
+  arrivals?.disconnect();
+  if(!window.IntersectionObserver||reduceMotion.matches||location.pathname.includes('/draft/'))return;
+  arrivals=new IntersectionObserver((entries,observer)=>{
+    let group=0;
+    for(const {target,isIntersecting,boundingClientRect:rect} of entries){
+      if(!isIntersecting)continue;
+      observer.unobserve(target);
+      if(!target.isConnected||rect.top<48||target.matches(':focus-within'))continue;
+      const nodes=rect.height>innerHeight*1.6
+        ?Array.from(target.children).filter(n=>!n.matches('.motion-wall,.grid-posts,.reading-list')).slice(0,3)
+        :[target];
+      for(const node of nodes){
+        node.style.setProperty('--kc-delay',Math.min(3,group++)*45+'ms');
+        node.classList.add('kc-enter')
+      }
+    }
+  },{rootMargin:'0px 0px 32px'});
+  for(const el of [...main.children,foot]){
+    if(!el.matches('.kc-nav'))arrivals.observe(el)
   }
 }
 
@@ -372,13 +476,21 @@ async function visitAction(action,data){
  return r.json()
 }
 function recordTap(event){
- if(plan!=='connect'&&isPublished())visitAction('count',{event}).catch(()=>{})
+ if(isPublished())visitAction('count',{event}).catch(()=>{})
 }
 function requests(){
  const section=el('section','kc-callback'),form=el('form','kc-contact-form');
  section.append(el('h2','',tr('Request a call','அழைக்கக் கோருங்கள்')));
  const name=el('input'),tel=el('input'),note=el('textarea'),consent=el('input'),status=el('p');
- tel.type='tel';tel.autocomplete='tel-national';tel.inputMode='numeric';tel.maxLength=10;tel.required=true;tel.pattern='[6-9][0-9]{9}';
+ tel.type='tel';tel.autocomplete='tel-national';tel.inputMode='numeric';tel.maxLength=18;tel.required=true;
+ const normalizeNumber=()=>{
+   const compact=tel.value.replace(/[() .-]/g,'');
+   const local=compact.replace(/^(?:[+]?91|0)(?=[6-9][0-9]{9}$)/,'');
+   if(/^[6-9][0-9]{9}$/.test(local))tel.value=local
+ };
+ tel.addEventListener('input',normalizeNumber);
+ tel.addEventListener('change',normalizeNumber);
+ tel.pattern='[6-9][0-9]{9}';
  name.maxLength=70;name.autocomplete='name';note.maxLength=300;consent.type='checkbox';consent.required=true;
  const agree=el('label','kc-consent');
  agree.append(consent,el('span','',tr('Share these details with this card owner for a callback. Requests are available for 30 days.','என்னைத் தொடர்பு கொள்ள இந்த விவரங்களைப் பகிர்கிறேன். 30 நாட்களுக்கு உரிமையாளர் பார்க்கலாம்.')));
@@ -421,7 +533,7 @@ const productParam=new URLSearchParams(location.search).get('product');
 if(productParam)queueMicrotask(()=>{const pick=inventory().find(p=>p.sku===productParam);if(pick)showGood(pick)});
 recordTap('opens');
 document.addEventListener('click',e=>{
- const hit=e.target.closest?.('.dial,.save-contact,.send,.send-mail,a[href^="tel:"]');
- if(!hit)return;
- recordTap(hit.matches('.save-contact')?'saves':hit.matches('.send,.send-mail')?'composers':'calls')
+ const hit=e.target.closest?.('.dial,.save-contact,.send,.send-mail,a[href^="tel:"],.direct-message,[data-contact="whatsapp"],[data-contact="email"]');
+ if(!hit||!hit.matches('a,button'))return;
+ recordTap(hit.matches('.save-contact')?'saves':hit.matches('.send,.send-mail,.direct-message,[data-contact="whatsapp"],[data-contact="email"]')?'composers':'calls')
 },true);

@@ -17,14 +17,13 @@ def act(db, q, s, action, b):
     now = db.now()
     if action == 'activity':
         check(s['owner_id'], 'NOT_FOUND', 404)
-        rows = q.all('SELECT c.code,c.plan,a.opens,a.calls,a.saves,a.composers FROM vc_cards c '
+        rows = q.all('SELECT c.code,a.opens,a.calls,a.saves,a.composers FROM vc_cards c '
                      'LEFT JOIN vc_activity a ON c.code=a.code WHERE c.owner_id=?',s['owner_id'])
-        counts = {display(r['code']):{k:r[k] or 0 for k in EVENTS} for r in rows if r['plan'] != 'connect'}
+        counts = {display(r['code']):{k:r[k] or 0 for k in EVENTS} for r in rows}
         for r in q.all('SELECT l.code,COUNT(*) AS total FROM vc_callbacks l '
                        'JOIN vc_cards c ON c.code=l.code WHERE c.owner_id=? AND l.created>? '
                        'GROUP BY l.code',s['owner_id'],now-RETENTION):
-            if display(r['code']) in counts:
-                counts[display(r['code'])]['callbacks'] = r['total']
+            counts[display(r['code'])]['callbacks'] = r['total']
         return dict(cards=counts)
     if action in ('inbox','dismiss'):
         code = db.owned(q, s, b.get('code'))['code']
@@ -37,7 +36,6 @@ def act(db, q, s, action, b):
                                    created=r['created']) for r in rows])
     row = db.read(q, text(b,'code',40))
     check(row and row['snapshot'] and row['expires']>now,'NOT_FOUND',404)
-    check(row['plan'] != 'connect', 'NOT_FOUND', 404)
     code = row['code']
     if action == 'count':
         event = b.get('event')

@@ -9,10 +9,12 @@ function planCards(){
  const rows=[
   ['All 21 themes, logo & banner',all],
   ['Save contact, calls & QR sharing',all],
-  ['Profile links, hours & directions',all],
-  ['Social embeds & articles',showcase],
-  ['Services, FAQs & embedded map',showcase],
-  ['Callbacks & activity',showcase],
+  ['Social profile links & articles',all],
+  ['Map, directions & opening hours',all],
+  ['Services, FAQs & offers',all],
+  ['Bookings, brochures & reviews',all],
+  ['Callbacks, inbox & activity',all],
+  ['Embedded social posts',showcase],
   ['Manual products',[no,plans.showcase.cap,plans.business.cap]],
   ['Category filters for products',showcase],
   ['Variants & product search',showcase],
@@ -31,7 +33,7 @@ function planCards(){
 document.addEventListener('click',event=>{
  const anchor=event.target.closest('.jumpbar a');
  if(!anchor)return;
- event.preventDefault();document.getElementById(anchor.hash.slice(1))?.scrollIntoView({behavior:'smooth'})
+ event.preventDefault();document.getElementById(anchor.hash.slice(1))?.scrollIntoView({behavior:studioBehavior()})
 });
 function welcome(){
  const sample=id=>'<button class="sample" data-go="look:'+id+'" aria-label="Preview '+esc(theme(id).title[0])+'">'+avatar(theme(id))+'</button>';
@@ -61,6 +63,8 @@ function planChoices(){
 }
 let chosenCard='';
 Object.assign(paths,{
+ clock:'M12 3a9 9 0 1 0 .001 0M12 7v5l4 2',
+ call:'M5 3h4l2 5-3 2a16 16 0 0 0 6 6l2-3 5 2v4a2 2 0 0 1-2 2A17 17 0 0 1 3 5a2 2 0 0 1 2-2Z',
  menu:'M3 6h18M3 12h18M3 18h18',chart:'M4 3v17h17M9 16v-5m5 5V6m5 10V9',
  pin:'M12 22s8-9 8-13a8 8 0 1 0-16 0c0 4 8 13 8 13Zm0-10a3 3 0 1 0 0-6 3 3 0 1 0 0 6',
  cards:'M3 6h18v14H3zM7 3h10M7 11h4m-4 4h8',box:'m3 7 9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5m-9 5v10',
@@ -69,13 +73,13 @@ Object.assign(paths,{
 });
 function boardMenu(){
  const c=me.cards.find(x=>x.code===chosenCard)||me.cards[0];
- const basic=c?.plan==='connect';
+ const connect=c?.plan==='connect';
  const picker=me.cards.length>1?'<select id="owner-select" aria-label="Manage card">'+me.cards.map(x=>'<option value="'+esc(x.code)+'" '+(x===c?'selected':'')+'>'+esc(x.data.name||x.code)+'</option>').join('')+'</select>':'';
  const title=s=>'<small class="nav-label">'+s+'</small>';
  return '<nav class="workspace-nav" aria-label="Workspace menu">'+btn('Menu','menu','nav-trigger','menu')+
    '<div class="nav-list">'+title('Workspace')+btn('My cards','home','on','cards')+btn('Browse designs','browse','','theme')+
-   (c?title('Manage card')+picker+btn('Edit card','edit:'+c.code,'','edit')+ (basic?'':btn('Collection','task:'+c.code+':collection','','box'))+
-    btn('Share & QR','share:'+c.code,'','qr')+(basic?'':title('Customers')+btn('Enquiries','inbox:'+c.code,'','mail')+btn('Activity','activity:'+c.code,'','chart')):'')+
+   (c?title('Manage card')+picker+btn('Edit card','edit:'+c.code,'','edit')+ (connect?btn('Articles','task:'+c.code+':articles','','news'):btn('Collection','task:'+c.code+':collection','','box'))+
+    btn('Share & QR','share:'+c.code,'','qr')+title('Customers')+btn('Enquiries','inbox:'+c.code,'','mail')+btn('Activity','activity:'+c.code,'','chart'):'')+
     title('More')+(document.getElementById('ks-data')?btn('QR shop','qrshop','','box'):'')+btn('New card','purchase','','plus')+'</div></nav>'
 }
 async function seeActivity(code){
@@ -110,8 +114,8 @@ function homeBoard(){
   return '<article class="owner"><div class="snapshot">'+avatar(theme(d.theme))+'<small>Design · '+esc(d.theme.toUpperCase())+'</small></div>'+
   '<div class="owner-body"><div class="between"><small>'+esc(label(c))+' · '+(c.channel==='stand'?'Stand':'Online')+'</small><span class="tag '+(on?'live':'')+'">'+status+'</span></div>'+
   '<h2>'+esc(d.name||'Untitled card')+'</h2><p>/'+esc(c.slug||c.code)+' &nbsp; · &nbsp; '+(c.expires?'Ends '+day(c.expires):'Term starts at publication')+'</p>'+
-  (c.plan==='connect'?'<p>Basic visiting card · Contact details, social links and QR</p>':'<div class="card-counts"><span><b>'+d.posts.length+'</b> Posts</span><span><b>'+d.articles.length+'</b> Articles</span>'+(plans[c.plan]?.cap?'<span><b>'+(d.products?.length||0)+'</b> Products</span>':'')+'</div>')+
-  (c.first_publish&&c.plan!=='connect'?'<div class="owner-stats" data-stats="'+esc(c.code)+'"></div>':'')+
+  '<div class="card-counts">'+(c.plan==='connect'?'<span><b>'+(d.services?.length||0)+'</b> Services</span>':'<span><b>'+d.posts.length+'</b> Posts</span>')+'<span><b>'+d.articles.length+'</b> Articles</span>'+(plans[c.plan]?.cap?'<span><b>'+(d.products?.length||0)+'</b> Products</span>':'')+'</div>'+
+  (c.first_publish?'<div class="owner-stats" data-stats="'+esc(c.code)+'"></div>':'')+
   '<details class="steps-board" '+(!on?'open':'')+'><summary>Setup checklist · '+done+'/4</summary><div>'+steps.map(([s,k,v])=>btn(s,'task:'+c.code+':'+k,v?'checked':'',v?'check':'next')).join('')+'</div></details>'+
   '<div class="cta">'+btn('Edit card','edit:'+c.code,'primary','edit')+(on?'<a class="btn" target="_blank" rel="noopener" href="'+esc(c.address)+'">See card '+icon('arrow')+'</a>':btn('Preview','task:'+c.code+':view','','preview'))+btn('Share & QR','share:'+c.code,'','link')+btn('Themes','themes:'+c.code,'plain','theme')+'</div></div></article>'
  }).join('')+(me.cards.length?'':'<button class="new-card" data-go="purchase">'+icon('plus')+' Create a new card</button>')+'</div></div></div>');
@@ -130,17 +134,16 @@ const sectionInfo={
  faq:['Questions','Answer common questions.'],
  links:['Business links','Add booking and PDF brochure links. Website and reviews are under Contact.'],
  week:['Opening hours','India time. Leave both times blank for a closed day. An earlier closing time means the following day.'],
- map:['Map','Set a location or address under Contact. Your map appears with a Directions link.'],
+ map:['Map','Enter an address or paste a Google Maps link. A full address helps visitors using a short link.'],
  callback:['Callback form','Visitors can leave a phone number and a note. You can read them under Enquiries for 30 days.'],
 
 };
 const extended=['sections',...Object.keys(sectionInfo).filter(k=>!['about','posts','articles'].includes(k))];
 const capFor=()=>plans[active.plan]?.cap||0;
 function initBuilder(){
- if(active.plan==='connect')return;
  const order=Object.keys(sectionInfo).filter(k=>k!=='collection');
  if(active.plan!=='business')order.splice(2,2,'about','posts');
- work.sections=[...new Set([...(work.sections||[]),...order].map(k=>k==='products'?'posts':k))];
+ work.sections=[...new Set([...(work.sections||[]),...order].map(k=>k==='products'?'posts':k))].filter(k=>active.plan!=='connect'||k!=='posts');
  for(const k of ['products','faq','services','hidden'])work[k]??=[];
 }
 function sectionsPanel(){
@@ -191,7 +194,8 @@ function drawBuilder(){
  let body='';
  if(section==='sections')body=sectionsPanel();
  if(section==='collection')body=collectionPanel();
- if(section==='map')body=btn('Address & map link','tab:contact','primary','pin')+btn(work.hidden.includes('map')?'Show map':'Hide map','visibility:map');
+ if(section==='map')body=fields.contact.filter(([k])=>['address','map_url'].includes(k)).map(a=>input(a)).join('')+
+   btn(work.hidden.includes('map')?'Show map':'Hide map','visibility:map','wide','pin');
  if(section==='products')body=btn('All items','tab:collection','link','back');
  if(section==='week')body=weekPanel();
  if(section==='callback')body=btn(work.callback?'Turn off callback form':'Enable callback form','toggleCallback','primary wide');
@@ -245,7 +249,7 @@ function addPhotos(el){
 }
 async function builderAction(action){
  const [a,id,n]=action.split(':');
- if(a==='seeThemes'){$('#designs').scrollIntoView({behavior:'smooth'});return}
+ if(a==='seeThemes'){$('#designs').scrollIntoView({behavior:studioBehavior()});return}
  if(a==='startPlan'){if(me.pending){await api('cancel');me.pending=false}purchase();checkout.plan=id;checkout.years=plans[id].years;checkout.theme=id==='connect'?'t007':'t001';offers();return}
  if(a==='task'){
   editor(id);
@@ -289,7 +293,7 @@ async function builderAction(action){
 }
 
 async function loadStats(){
- if(!me?.logged||!me.cards.some(c=>c.plan!=='connect'))return;
+ if(!me?.logged||!me.cards.length)return;
  try{
   const stats=(await api('activity')).cards;
   if(currentScreen!=='dashboard')return;

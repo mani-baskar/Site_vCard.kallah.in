@@ -292,21 +292,37 @@ const pendingClips=new Map()""")
             "const requestPlan=null;":"const requestPlan=source.demo_plans?new URLSearchParams(location.search).get('previewPlan')||'business':null;",
             "const plan=['showcase','business'].includes(requestPlan)?requestPlan:source.outbound?.default_plan==='showcase'?'showcase':'business';":
                 "const plan=requestPlan&&Object.hasOwn(source.demo_plans,requestPlan)?requestPlan:source.outbound?.default_plan||'business';",
-            "if(art.browse&&":"if(plan!=='connect'&&art.browse&&",
+            "return base?setSelection(new URL(base)).href:'';":
+                '''if(!base)return '';
+  const address=setSelection(new URL(base));
+  if(source.demo_plans&&new URL(location.href).searchParams.has('previewPlan'))
+    address.searchParams.set('previewPlan',plan);
+  return address.href;''',
+            "function catalog(){": "function catalog(){if(plan==='connect')return [{id:'all',items:[]}];",
             "const posts=allows('collection')?items():[];":"const posts=plan!=='connect'&&allows('collection')?items():[];",
             "if(channels().length)quick.append(contactButton('btn'));":
-                "if(plan==='connect')basicShortcut(quick);else if(channels().length)quick.append(contactButton('btn'));",
+                "if(plan==='connect'&&destination('whatsapp'))directMessage(quick);else if(channels().length)quick.append(contactButton('btn'));",
+            "if(preview||(sharing&&url&&selectionLabel)){": "if(sharing&&url){",
+            "if(actions.childElementCount)parts.push(actions);":
+                "if(actions.childElementCount)parts.push(actions); if(url&&allows('qr_download'))appendScanCode(parts,url);",
+            "root.replaceChildren(header(),main,foot);scrollToCategory();":
+                "root.replaceChildren(header(),main,foot);revealSections(main,foot);scrollToCategory();",
+
             "if(art.mark){title.prepend":"if(inventory().length&&common.store_title)title.textContent=common.store_title; if(art.mark){title.prepend",
+            # Mobile clips and films already have viewport observers. Only
+            # browsers lacking them need to rescan on every vertical scroll.
+            "window.addEventListener('scroll',scheduleLoops,{passive:true});":
+                "if(!window.IntersectionObserver)window.addEventListener('scroll',scheduleLoops,{passive:true});",
             "function clearGrid(){":"function clearGrid(){photoWatcher?.disconnect();",
             "if(tile.entry&&(platform(tile.entry)!=='youtube'))":"if(tile.entry&&!tile.entry.manual&&(platform(tile.entry)!=='youtube'))",
             "matches.length+' posts',shown":"matches.length+(inventory().length?' items':' posts'),shown",
             'function menu(){': (web/'visitor.js').read_text()+'\nfunction menu(){',
             'section.append(top,grid,more);': 'section.append(top,grid,more);viewPicker(section,grid,more,matches,()=>{const pos=limit;limit+=pageSize;append(pos)});',
-            "if(old)old.replaceWith(menu());": "if(old){old.querySelector('.motion-wall')?.releasePicker?.();old.replaceWith(menu())}",
+            "if(old)old.replaceWith(menu());": "if(old){old.querySelector('.motion-wall')?.releasePicker?.();replaceCollection(old)}",
             '  translate();': """  root.querySelector('.motion-wall')?.releasePicker?.();
   root.querySelector('.kc-nav')?.dispose?.();
+  root.querySelector('.kc-map')?.dispose?.();
   translate();
-  if(plan==='connect'){renderBasicCard();return}
   prepareGoods();""",
             'finishArt(main,foot);': 'finishArt(main,foot);composeSections(main);',
             'function productNumber(item){': "function productNumber(item){if(item.sku)return '#'+item.sku;",

@@ -18,7 +18,11 @@ async function check(record,search,test,route={}){
   const dom=new JSDOM(html,{url:(route.viewPath?origin+route.viewPath:url)+search,virtualConsole:log,runScripts:'dangerously',pretendToBeVisual:true,beforeParse(w){
     w.TextEncoder=TextEncoder;
     w.matchMedia=()=>({matches:false,addEventListener(){},removeEventListener(){}});
-    w.IntersectionObserver=w.ResizeObserver=class{observe(){} disconnect(){} unobserve(){}};
+    w.IntersectionObserver=w.ResizeObserver=class{
+      constructor(cb){this.cb=cb}
+      observe(el){if(el.tagName==="IFRAME")el.enterView=()=>this.cb([{target:el,isIntersecting:true}],this)}
+      disconnect(){} unobserve(){}
+    };
     w.HTMLElement.prototype.scrollIntoView=()=>{};
     w.HTMLDialogElement.prototype.showModal=function(){this.open=true};
     w.HTMLDialogElement.prototype.close=function(){this.open=false;this.dispatchEvent(new w.Event('close'))};
@@ -46,17 +50,17 @@ async function check(record,search,test,route={}){
     test({$,tiles,share,w});
     await new Promise(resolve=>setImmediate(resolve));
     if(errors.length)throw errors[0];
-  }finally{dom.window.close()}
+  }finally{await new Promise(resolve=>setImmediate(resolve));dom.window.close()}
 }
 
 
 async function editor(plan){
   const read=file=>fs.readFileSync(__dirname+'/../web/'+file,'utf8');
-  const data={theme:'t002',defaults:[],posts:['Cakes','Cookies','Cakes',''].map((category,i)=>({
+  const data={theme:'t002',defaults:[],articles:[],posts:['Cakes','Cookies','Cakes',''].map((category,i)=>({
     category,number:'00'+(i+1),title:'Product '+i,url:'',...(category?{subcategory:'Chocolate'}:{})
   }))};
   const card={code:'ABC123',revision:1,plan,data};
-  const launch={plans:{business:{cap:500,price:699,copy:'Quotes'},connect:{cap:0,price:199,copy:'Basic card'}},
+  const launch={plans:{business:{cap:500,price:699,copy:'Quotes'},connect:{cap:0,price:199,copy:'Profile and articles'}},
     screen:'mine',code:card.code,gallery:{cards:[{id:'t002',name:['Bakery']}]}};
   const markup=read('index.html').replace('@@BASE@@',origin).replace('@@DATA@@',JSON.stringify(launch))
     .replace('@@ENDS@@',String(Math.ceil(Date.now()/1000)+1800))
@@ -81,8 +85,14 @@ async function editor(plan){
   try{
     await tick();
     if(plan==='connect'){
-      assert.equal($('.rail [data-go="tab:posts"],.rail [data-go="tab:collection"],.rail [data-go="tab:articles"]'),null);
-      assert.ok($('.rail [data-go="tab:social"]'));
+      assert.equal($('.rail [data-go="tab:posts"],.rail [data-go="tab:collection"],.rail [data-go="tab:products"]'),null);
+      for(const key of ['social','articles','services','map','sections','callback','week','faq','links']){
+        assert.ok($('.rail [data-go="tab:'+key+'"]'),key);
+      }
+      assert.equal($('#pieces [data-go="tab:collection"]'),null);
+      $('.rail [data-go="tab:map"]').click();
+      assert.ok($('[data-field="map_url"]'));assert.ok($('[data-field="address"]'));
+      $('.rail [data-go="tab:articles"]').click();assert.ok($('#form'));
       dom.window.fullView('t002');
       assert.ok($('#previewPlan'));
       $('[data-go="hide"]').click();
@@ -210,6 +220,8 @@ async function main(){
   mixed.demo_plans={business:{price:699,copy:'Quote'},connect:{price:199,copy:'Card'},showcase:{price:399,copy:'Products'}};
   await check(mixed,'?previewPlan=business&category=Cakes&subcategory=Chocolate',({$,tiles})=>{
     assert.ok(tiles().includes('product:BA01') && tiles().length>1);
+    assert.equal($('.kc-map iframe').getAttribute('src'),null);
+    $('.kc-map iframe').enterView();
     assert.ok($('.kc-map iframe').src.startsWith('https://www.google.com/maps?'));
     $('.kc-open').click();
     assert.ok($('.kc-quote'));
@@ -217,9 +229,17 @@ async function main(){
     $('[data-network="manual"]').click();
     assert.deepEqual(tiles(),['product:BA01']);
   });
-  await check(mixed,'?previewPlan=connect',({$})=>{
-    assert.ok($('.basic-details'));assert.ok($('.save-contact'));
-    assert.equal($('.menu,.tile,.reading,.kc-product,.quick-add,.kc-nav,.kc-map,.kc-callback,.kc-services,.kc-offer'),null);
+  mixed.articles=[{title:'Story',url:'https://dnatechy.com/story'}];
+  Object.assign(mixed.common,{callback:true,offer:'Visit',services:[{title:'Pickup'}],
+    week:[{start:'09:00',end:'19:00'}],faq:[{title:'Where?',details:'Trichy'}]});
+  await check(mixed,'?previewPlan=connect&category=Cakes&product=BA01',({$})=>{
+    for(const q of ['.save-contact','.reading-link','.kc-nav','.kc-map iframe','.kc-callback','.kc-services','.kc-offer','.kc-hours','.kc-faq'])assert.ok($(q),q);
+    assert.equal($('.menu,.tile,.kc-product,.quick-add,.jump,.kc-quote'),null);
+    $('.kc-reach').click();assert.ok($('.kc-details'));
+    $('.kc-details+.card-tools button:last-child').click();
+    assert.ok($('.kc-scan svg path'));
+    assert.equal(new URL($('#panel .whatsapp-share').href).searchParams.get('text'),origin+'sample/t021?previewPlan=connect');
+    $('dialog[open]').close();
     assert.equal($('.networks button'),null);
     $('.kc-demo-toggle').click();assert.equal($('.kc-demo').hidden,true);
     $('.kc-return').click();assert.equal($('.kc-demo').hidden,false);
@@ -231,8 +251,8 @@ async function main(){
   delete mixed.demo_plans;
   mixed.outbound.default_plan='connect';
   await check(mixed,'?previewPlan=business&product=BA01',({$})=>{
-    assert.ok($('.basic-details'));
-    assert.equal($('.menu,.reading,dialog[open],.kc-demo'),null);
+    assert.ok($('.reading-link'));assert.ok($('.kc-map'));assert.ok($('.kc-reach'));
+    assert.equal($('.menu,.tile,.kc-product,dialog[open],.kc-demo'),null);
   });
   mixed.outbound.default_plan='showcase';
   await check(mixed,'?previewPlan=business',({$})=>{

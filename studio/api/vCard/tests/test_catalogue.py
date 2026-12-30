@@ -1,5 +1,6 @@
 """The visiting ID, server plan and published snapshot are authoritative."""
 import json
+import os
 from pathlib import Path
 import unittest
 from .support import fixture
@@ -41,45 +42,103 @@ class Catalogue(unittest.TestCase):
         code=self.buy('connect')
         with self.assertRaisesRegex(Denied,'PRODUCT_LIMIT'):
             self.call('save',code=code,plan='business',revision=0,data=dict(theme='t001',products=[{}]))
-        for extra in ({'posts':[dict(title='Post')]}, {'articles':[dict(title='Story')]},
-                      {'services':[dict(title='Visit')]}, {'callback':True}, {'offer':'Banner'}):
+        for extra in ({'posts':[dict(title='Post')]}, {'collection':'My store'}, {'store_title':'Buy'}):
             with self.assertRaisesRegex(Denied, 'CONNECT_ONLY'):
                 self.call('save',code=code,plan='business',revision=0,data=dict(theme='t001',**extra))
         self.call('save',code=code,revision=0,data=dict(theme='t001',name='Shop',phone='9876543210',
-                  social={'instagram':'https://www.instagram.com/shop/'}))
+                  social={'instagram':'https://www.instagram.com/shop/'},about='A family business',
+                  services=[dict(title='Fittings')],faq=[dict(title='How?',details='Visit us')],
+                  articles=[dict(title='News',url='https://example.org/story')],callback=True,
+                  address='Trichy',map_url='https://maps.google.com/?q=Trichy',offer='This week',
+                  review_url='https://maps.google.com/review',brochure='https://example.org/menu.pdf',
+                  booking='https://example.org/visit',week=[dict(start='09:00',end='19:30')],
+                  sections=['articles','posts','map','products','about']))
         self.call('publish',code=code,revision=1)
         public=self.db.record(self.guest,code,False)
         self.assertEqual(public['outbound']['default_plan'],'connect')
-        self.assertEqual(public['articles'],[])
+        self.assertEqual(public['articles'][0]['title'],'News')
         self.assertEqual(public['items'],[])
-        self.assertEqual(public['common']['products'],[])
-        self.assertEqual(public['common']['social_links'][0]['platform'],'instagram')
+        common=public['common']
+        self.assertEqual(common['products'],[])
+        self.assertEqual(common['sections'],['articles','map','about'])
+        for f in ('map_url','address','callback','faq','about','offer','week','review_url','booking','brochure','services'):
+            self.assertTrue(common[f],f)
+        self.assertEqual(common['social_links'][0]['platform'],'instagram')
         self.assertNotIn('collection',public['roles'][0]['actions'])
-        self.assertNotIn(display(code),self.call('activity')['cards'])
+        self.db.action(self.guest,'count',dict(code=code,event='saves'),'test')
+        self.db.action(self.guest,'callback',dict(code=code,phone='9876543210',consent=True),'test')
+        metrics=self.call('activity')['cards'][display(code)]
+        self.assertEqual((metrics['saves'],metrics['callbacks']),(1,1))
+        self.assertEqual(len(self.call('inbox',code=code)['requests']),1)
 
-    def test_connect_legacy_content_is_private_and_retained(self):
+    def test_connect_hidden_sections_and_consent(self):
+        code=self.buy('connect')
+        self.call('save',code=code,revision=0,data=dict(theme='t001',name='Shop',phone='9876543210',
+            about='Private',articles=[dict(title='Private',url='https://example.org/private')],
+            hidden=['articles','map','links','services','faq','about','offer','callback','week','posts'],
+            services=[dict(title='Private')],faq=[dict(title='Private')],callback=True,
+            map_url='https://maps.google.com/?q=Private',website='https://example.org/Private',
+            offer='Private',week=[dict(start='09:00',end='19:30')]))
+        self.call('publish',code=code,revision=1)
+        card=self.db.record(self.guest,code,False)
+        self.assertNotIn('Private',json.dumps(card))
+        self.assertFalse(card['common']['week'])
+        self.assertFalse(card['common']['callback'])
+        with self.assertRaises(Denied):
+            self.db.action(self.guest,'callback',dict(code=code,phone='9876543210',consent=True),'test')
+
+    def test_connect_legacy_content_and_retheme(self):
         code=self.buy('connect')
         old=draft(dict(theme='t001',name='Shop',phone='9876543210',callback=True,
                   posts=[dict(title='Private reel',url='https://www.instagram.com/reel/Abc123/',number='001')],
-                  articles=[dict(title='Private story',url='https://example.org/story')]),'showcase')
+                  products=[dict(sku='KEEP',name='Private product')],collection='Private collection',
+                  articles=[dict(title='Published story',url='https://example.org/story')]),'showcase')
         with self.db.transaction() as q:
             q.execute('UPDATE vc_cards SET draft=?,snapshot=?,first_publish=?,expires=? WHERE code=?',
                       json.dumps(old),json.dumps(old),self.db.now(),self.db.now()+86400,code)
         for who,private in [(self.sid,True),(self.guest,False)]:
-            self.assertNotIn('Private',json.dumps(self.db.record(who,code,private)))
-        for action in ('count','callback'):
-            with self.assertRaises(Denied):
-                self.db.action(self.guest,action,dict(code=code,phone='9876543210',event='opens',consent=True),'test')
-        self.call('design',code=code,revision=0,theme='t007')
-        fresh=self.call('save',code=code,revision=1,data=dict(theme='t007',name='Shop',phone='9876543210'))
+            record=self.db.record(who,code,private)
+            self.assertNotIn('Private',json.dumps(record))
+            self.assertEqual(record['articles'][0]['title'],'Published story')
+        changed=self.call('design',code=code,revision=0,theme='t007')['data']
+        self.assertEqual(changed['articles'][0]['title'],'Published story')
+        changed['articles'][0]['title']='Edited story'
+        fresh=self.call('save',code=code,revision=1,data=changed)
         self.assertEqual(fresh['data']['posts'],[])
-        self.assertEqual(fresh['data']['articles'],[])
+        self.assertEqual(fresh['data']['products'],[])
+        self.assertEqual(fresh['data']['articles'][0]['title'],'Edited story')
+        self.assertEqual(self.db.record(self.guest,code,False)['articles'][0]['title'],'Published story')
         self.call('publish',code=code,revision=2)
         with self.db.transaction() as q:
             row=q.one('SELECT draft,snapshot FROM vc_cards WHERE code=?',code)
         self.assertIn('Private reel',row['draft'])
-        self.assertIn('Private story',row['draft'])
+        self.assertIn('Private product',row['draft'])
+        self.assertIn('Edited story',row['snapshot'])
         self.assertNotIn('Private',row['snapshot'])
+
+    @unittest.skipUnless(os.getenv('VCARD_ASSETS'), 'Build the theme assets first')
+    def test_connect_artwork_payload(self):
+        from ..starter import starter
+        from ..model import render_record
+        import base64
+        assets=Path(os.environ['VCARD_ASSETS'])
+        self.site.assets=assets
+        for n in range(1,22):
+            theme=f't{n:03}'
+            data=starter(assets,theme,'connect')
+            self.assertFalse(data['posts'] or data['products'])
+            self.assertEqual(data['articles'], json.loads((assets/(theme+'.json')).read_text()).get('articles',[]))
+            doc=render_record('ABC234','connect',data,'https://example.org/ABC234')
+            full=self.site.render(doc,1800000000)
+            doc['common']['banner_url']='https://example.org/my-cover.webp'
+            custom=self.site.render(doc,1800000000)
+            meta=json.loads((assets/theme/'guides.json').read_text())
+            for slot,entry in meta.items():
+                if not entry['original']:
+                    continue
+                img=base64.b64encode((assets/theme/entry['file']).read_bytes()).decode()
+                self.assertTrue(img in full,(theme,slot))
+                self.assertEqual(img in custom,slot!='banner_url',(theme,slot))
 
     def test_rich_plans_include_posts_and_articles(self):
         for plan in ('showcase','business'):

@@ -307,3 +307,23 @@ body.lock{background:radial-gradient(ellipse at 0 0,#125a51,transparent 55%),#06
 /* Keep the mobile grid from reinstating hidden preview chrome. */
 #stage.immersive>.viewbar,#stage.immersive>.plan-info{display:none}
 #stage.immersive>.showbar{bottom:max(14px,env(safe-area-inset-bottom));right:max(12px,env(safe-area-inset-right))}
+
+/* The hero stays in place. Smaller sections arrive as they enter the viewport. */
+@keyframes studio-rise{from{opacity:.3;translate:0 20px}to{opacity:1;translate:0 0}}
+@keyframes studio-panel{from{opacity:.65;translate:0 9px}}
+@media(prefers-reduced-motion:no-preference){
+ #stage .studio-enter{animation:studio-rise .64s cubic-bezier(.2,.7,.2,1) var(--stagger,0s) backwards}
+ #sheet[open],.plan-info:not([hidden]),#inspector:not([hidden]),.workspace-nav.expanded .nav-list,.rail.expanded .nav-list{animation:studio-panel .24s ease-out}
+}
+#how,#plans,#designs{scroll-margin-top:88px}
+.rail .nav-set button,.workspace-nav .nav-list button{min-height:44px}
+
+@media(max-width:959px){
+ .workbench .editor{position:relative}
+ .workbench .rail.expanded{position:absolute;inset:0 0 auto;z-index:7;max-height:100%;box-shadow:0 16px 32px #062e2e38;overscroll-behavior:contain;border-radius:0 0 20px 20px}
+ .workbench .rail.expanded .nav-trigger{position:sticky;top:0;z-index:1}
+ .workbench .rail.expanded .nav-list button{min-height:44px}
+}
+@media(min-width:530px) and (max-width:959px){
+ .workbench .rail.expanded .nav-list{grid-template-columns:repeat(3,minmax(0,1fr))}
+}

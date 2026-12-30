@@ -7,7 +7,12 @@ const fields={
 };
 const groups={colour:['Theme colour','theme','Choose a shade for this design. The header, buttons and footer update together.'],meta:['Meta information','news','Optional. Leave blank to use the name, headline and introduction on your card.'],profile:['Profile','user','Start with how you want people to recognise you.'],contact:['Contact','link','Only add details you want to make public. Your sign-in number stays private.'],photo:['Photos','photo','Choose JPG, PNG or WebP files. Images are compressed on this device before saving.'],social:['Social links','social','Only the platforms you fill in will appear.'],posts:['Posts','theme','Paste individual YouTube, Instagram, Facebook or LinkedIn post links.'],articles:['Articles','news','Add a headline and a link to your press coverage or writing.']};
 let work,dirty=false,version=0,delay,problem='',inProgress=null;
-function dashboard(){homeBoard();loadStats()}
+function dashboard(){homeBoard();revealStudio();loadStats()}
+document.addEventListener('keydown',event=>{
+ if(event.key!=='Escape'||sheet.open)return;
+ const trigger=document.querySelector('.rail.expanded .nav-trigger,.workspace-nav.expanded .nav-trigger');
+ if(trigger){trigger.click();trigger.focus({preventScroll:true})}
+});
 function shareCard(code){
  const c=cardFor(code);
  modal('Link & QR','<small>'+esc(c.code)+' · '+(c.first_publish?'Printed QR always uses your visiting ID.':'Your card is private until you publish.')+'</small>'+qrArt(c.permanent)+
@@ -274,18 +279,18 @@ function editor(code){
  dirty=pendingRefresh=false;version++;problem='';guides={};focusPath='';entryIndex=null;
  const biz=active.plan==='business';
  const group=(name,items)=>'<div class="nav-set"><small class="nav-label">'+name+'</small>'+items.map(([k,title,img])=>btn(title,k==='themes'?'themes:'+code:'tab:'+k,'plain',img)).join('')+'</div>';
- const basic=active.plan==='connect';
- const menu=basic?group('Design',[['themes','Themes','theme'],['colour','Colours',''],['photo','Logo & cover','photo']])+
-  group('Visiting card',[['profile','Profile','user'],['contact','Contact','link'],['social','Profile links','social'],['meta','Page details','edit']]):
-  group('Design',[['themes','Themes','theme'],['sections','Sections','cards'],['colour','Colours',''],['photo','Logo & cover','photo']])+
+ const connect=active.plan==='connect';
+ const menu=group('Design',[['themes','Themes','theme'],['sections','Sections','cards'],['colour','Colours',''],['photo','Logo & cover','photo']])+
   group('Business',[['profile','Profile','user'],['contact','Contact','link'],['map','Map','pin'],['social','Social links','social']])+
-  group('Content',[['collection','Collection','box'],['posts','Social posts','social'],...(capFor()?[['products','Products','theme']]:[]),['articles','Articles','news'],['meta','Page details','edit']]);
+  group('Content',[...(connect?[]:[['collection','Collection','box'],['posts','Social posts','social']]),
+   ...(capFor()?[['products','Products','theme']]:[]),['articles','Articles','news'],['services','Services','cards'],['faq','Questions','news']])+
+  group('Visits',[['week','Hours','clock'],['callback','Callbacks','call'],['links','Links','link'],['offer','Offer','news'],['meta','Page details','edit']]);
  screen('editor','<div class="workbench">'+
    '<div class="editbar">'+btn('My cards','home','plain','back')+
    '<b>'+esc(active.code)+'</b><span class="mode">'+esc(planName(active.plan))+'</span>'+
    '<div id="state" role="status">Saved</div>'+btn('Phone','size','desktop')+btn('Save','save','')+btn('Preview','preview','','preview')+btn('Publish','release','primary')+'</div>'+
    '<div class="editor"><nav class="rail" aria-label="Editing tools">'+btn('Menu','menu','nav-trigger','menu')+'<div class="nav-list">'+menu+'</div></nav>'+
-   '<div class="canvas"><div class="coach">'+icon('edit')+(basic?'<span>Select your name, contact details or logo to edit your visiting card.</span>':'<span>Tap a category to filter. Tap the selected name to rename it. Select a photo, link or '+(biz?'product':'post')+' to change it.</span>')+'</div>'+
+   '<div class="canvas"><div class="coach">'+icon('edit')+(connect?'<span>Select an item on your card to edit it. Use Sections to change the order or hide a section.</span>':'<span>Tap a category to filter. Tap the selected name to rename it. Select a photo, link or '+(biz?'product':'post')+' to change it.</span>')+'</div>'+
    '<iframe id="design" title="Edit your card" allow="autoplay; fullscreen"></iframe></div>'+
    '<aside id="inspector" aria-label="Edit selection" hidden><div class="between panelbar"><h2 id="panel-title"></h2>'+btn('Done','done','primary')+'</div>'+
    '<div id="form"></div></aside></div><p id="problem" role="alert"></p></div>');
@@ -339,7 +344,7 @@ function editor(code){
   e.target.classList.remove('example');liveText(k,e.target.value);changed()
  };
  refreshCard();
- editAt(basic?'profile':'sections');
+ editAt('sections');
  loadColour();
  const current=work;
  fetch(new URL('artwork/'+work.theme,base)).then(async r=>{
@@ -359,7 +364,7 @@ function closeTools(){
  focusPath='';entryIndex=null;
 }
 function editAt(tab,path='',index=null){
- if(active.plan==='connect'&&!['profile','contact','social','photo','meta','colour'].includes(tab))return;
+ if(active.plan==='connect'&&['collection','products','posts'].includes(tab))return;
  section=tab;focusPath=path;entryIndex=index;
  $('#inspector').hidden=false;
  showFields();
@@ -373,13 +378,9 @@ function showFields(){
  $('#panel-title').textContent=section==='posts'?'Social posts':group[0];
  const full=section==='colour'||section==='photo'||section==='posts'||section==='articles';
  let items=full?[]:fields[section].filter(a=>!focusPath||a[0]===focusPath.split('.').pop());
- if(active.plan==='connect'){
-  items=items.filter(([k])=>!['about','google_business_url','review_url'].includes(k));
-  if(section==='social')$('#panel-title').textContent='Profile links'
- }
  let content=section==='colour'?colourTools():section==='photo'?photos():full?entries():items.map(a=>section==='social'?input(a,work.social,'social.'+a[0]):input(a)).join('');
  if(section==='posts')content=btn('All items','tab:collection','link','back')+content;
- const hint=active.plan==='connect'&&section==='social'?'Link directly to your social profiles. Posts and articles are available from Showcase.':section==='posts'?(biz?'Choose or type a category and optional subcategory. Product numbers stay the same for quotes.':'Enter a category, optional subcategory and public post link. Visitors can share the selected group.'):group[2];
+ const hint=active.plan==='connect'&&section==='social'?'Add links to your profiles. Use Articles for your writing. Embedded posts are available from Showcase.':section==='posts'?(biz?'Choose or type a category and optional subcategory. Product numbers stay the same for quotes.':'Enter a category, optional subcategory and public post link. Visitors can share the selected group.'):group[2];
  $('#form').innerHTML='<div class="stack">'+(!focusPath&&section!=='photo'?'<p>'+esc(hint)+'</p>':'')+
   (section!=='photo'&&content.includes('class="example"')?exampleHint:'')+content+
   (focusPath||entryIndex!==null?btn('All '+$('#panel-title').textContent.toLowerCase(),'tab:'+section,'link','back'):'')+'</div>';
@@ -390,8 +391,7 @@ function photos(){
  const themeTag=work.theme_color?'<div class="palette-note"><i style="background:'+esc(work.theme_color)+'"></i>Prompt palette · '+esc(work.theme_color.toUpperCase())+'</div>':'';
  if(!focusPath||!slots[focusPath]){
   return themeTag+'<p>Only this design changes. Choose a position to replace its image or get the original and AI prompt.</p>'+
-   Object.keys(slots).filter(k=>active.plan!=='connect'||['banner_url','logo_url','profile_url'].includes(k)||
-    (k==='accent_url'&&['t002','t021'].includes(work.theme))).map(k=>{
+   Object.keys(slots).map(k=>{
     const g=guides[k],url=work[k]||(isExample(k)&&g?.original?g.src:'');
     const sample=url&&!work[k];
     return '<button class="part" data-go="image:'+k+'">'+(url?'<img alt="" src="'+esc(url)+'">':icon('plus'))+
@@ -550,12 +550,17 @@ function prepareCanvas(frame,scroll){
  '.menu-title':'collection','.dial':'phone','.save-contact':'phone','.quick .btn:not(.jump)':'whatsapp',
  '.details h2':'name','.details .line':'address','.details a':'map_url','.reach .btn':'whatsapp'};
  const hot=Object.keys(mapping).concat(['.tabs [data-category]','.sub-tabs [data-subcategory]','[data-slot]','.tile','.networks .social','.reading-link','.profile-link']).join(',');
- style.textContent=':is('+hot+'):hover:not(:has(:is('+hot+'):hover)){cursor:pointer;outline:2px dashed #8667ef;outline-offset:-2px} .tile iframe{pointer-events:none} #card header{cursor:pointer} #card .in-place{display:block;width:100%;min-width:4ch;min-height:1.3em;box-sizing:border-box;outline:2px solid #8864ea;outline-offset:3px;border:0;border-radius:2px;background:#a58eff30;color:inherit;padding:0;font:inherit;text-align:inherit;letter-spacing:inherit;text-transform:inherit;resize:vertical} #card :has(>.in-place){cursor:text;min-width:min(90%,220px)} #card :is(.local,.role):has(>.in-place){display:flex;flex:1} #card textarea.in-place{min-height:3em} #card .identity h1:hover,#card .about:hover{cursor:text}';
+ style.textContent=':is('+hot+'):hover:not(:has(:is('+hot+'):hover)){cursor:pointer;outline:2px dashed #8667ef;outline-offset:-2px} .tile iframe,.kc-map iframe{pointer-events:none} [data-edit-section]{cursor:pointer} [data-edit-section]:hover{outline:2px dashed #8667ef;outline-offset:-2px} #card header{cursor:pointer} #card .in-place{display:block;width:100%;min-width:4ch;min-height:1.3em;box-sizing:border-box;outline:2px solid #8864ea;outline-offset:3px;border:0;border-radius:2px;background:#a58eff30;color:inherit;padding:0;font:inherit;text-align:inherit;letter-spacing:inherit;text-transform:inherit;resize:vertical} #card :has(>.in-place){cursor:text;min-width:min(90%,220px)} #card :is(.local,.role):has(>.in-place){display:flex;flex:1} #card textarea.in-place{min-height:3em} #card .identity h1:hover,#card .about:hover{cursor:text}';
  // The phone search layout normally hides the heading while an input contains text.
  style.textContent+='#card .feed-heading .menu-title:has(>.in-place){display:flex!important;flex:1;min-width:0} #card .feed-heading:has(.in-place) .lookup{display:none} #card .menu-title>.in-place{max-width:100%;font-size:clamp(18px,5vw,34px)}';
  doc.head.append(style);
  doc.addEventListener('click',e=>{
   if(e.target.closest('.in-place,.tools,.jump'))return;
+  const area=e.target.closest('[data-edit-section]');
+  if(area){
+   e.preventDefault();e.stopImmediatePropagation();
+   return editAt(area.dataset.editSection)
+  }
   const line=e.target.closest('[data-contact]');
   if(line){
    e.preventDefault();e.stopImmediatePropagation();
@@ -589,6 +594,7 @@ function prepareCanvas(frame,scroll){
    const i=work[tab].findIndex(x=>posts?('p'+x.number===el.dataset.item):x.url===el.getAttribute('href')||x.url===el.href);
    return i<0?editAt(tab):editAt(tab,tab+'.'+i+'.title',i)
   }
+  if(el.matches('.profile-link')&&[work.booking,work.brochure].includes(el.getAttribute('href')))return editAt('links');
   if(el.matches('.profile-link'))return editAt('contact',['google_business_url','review_url','website'].find(x=>work[x]===el.href||work[x]===el.getAttribute('href'))||'website');
   let path=mapping[Object.keys(mapping).find(k=>el.matches(k))];
   if(el.matches('.details .line')){
@@ -663,7 +669,10 @@ async function handle(action){
  const [a,id]=action.split(':');
  const menu=document.querySelector('.rail,.workspace-nav');
  if(a==='menu'){
-  menu.querySelector('.nav-trigger').setAttribute('aria-expanded',String(menu.classList.toggle('expanded')));return
+  const open=menu.classList.toggle('expanded');
+  menu.querySelector('.nav-trigger').setAttribute('aria-expanded',String(open));
+  if(open)menu.scrollTop=0;
+  return
  }
  if(menu&&menu.classList.contains('expanded')){
   menu.classList.remove('expanded');menu.querySelector('.nav-trigger').setAttribute('aria-expanded','false')

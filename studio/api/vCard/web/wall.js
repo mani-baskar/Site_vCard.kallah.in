@@ -1,3 +1,4 @@
+  const nearby=new Set();
   function layout(){
     if(!stopped)layoutMosaic(grid);
   }
@@ -5,9 +6,15 @@
     const cards=Array.from(grid.children);
     queue=cards.filter(t=>platform(t.entry)==='youtube');
     if(queue.length){
-      if(!stopLoops&&!document.hidden)youtubeAPI();
+      // The player already loads the API on first use. Only consider films
+      // that intersect the viewport and the horizontal swipe container.
       if(!observer&&window.IntersectionObserver){
-        observer=new IntersectionObserver(scheduleLoops,{threshold:[0,.45,.5,.55,.65,1]});
+        observer=new IntersectionObserver(entries=>{
+          for(const e of entries){
+            if(e.isIntersecting)nearby.add(e.target);else nearby.delete(e.target)
+          }
+          scheduleLoops()
+        },{threshold:[0,.35,.4,.45,.5,.55,.6,.65,1]});
       }
       for(const film of queue)observer?.observe(film);
     }
@@ -18,8 +25,8 @@
     }
     queueMicrotask(layout);
   }
-  function visible(tile){
-    if(!tile?.isConnected||stopped||stopLoops||popup.open||document.hidden)return false;
+  function visible(tile,manual=false){
+    if(!tile?.isConnected||stopped||stopLoops||popup.open||document.hidden||(!manual&&observer&&!nearby.has(tile)))return false;
     const r=tile.getBoundingClientRect();
     const h=r.height-(parseFloat(getComputedStyle(grid).getPropertyValue('--rail'))||48);
     if(r.width<200||h<200)return false;
@@ -72,14 +79,19 @@
     if(manual){
       faults.delete(next.entry.id);
       if(!visible(next))next.scrollIntoView({behavior:'instant',block:'center'});
-      if(!visible(next)){openTile(next.entry);return}
+      if(!visible(next,true)){openTile(next.entry);return}
     }
     selectFilm(next);
     scheduleLoops();
   }
   function sync(){
     if(!eligible()||faults.has(lead.entry.id)){
-      selectFilm(queue.find(t=>visible(t)&&!faults.has(t.entry.id))||null);
+      const candidates=observer?nearby:queue;
+      let pick=null;
+      for(const tile of candidates){
+        if(!faults.has(tile.entry.id)&&visible(tile)){pick=tile;break}
+      }
+      selectFilm(pick);
     }
     if(!lead||active)return;
     skip.hidden=queue.length<2;

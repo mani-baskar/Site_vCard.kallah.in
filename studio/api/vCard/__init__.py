@@ -103,12 +103,29 @@ class Site:
             shell=re.sub(r'<meta name="theme-color" content="[^"]+">','<meta name="theme-color" content="'+brand+'">',shell)
         shell=shell.replace('</head>','<style id="brand-style">'+stylesheet(theme,brand)+'</style></head>')
         shell=shell.replace('<title>VCard</title>',head)
-        if (self.assets/theme).is_dir():
-            for file in (self.assets/theme).iterdir():
+        # A customised slot already carries the owner's compressed photo. Include
+        # theme originals only where the browser actually uses the fallback.
+        folder=self.assets/theme
+        if folder.is_dir():
+            sample=record.get('card_id')=='preview_'+theme
+            originals=None
+            if not sample and (folder/'guides.json').is_file():
+                guides=json.loads((folder/'guides.json').read_text())
+                originals={guide['file'] for key,guide in guides.items()
+                           if guide['original'] and common.get('starter_'+key.removesuffix('_url'))
+                           and not common.get(key)}
+            for file in folder.iterdir():
                 if file.suffix not in ('.webp','.png','.jpg','.svg'):
                     continue
-                uri='data:'+('image/svg+xml' if file.suffix=='.svg' else TYPES[file.suffix[1:]])+';base64,'+base64.b64encode(file.read_bytes()).decode()
-                shell=shell.replace('@@BASE@@assets/'+theme+'/'+file.name,uri)
+                marker='@@BASE@@assets/'+theme+'/'+file.name
+                if marker not in shell:
+                    continue
+                if originals is not None and file.name not in originals:
+                    shell=shell.replace(marker,'')
+                    continue
+                mime='image/svg+xml' if file.suffix=='.svg' else TYPES[file.suffix[1:]]
+                uri='data:'+mime+';base64,'+base64.b64encode(file.read_bytes()).decode()
+                shell=shell.replace(marker,uri)
         return (shell.replace('@@BASE@@', self.base).replace('@@ENDS@@', str(ends))
                 .replace('@@RECORD@@', encode(record)))
 

@@ -250,7 +250,7 @@ def render_record(code, plan, data, address):
     common['hours'] = [{'time':data['hours']}] if data.get('hours') else []
     role = dict(id='main', profile_type='BUSINESS' if plan == 'business' else 'PROFESSIONAL',
                 title=data['headline'], company=data['company'], field_ids=[], highlights=[],
-                actions=('save call whatsapp directions email share qr_download website' if plan == 'connect' else
+                actions=('save call whatsapp directions email share qr_download website review' if plan == 'connect' else
                          'save call whatsapp collection directions email share qr_download website review').split(),
                 collection_label={'en': data['collection'] or ('Products' if plan == 'business' else 'My work')})
     groups, children, items = {}, {}, []

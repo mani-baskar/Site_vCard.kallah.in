@@ -6,7 +6,7 @@ const icon=k=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+paths[k]+'
 const btn=(label,action,css='',glyph='')=>'<button type="button" class="'+css+'" data-go="'+esc(action)+'">'+(glyph?icon(glyph):'')+esc(label)+'</button>';
 const closeBtn='<button type="button" class="circle" data-go="close" aria-label="Close">'+icon('close')+'</button>';
 const brand='<a href="./" class="brand" aria-label="KALLAH VCard"><b>K</b>KALLAH <i>VCard</i></a>';
-const errors={CONNECT_ONLY:'Connect includes a basic visiting card. Reload to edit its contact details.',PHOTO:'Choose a JPG, PNG or WebP image up to 20 MB. Try a smaller image if needed.',ACCESS:'Check your access key.',LOCKED:'Preview expired.',UNAVAILABLE:'Studio unavailable. Please try again.',KEY:'Check the stand ID and key. Only a sold, unused key can be activated.',SLUG:'Use 3–40 letters, digits or hyphens starting with a letter. System paths and visiting ID formats are reserved.',TAKEN:'That address is taken. Please choose another.',MOBILE:'Enter a 10-digit Indian mobile number.',WAIT:'Please wait before trying again. Admin codes have a cooldown.',PENDING:'Waiting for approval in the KALLAH Admin app.',DENIED:'That code was not accepted. Please check the Admin app.',OTP:'Enter your four-digit Admin code.',RESTART:'The request expired. Please start again.',PREPAID:'This stand is prepaid. Complete its setup first.',CONTACT_REQUIRED:'Add a name and one public contact method.',QUOTE_DESTINATION:'Add a WhatsApp number or email for quotes.',POST_NUMBER:'Use a unique three-digit product number from 001 to 999.',POST_URL:'Add a title and a valid public Instagram, YouTube, Facebook or LinkedIn post URL.',ARTICLE_URL:'Enter an article link or remove the empty entry.',PHONE:'Check the public phone and WhatsApp numbers. Use 10 digits or +country code.',EMAIL:'Check the email address.',HTTPS_LINK:'Use complete https:// links.',CONFLICT:'A newer draft exists. Reload to avoid replacing it.',USE_OWNER_PHONE:'Your session needs to be refreshed. Please sign in again.',ADMIN_UNAVAILABLE:'The DEV Admin approval service is unavailable.',EXPIRED:'The term has expired. This page is offline.',CHECK_FIELDS:'Check the length and format of your entries.',SIZE:'This draft is too large. Shorten the descriptions.',TOO_MANY_LINKS:'Keep up to 60 posts and 60 articles.'};
+const errors={CONNECT_ONLY:'Embedded social posts and products are available with Showcase or Business.',PHOTO:'Choose a JPG, PNG or WebP image up to 20 MB. Try a smaller image if needed.',ACCESS:'Check your access key.',LOCKED:'Preview expired.',UNAVAILABLE:'Studio unavailable. Please try again.',KEY:'Check the stand ID and key. Only a sold, unused key can be activated.',SLUG:'Use 3–40 letters, digits or hyphens starting with a letter. System paths and visiting ID formats are reserved.',TAKEN:'That address is taken. Please choose another.',MOBILE:'Enter a 10-digit Indian mobile number.',WAIT:'Please wait before trying again. Admin codes have a cooldown.',PENDING:'Waiting for approval in the KALLAH Admin app.',DENIED:'That code was not accepted. Please check the Admin app.',OTP:'Enter your four-digit Admin code.',RESTART:'The request expired. Please start again.',PREPAID:'This stand is prepaid. Complete its setup first.',CONTACT_REQUIRED:'Add a name and one public contact method.',QUOTE_DESTINATION:'Add a WhatsApp number or email for quotes.',POST_NUMBER:'Use a unique three-digit product number from 001 to 999.',POST_URL:'Add a title and a valid public Instagram, YouTube, Facebook or LinkedIn post URL.',ARTICLE_URL:'Enter an article link or remove the empty entry.',PHONE:'Check the public phone and WhatsApp numbers. Use 10 digits or +country code.',EMAIL:'Check the email address.',HTTPS_LINK:'Use complete https:// links.',CONFLICT:'A newer draft exists. Reload to avoid replacing it.',USE_OWNER_PHONE:'Your session needs to be refreshed. Please sign in again.',ADMIN_UNAVAILABLE:'The DEV Admin approval service is unavailable.',EXPIRED:'The term has expired. This page is offline.',CHECK_FIELDS:'Check the length and format of your entries.',SIZE:'This draft is too large. Shorten the descriptions.',TOO_MANY_LINKS:'Keep up to 60 posts and 60 articles.'};
 let me,catalogue,active,section='profile',kind='all',job='',themeFor='',currentScreen='',notifyTimer,checkout={},saving=false;
 const cardFor=code=>me.cards.find(x=>x.code.replace('-','')===code.replace('-',''));
 const theme=id=>catalogue.cards.find(c=>c.id===id);
@@ -36,7 +36,28 @@ function header(){
  btn('Sign in','login','plain')+btn('Get started','purchase','primary'))+'</div></nav>';
 }
 let y=0;window.addEventListener('scroll',()=>{topbar.classList.toggle('away',currentScreen==='gallery'&&scrollY>y&&scrollY>110);y=scrollY},{passive:true});
+// No polling or scroll-time layout reads. Each visible group enters once.
+let studioObserver;
+const studioBehavior=()=>matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth';
+function revealStudio(){
+ studioObserver?.disconnect();
+ if(!window.IntersectionObserver||studioBehavior()==='instant')return;
+ studioObserver=new IntersectionObserver((entries,observer)=>{
+  let order=0;
+  for(const {target,isIntersecting} of entries){
+   if(!isIntersecting)continue;
+   observer.unobserve(target);
+   if(!target.isConnected||target.matches(':focus-within'))continue;
+   target.style.setProperty('--stagger',Math.min(3,order++)*45+'ms');
+   target.classList.add('studio-enter')
+  }
+ },{rootMargin:'0px 0px 28px'});
+ for(const item of stage.querySelectorAll('.topic,.gallery .tile,.how h2,.plan-row article,.prices,.card-list .owner')){
+  if(!item.classList.contains('studio-enter'))studioObserver.observe(item)
+ }
+}
 function screen(name,html){
+ studioObserver?.disconnect();
  stage.classList.remove('immersive');document.body.dataset.screen=name;currentScreen=name;header();stage.innerHTML=html;window.scrollTo(0,0)
 }
 function modal(title,content,style=''){
@@ -68,7 +89,8 @@ function tiles(){
  $('.labels').innerHTML=list.length+' designs <small>'+(list.some(c=>rank(c)<999)?'Recommended first':'')+'</small>';
  $('.gallery').innerHTML=list.map((c,i)=>{
  const picked=themeFor&&cardFor(themeFor).data.theme===c.id;
- return '<button class="tile '+(picked?'active':'')+'" data-go="look:'+c.id+'"><img src="'+c.preview+'" '+(i>7?'loading="lazy"':'')+' alt="">'+(picked||rank(c)<999?'<span class="pick tag">'+(picked?'Selected':'Top match')+'</span>':'')+'<span class="between"><span><strong>'+esc(c.title[0])+'</strong><small>'+esc(c.name[0])+'</small></span>'+icon('arrow')+'</span></button>'}).join('')
+ return '<button class="tile '+(picked?'active':'')+'" data-go="look:'+c.id+'"><img src="'+c.preview+'" '+(i>7?'loading="lazy"':'')+' alt="">'+(picked||rank(c)<999?'<span class="pick tag">'+(picked?'Selected':'Top match')+'</span>':'')+'<span class="between"><span><strong>'+esc(c.title[0])+'</strong><small>'+esc(c.name[0])+'</small></span>'+icon('arrow')+'</span></button>'}).join('');
+ revealStudio()
 }
 let themeList=[],beforeView=0,previewPlan='business',benefitsOpen=true;
 function fullView(id=''){

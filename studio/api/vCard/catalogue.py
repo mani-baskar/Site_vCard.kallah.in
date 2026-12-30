@@ -14,19 +14,15 @@ BADGES = ('', 'New', 'Bestseller', 'Limited', 'Offer', 'Sold out')
 IMAGE = re.compile(r'[a-f0-9]{40}')
 
 
-# Connect keeps contact links (including social profiles) and plain hours.
-# Older records may contain paid features from an earlier DEV version.
-CONNECT_EMPTY = {
-    'posts': [], 'articles': [], 'products': [], 'services': [], 'faq': [], 'week': [],
-    'collection': '', 'all_title': '', 'store_title': '', 'offer': '', 'offer_end': '',
-    'brochure': '', 'booking': '', 'callback': False, 'sections': [], 'hidden': [],
-    'about': '', 'review_url': '', 'google_business_url': '',
-}
+# A collection combines social embeds and manual products. Profile links and
+# articles are independent. Old collections stay in the private owner record.
+CONNECT_EMPTY = {'posts': [], 'products': [], 'collection': '', 'all_title': '', 'store_title': ''}
 
 
-def basic_fields(data):
-    result = {**data, **{key: [] if isinstance(value, list) else value
-                         for key, value in CONNECT_EMPTY.items()}}
+def connect_fields(data):
+    result = {**data, **{k: [] if isinstance(v, list) else v for k, v in CONNECT_EMPTY.items()}}
+    for key in ('sections', 'hidden'):
+        result[key] = [s for s in data.get(key, []) if s not in ('posts', 'products')]
     if 'defaults' in data:
         result['defaults'] = [key for key in data['defaults'] if key.split('.')[0] not in CONNECT_EMPTY]
     return result
@@ -50,7 +46,8 @@ def extras(src, plan):
     for key in ('sections', 'hidden'):
         parts = src.get(key, [])
         check(isinstance(parts, list) and len(parts) <= len(SECTIONS) and all(k in SECTIONS for k in parts))
-        result[key] = list(dict.fromkeys(parts))
+        result[key] = [k for k in dict.fromkeys(parts)
+                       if plan != 'connect' or k not in ('posts', 'products')]
     result['store_title'] = text(src, 'store_title', 65)
     result['offer'] = text(src, 'offer', 150)
     result['offer_end'] = text(src, 'offer_end', 10)
@@ -106,13 +103,13 @@ def validate_release(data, plan):
 
 def visible(data, plan):
     """Strip owner-hidden material before any HTML or metadata is emitted."""
-    if plan == 'connect':
-        return basic_fields(data)
-    doc = dict(data)
+    doc = connect_fields(data) if plan == 'connect' else dict(data)
     for key in doc.get('hidden', []):
         if key == 'links':
             for field in ('website','google_business_url','review_url','brochure','booking'):
                 doc[field] = ''
+        elif key == 'map':
+            doc['map_url'] = ''
         elif key == 'callback':
             doc[key] = False
         elif key in ('about','offer'):

@@ -118,8 +118,8 @@ class Store:
                     new['defaults']=[k for k in new['defaults'] if k!=key and not k.startswith(key+'.')]
             data = new
         if row['plan'] == 'connect':
-            from .catalogue import basic_fields
-            return basic_fields(data)
+            from .catalogue import connect_fields
+            return connect_fields(data)
         return data
 
     def address(self, row):
@@ -292,7 +292,7 @@ class Store:
                 if original.get('_artwork'):
                     data['_artwork'] = original['_artwork']
             if row['plan'] == 'connect':
-                # Retain grandfathered draft content privately when editing basic details.
+                # Keep legacy collections private when editing other sections.
                 from .catalogue import CONNECT_EMPTY
                 previous = json.loads(row['draft'])
                 for key in CONNECT_EMPTY:

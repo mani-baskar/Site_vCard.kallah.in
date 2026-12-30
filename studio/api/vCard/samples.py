@@ -6,8 +6,8 @@ from .model import PRICES
 def offers():
     # Proposed regular prices are illustrative in DEV. Only PRICES enters a bill.
     choices = [
-        ('connect', 2, 349, 'Basic visiting card with contact details, profile links, directions and QR.'),
-        ('showcase', 1, 599, 'Everything in Connect plus social embeds, articles, a map, callbacks and 150 products with search and filters.'),
+        ('connect', 2, 349, 'Contact, QR, social links, articles, services, FAQs, map, hours, callbacks and activity.'),
+        ('showcase', 1, 599, 'Everything in Connect plus embedded social posts and 150 products in one searchable collection.'),
         ('business', 1, 999, 'Everything in Showcase with 500 products and a WhatsApp or email quote cart.'),
     ]
     return {k:dict(years=y,price=PRICES[k][y],regular=r,cap=CAP[k],copy=s) for k,y,r,s in choices}
