@@ -1,0 +1,79 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<title>Terms of use · KALLAH VCard</title><link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#edf4ef;color:#102f2f;display:grid;min-height:100dvh;place-items:center;font:16px/1.5 system-ui,sans-serif;padding:clamp(10px,3vw,34px)}
+main{background:white;max-width:550px;width:100%;box-shadow:0 10px 60px #0e393211;border-radius:24px;padding:clamp(16px,4vw,32px);border:1px solid #d5e2de}
+.brand{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:750}.brand b{background:#063434;color:#cdff9f;font-size:20px;text-align:center;border-radius:10px;width:38px;line-height:38px}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:18px 0}
+button,select{font:inherit;font-size:14px;font-weight:650;min-height:44px;cursor:pointer;background:#f4f8f6;color:#095348;border:1px solid #d0e1db;border-radius:12px;padding:8px 13px;flex:1 1 auto}
+h1{line-height:1.27;font-size:clamp(21px,4.7vw,27px);margin:0}p{margin:12px 0;font-size:15px}#sample{border-radius:12px;background:#fff5dc;padding:10px 14px;color:#664500}
+#record{border-top:1px solid #dae4de;font-size:13px;color:#455d59;padding-top:12px}#status{color:#9a3d1d;font-size:14px}
+#agree{background:#085f55;color:white;flex-grow:3;border-color:#085f55}button:disabled{opacity:.6}
+footer.row{margin:16px 0 0}button:focus-visible,select:focus-visible{outline:3px solid #127e96;outline-offset:2px}
+</style></head>
+<body><main aria-labelledby="title">
+<div class="brand"><b>K</b> KALLAH VCard</div>
+<div class="row"><select id="language" aria-label="Language / மொழி / भाषा"><option value="ta">தமிழ்</option><option value="en">English</option><option value="hi">हिन्दी</option></select>
+<button id="audio"></button></div>
+<h1 id="title">Terms of use</h1><p id="sample" hidden></p><div id="terms"></div>
+<p id="record"></p><p role="status" id="status"></p>
+<footer class="row"><button id="leave"></button><button id="agree" disabled></button></footer>
+<noscript>Please enable JavaScript to review the terms.</noscript></main>
+<script>
+'use strict';
+const {scope,version,words}=@@NOTICE@@, get=id=>document.getElementById(id);
+const key='kallah.agreement.'+scope, select=get('language'),read=get('audio'), agree=get('agree');
+const sample=scope==='samples', speech=window.speechSynthesis;
+function saved(k){try{return localStorage.getItem(k)}catch{return null}}
+const wanted=(new URLSearchParams(location.search).get('lang')||saved('kallah.terms.lang')||saved('kallah.vcard.locale.v1')||navigator.language||'en').split('-')[0];
+select.value=Object.hasOwn(words,wanted)?wanted:'en';
+let current,playing;
+function stop(){
+ if(!playing)return;
+ playing=null;speech.cancel();read.textContent=current.read
+}
+function paint(){
+ stop();
+ document.documentElement.lang=select.value;
+ current=words[select.value];document.title=current.title+' · KALLAH VCard';
+ get('title').textContent=current.heading;get('sample').hidden=!sample;
+ get('sample').textContent=sample?current.sample:'';
+ get('terms').replaceChildren(...current.terms.map(line=>{const p=document.createElement('p');p.textContent=line;return p}));
+ get('record').textContent=current.record;
+ get('leave').textContent=current.exit;agree.textContent=current.accept;read.textContent=current.read;get('status').textContent=''
+}
+select.onchange=paint;paint();
+read.onclick=()=>{
+ if(playing)return stop();
+ const fail=()=>{get('status').textContent=current.silent};
+ if(!speech||!window.SpeechSynthesisUtterance)return fail();
+ const voices=speech.getVoices(),voice=voices.find(v=>v.lang.split(/[-_]/)[0]===select.value);
+ if(voices.length&&!voice)return fail();
+ const line=new SpeechSynthesisUtterance([current.heading,sample?current.sample:'',...current.terms,current.record].join(' '));
+ line.lang=select.value+'-IN';if(voice)line.voice=voice;
+ line.rate=.94;read.textContent=current.stop;playing=line;
+ line.onend=line.onerror=e=>{if(playing!==line)return;playing=null;read.textContent=current.read;if(e.type==='error')fail()};
+ speech.speak(line)
+};
+addEventListener('pagehide',stop);
+get('leave').onclick=()=>{stop();if(window!==parent){parent.postMessage('vcard:decline',location.origin);return}location.replace('@@BASE@@')};
+async function request(data){
+ select.disabled=agree.disabled=true;
+ try{
+  const res=await fetch('@@BASE@@terms',{method:'POST',headers:{'X-VCard':'1','Content-Type':'application/json'},body:JSON.stringify({scope,version,...data})});
+  if(res.status===401||res.status===409)return location.reload();
+  const result=await res.json();if(!res.ok)throw Error();
+  if(result.confirmed){
+   if(result.receipt)try{localStorage.setItem(key,version+'.'+result.receipt);localStorage.setItem('kallah.terms.lang',data.lang)}catch{}
+   location.reload();return
+  }
+ }catch{get('status').textContent=current.error}
+ select.disabled=agree.disabled=false
+}
+agree.onclick=()=>{stop();request({accept:true,lang:select.value})};
+const [old,receipt]=(saved(key)||'').split('.');
+if(old===version&&/^[A-Za-z0-9_-]{43}$/.test(receipt))request({receipt});
+else agree.disabled=false;
+</script></body></html>

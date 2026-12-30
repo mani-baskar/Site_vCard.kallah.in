@@ -33,6 +33,11 @@ class Query:
         return [dict(r) for r in self.cur.fetchall()]
 
 
+# The database binds a paid term to the first publication. An empty snapshot
+# keeps that term intact while a new design is being prepared.
+BETWEEN_DESIGNS = '{}'
+
+
 class Store:
     def __init__(self, connect, config, issuer, mysql=True, clock=time.time):
         self.connect, self.cfg, self.issuer = connect, config, issuer
@@ -82,6 +87,8 @@ class Store:
             q.execute('DELETE FROM vc_sessions WHERE expires<=?', self.now())
             q.execute('DELETE FROM vc_limits WHERE ends<=?', self.now())
             from .activity import RETENTION
+            from .terms import LIFETIME
+            q.execute('DELETE FROM vc_terms_acceptance WHERE accepted_at<=?', self.now()-LIFETIME)
             q.execute('DELETE FROM vc_callbacks WHERE created<=?', self.now()-RETENTION)
             q.execute('INSERT INTO vc_sessions(sid,expires) VALUES(?,?)', self.mac('session', raw), end)
         return raw, end
@@ -137,11 +144,16 @@ class Store:
             return q.one('SELECT * FROM vc_cards WHERE slug=?', code.lower())
         return None
 
+    def live(self, row):
+        return bool(row['snapshot'] and row['snapshot'] != BETWEEN_DESIGNS and row['expires'] > self.now())
+
     def scan(self, q, s, code):
         row = self.read(q, code)
         check(row and row['state'] != 'void', 'NOT_FOUND', 404)
         if row['state'] in ('stock','sold'):
             return dict(screen='setup', code=display(row['code']))
+        if row['snapshot'] == BETWEEN_DESIGNS or (not row['snapshot'] and json.loads(row['draft'] or '{}').get('_needs_design')):
+            return dict(screen='updating',code=row['code'])
         if not row['snapshot']:
             return dict(screen='mine' if row['owner_id']==s['owner_id'] else 'waiting', code=row['code'])
         if row['expires'] <= self.now():
@@ -256,18 +268,42 @@ class Store:
     def summary(self, row):
         return {**{k:row[k] for k in ('channel','plan','years','slug','revision','published_revision','first_publish','expires')},
                 'code':display(row['code']), 'address':self.address(row),
-                'permanent':self.cfg['url']+display(row['code']), 'data':self.current(row)}
+                'permanent':self.cfg['url']+display(row['code']), 'data':self.current(row),
+                'live':self.live(row), 'needs_design':bool(json.loads(row['draft']).get('_needs_design')),
+                'between_designs':row['snapshot']==BETWEEN_DESIGNS}
 
     def edit(self, q, s, b, action):
         row = self.owned(q,s,b.get('code'),True)
         rev = row['revision']
         check(b.get('revision') == rev,'CONFLICT',409)
         now = self.now()
+        removed = bool(json.loads(row['draft']).get('_needs_design'))
+        if action=='remove-design':
+            check(b.get('confirmation')=='DELETE' and not removed, 'CONFIRM_DELETE')
+            # Clear this design's artwork only. Keep the business content private,
+            # other theme sets, order history, callbacks, slug, QR and the paid clock.
+            data = self.current(row, with_artwork=True)
+            data['_needs_design'] = True
+            for field in ART_STATE:
+                data[field] = {} if field == 'framing' else ''
+            data['defaults'] = sorted(set(data.get('defaults', [])) | set(SLOTS))
+            if row['plan']=='connect':
+                from .catalogue import CONNECT_EMPTY
+                previous=json.loads(row['draft'])
+                for field in CONNECT_EMPTY:
+                    if field in previous:
+                        data[field]=previous[field]
+            q.execute('UPDATE vc_cards SET draft=?,revision=?,snapshot=? WHERE code=?',
+                      dump(data),rev+1,BETWEEN_DESIGNS if row['first_publish'] else None,row['code'])
+            return self.summary(self.owned(q,s,row['code']))
+        check(not removed or action=='design','NO_DESIGN',409)
         if action in ('save','design'):
             if action=='design':
                 theme=text(b,'theme')
                 check(theme in THEMES,'THEME')
-                data=retheme(self.current(row, with_artwork=True),starter(self.assets,theme,row['plan']))
+                old = self.current(row, with_artwork=True)
+                old.pop('_needs_design', None)
+                data=retheme(old,starter(self.assets,theme,row['plan']))
             else:
                 data = draft(b.get('data'), row['plan'])
                 original = json.loads(row['draft'])
@@ -319,6 +355,8 @@ class Store:
     def action(self, sid, action, b, ip):
         with self.transaction() as q:
             self.session(q, sid)
+        if action == 'terms':
+            self.throttle('terms:'+sid, 90)
         if action in ('callback','count'):
             self.throttle(action+':'+ip, 5 if action=='callback' else 180)
         if action in ('key','begin','verify'):
@@ -327,6 +365,9 @@ class Store:
                 self.throttle('stand:'+code_of(b.get('code')), 8)
         with self.transaction() as q:
             s = self.session(q, sid, True)
+            if action=='terms':
+                from .terms import consent
+                return consent(self,q,sid,b)
             if action=='me':
                 cards = q.all('SELECT * FROM vc_cards WHERE owner_id=? ORDER BY created DESC', s['owner_id'])
                 return dict(logged=bool(s['owner_id']), cards=[self.summary(r) for r in cards],
@@ -355,7 +396,7 @@ class Store:
                 return self.begin(q,s,b)
             if action=='verify':
                 return self.verify(q,s,b)
-            if action in ('save','design','publish'):
+            if action in ('save','design','publish','remove-design'):
                 return self.edit(q,s,b,action)
             raise Denied('NOT_FOUND',404)
 
@@ -363,7 +404,7 @@ class Store:
         with self.transaction() as q:
             s = self.session(q,sid)
             row = self.owned(q,s,code) if private else self.read(q,code)
-            check(row and (private or (row['snapshot'] and row['expires'] > self.now())), 'NOT_FOUND',404)
+            check(row and (private or self.live(row)), 'NOT_FOUND',404)
             data = json.loads(row['draft' if private else 'snapshot'])
             return render_record(row['code'],row['plan'],data,self.address(row))
 

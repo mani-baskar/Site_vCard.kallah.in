@@ -61,6 +61,33 @@ class Checkout(unittest.TestCase):
         self.sid = self.db.mac("session",reply.pop("_cookie"))
         return reply
 
+    def test_storefront_approved_selections(self):
+        import sys
+        from unittest.mock import patch
+        with patch.dict(sys.modules,{"vCard.shop":shop}):
+            from vCard.shop import manager
+        def window():
+            return self.call('shop-window')['items']
+        def prepare(mode,ids,rev=0,active=True):
+            seed=next(p for p in shop.CATALOG['items'] if p['id']=='coral')
+            data={k:seed[k] for k in ('name','detail','finish','price','category')}
+            data.update(active=active,spotlight=dict(mode=mode,ids=ids))
+            return manager.prepare(self.db,dict(resource='vcard-products',operation='update',
+                expected_revision=rev,target_id='coral',changes=data))
+        self.assertEqual(window()[0]['design'],max(shop.DESIGNS,key=int))
+        for ids in ([],['bad'],['001','001'],list(shop.DESIGNS)[:7]):
+            with self.assertRaisesRegex(Denied,'PROMO'):
+                prepare('trending',ids)
+        payload=prepare('trending',['002','001'])
+        self.assertFalse(any(i.get('trending') for i in window()))
+        manager.execute(self.db,payload,'approval1')
+        self.assertEqual([(p['id'],p['design']) for p in window()[:2]],[('coral','002'),('coral','001')])
+        self.assertTrue(window()[0]['trending'])
+        manager.execute(self.db,prepare('off',[],1),'approval2')
+        self.assertFalse(any(p['id']=='coral' for p in window()))
+        manager.execute(self.db,prepare('trending',['001'],2,False),'approval3')
+        self.assertFalse(any(p['id']=='coral' for p in window()))
+
     def test_totals(self):
         for data, subtotal, fee, tax in [(MIX,204700,5900,37908),(WEB,36500,0,6570),
                                         (GOODS,99800,5900,19026),({"items":{"arch:027":2,"coral:002":1}},114700,0,20646)]:

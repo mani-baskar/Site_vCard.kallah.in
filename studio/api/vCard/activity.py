@@ -35,7 +35,7 @@ def act(db, q, s, action, b):
         return dict(requests=[dict(json.loads(box.decrypt(r['details'].encode())),ref=r['ref'],
                                    created=r['created']) for r in rows])
     row = db.read(q, text(b,'code',40))
-    check(row and row['snapshot'] and row['expires']>now,'NOT_FOUND',404)
+    check(row and db.live(row),'NOT_FOUND',404)
     code = row['code']
     if action == 'count':
         event = b.get('event')

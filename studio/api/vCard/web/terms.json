@@ -1,0 +1,41 @@
+{
+ "en":{
+  "heading":"Before you open this card",
+  "sample":"This is a sample. Do not order or pay using the example details.",
+  "terms":[
+   "KALLAH displays business information and helps you contact the business.",
+   "The listed business is responsible for its offers, orders, payments, delivery and refunds. KALLAH does not process or guarantee those transactions. Verify the seller and payment details first.",
+   "Your legal rights are unchanged. This notice covers listed businesses, not purchases from KALLAH’s own shop."
+  ],
+  "record":"We keep a random receipt, card or sample reference, terms version, language and time for one year to remember your choice.",
+  "accept":"I accept and continue","exit":"Leave","read":"Read aloud","stop":"Stop",
+  "silent":"No voice is available for this language on this device.",
+  "error":"We couldn’t save your choice. Please try again.","title":"Terms of use"
+ },
+ "ta":{
+  "heading":"அட்டையைத் திறக்கும் முன்",
+  "sample":"இது ஒரு மாதிரி அட்டை. இதில் உள்ள விவரங்களைப் பயன்படுத்தி ஆர்டர் செய்யவோ பணம் செலுத்தவோ வேண்டாம்.",
+  "terms":[
+   "வணிக விவரங்களைக் காட்டவும், அந்த வணிகத்தைத் தொடர்புகொள்ளவும் KALLAH உதவுகிறது.",
+   "சலுகை, ஆர்டர், பணம், விநியோகம் மற்றும் பணத்தைத் திருப்பித் தருவது அந்த வணிகத்தின் பொறுப்பு. அந்தப் பரிவர்த்தனைகளை KALLAH நடத்துவதில்லை, உத்தரவாதமும் அளிப்பதில்லை. பணம் செலுத்தும் முன் விற்பனையாளரையும் பண விவரங்களையும் சரிபார்க்கவும்.",
+   "உங்கள் சட்ட உரிமைகள் மாறாது. இந்த விதிகள் KALLAH சொந்தக் கடையில் வாங்கும் பொருட்களுக்குப் பொருந்தாது."
+  ],
+  "record":"உங்கள் தேர்வை நினைவில் வைக்க ஒரு சீரற்ற ரசீது எண், அட்டை அல்லது மாதிரிக் குறிப்பு, விதிகளின் பதிப்பு, மொழி, நேரம் ஆகியவற்றை ஓராண்டு சேமிப்போம்.",
+  "accept":"ஏற்கிறேன், தொடரவும்","exit":"வெளியேறு","read":"வாசித்துக் காட்டு","stop":"நிறுத்து",
+  "silent":"இந்தச் சாதனத்தில் இம்மொழிக்கான குரல் கிடைக்கவில்லை.",
+  "error":"சேமிக்க முடியவில்லை. மீண்டும் முயலவும்.","title":"பயன்பாட்டு விதிகள்"
+ },
+ "hi":{
+  "heading":"कार्ड खोलने से पहले",
+  "sample":"यह नमूना है। इन विवरणों का उपयोग करके ऑर्डर या भुगतान न करें।",
+  "terms":[
+   "KALLAH व्यवसाय की जानकारी दिखाता है और उससे संपर्क करने में आपकी मदद करता है।",
+   "ऑफ़र, ऑर्डर, भुगतान, डिलीवरी और रिफ़ंड की ज़िम्मेदारी उस व्यवसाय की है। KALLAH ये लेनदेन नहीं करता और इनकी गारंटी नहीं देता। पहले विक्रेता और भुगतान विवरण जाँचें।",
+   "आपके कानूनी अधिकार बरकरार हैं। ये शर्तें KALLAH की अपनी दुकान से खरीदारी पर लागू नहीं हैं।"
+  ],
+  "record":"आपका निर्णय याद रखने के लिए हम एक यादृच्छिक रसीद संख्या, कार्ड या नमूने का संदर्भ, शर्तों का संस्करण, भाषा और समय एक वर्ष तक रखते हैं।",
+  "accept":"मैं सहमत हूँ, आगे बढ़ें","exit":"बाहर जाएँ","read":"सुनें","stop":"रोकें",
+  "silent":"इस डिवाइस पर इस भाषा की आवाज़ उपलब्ध नहीं है।",
+  "error":"आपकी सहमति सहेजी नहीं जा सकी। फिर कोशिश करें।","title":"उपयोग की शर्तें"
+ }
+}

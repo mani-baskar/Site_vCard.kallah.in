@@ -307,3 +307,62 @@ body.ks-shopping #stage,body.ks-shopping #top{display:none}
  .ks-collection-card .ks-info p{font-size:13px}
  .ks-intro{font-size:14px}
 }
+
+/* Featured products use the same private mockups as the QR shop. */
+.k-store{grid-column:1/-1;min-width:0;border-radius:22px;scroll-margin-top:12px;margin-top:32px}
+.k-store.compact{margin:0 0 -10px;display:grid;align-items:center;gap:18px;grid-template-columns:216px minmax(0,1fr);padding:14px 18px;background:linear-gradient(115deg,#e2f3e7,#f7fbf3 84%);border:1px solid #cde0d6}
+.store-intro,.store-actions{display:flex;align-items:center;gap:10px}
+.store-intro{justify-content:space-between;margin-bottom:16px}
+.store-intro h2{font-size:clamp(23px,2.1vw,31px);margin-top:6px}
+.compact .store-intro{display:block;margin:0}
+.compact .store-intro h2{font-size:21px}
+.store-actions{flex:none;gap:6px}
+.compact .store-actions{margin-top:8px}
+.store-actions button.circle{width:36px;min-height:36px;height:36px}
+.store-actions .plain{color:#0a554d;padding-inline:1px;font-size:14px;gap:4px}
+.store-actions svg{height:16px;width:16px}
+.store-track{display:flex;gap:14px;overflow-x:auto;overscroll-behavior-inline:contain;scroll-snap-type:x mandatory;scrollbar-width:none;position:relative;min-width:0;padding:2px}
+.store-track::-webkit-scrollbar{display:none}
+.store-tile{display:grid;align-items:center;text-align:left;gap:13px;flex:0 0 clamp(254px,24vw,320px);border-radius:19px;padding:10px 14px 10px 10px;grid-template-columns:105px 1fr 18px;scroll-snap-align:start;white-space:normal;transition:background .18s}
+.store-tile:hover{background:#fbfff9;border-color:#6fada1}
+.store-tile:focus-visible{outline-offset:-3px}
+.store-tile :is(.ks-shot,img){width:100%;height:126px;object-fit:cover;display:block;background:#e8eeec;border-radius:12px;overflow:hidden}
+.store-tile img[hidden]{display:none}
+.store-tile :is(b,small,strong){display:block;overflow-wrap:anywhere}
+.store-tile small{font-size:12px;color:#146757;font-weight:700;letter-spacing:.02em}
+.store-tile b{margin-block:5px 10px;font-size:16px;line-height:1.28}
+.store-tile strong{font-size:18px}
+.store-tile svg{width:17px;color:var(--violet);align-self:start;margin-top:5px}
+.compact .store-track{gap:10px}
+.compact .store-tile{flex-basis:245px;grid-template-columns:64px 1fr 14px;gap:10px;padding:8px;border-radius:16px}
+.compact .store-tile b{font-size:14px;margin:3px 0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.compact .store-tile strong{font-size:15px}
+.compact .store-tile :is(.ks-shot,img){height:80px}
+@media(max-width:960px){
+ .k-store.compact{display:block;margin:0 0 14px;padding:12px}
+ .store-intro,.compact .store-intro{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+ .compact .store-actions{margin:0}
+ .k-store:not(.compact) .store-intro{align-items:flex-start;flex-direction:column}
+ .k-store:not(.compact) .store-intro h2{font-size:23px}
+ .store-tile{flex-basis:min(80%,268px);grid-template-columns:82px 1fr 15px}
+ .store-tile :is(.ks-shot,img){height:105px}
+}
+@media(max-width:540px){
+ nav.bar #ks-entry{width:42px;margin:0 auto 0 0;display:inline-flex;justify-content:center;align-items:center;padding:8px;min-height:42px}
+ nav.bar #ks-entry span,nav.bar #ks-entry>.ks-extra{display:none}
+ nav.bar #ks-entry b{position:absolute}
+ nav.bar .row,nav.bar{gap:6px}
+ .compact .store-tile{flex-basis:85%}
+ .compact .store-intro h2,.store-actions .plain svg{display:none}
+ .compact .store-actions button{font-size:12px}
+ .compact .overline{font-size:10px;letter-spacing:.08em}
+ .store-tile b{font-size:14px}
+}
+@media(max-width:364px){
+ nav.bar .row button{font-size:13px;padding-inline:6px;gap:4px}
+ nav.bar .row .circle{width:34px}
+ nav.bar .brand{font-size:15px;gap:4px}
+ nav.bar .brand b{width:30px;height:32px}
+ nav.bar .row .primary svg{display:none}
+ .compact .overline{display:none}
+}

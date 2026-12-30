@@ -15,7 +15,7 @@ document.addEventListener('keydown',event=>{
 });
 function shareCard(code){
  const c=cardFor(code);
- modal('Link & QR','<small>'+esc(c.code)+' · '+(c.first_publish?'Printed QR always uses your visiting ID.':'Your card is private until you publish.')+'</small>'+qrArt(c.permanent)+
+ ownerPanel('Share & QR',code,'share','<small>'+esc(c.code)+' · '+(c.live?'Printed QR always uses your visiting ID.':'Your card is private until you publish.')+'</small>'+qrArt(c.permanent)+
  '<p>'+esc(c.address)+'</p><div class="two">'+btn('Copy link','copy:'+code)+btn('Save QR','qr:'+code,'primary')+'</div>'+
  '<label>Poster colour<select id="qrColour"><option value="#062e2e">Forest</option><option value="#1a2952">Midnight</option><option value="#681645">Berry</option><option value="#111111">Black</option></select></label>'+btn('Download QR poster · PNG','poster:'+code,'wide')+
  (c.expires*1000>Date.now()?'<a class="btn" href="https://wa.me/?text='+encodeURIComponent(c.data.name+' '+c.address)+'" target="_blank" rel="noopener">Share on WhatsApp</a>':'')+
@@ -72,30 +72,89 @@ function editCategory(all,old,parent){
  };
  validate();box.focus();box.select()
 }
-const categoryOptions=names=>names.map(name=>'<option value="'+esc(name)+'"></option>').join('');
-function categoryFields(obj,i,biz){
- const parent=(obj.category||'').trim();
- const field=(key,label,hint,list,disabled=false)=>{
-  const path='posts.'+i+'.'+key;
-  return '<label>'+label+'<input type="text" maxlength="50" autocomplete="off" class="'+(isExample(path)?'example':'')+'" data-field="'+path+'" list="'+list+'" placeholder="'+hint+'" value="'+esc(obj[key])+'"'+(disabled?' disabled':'')+'></label>'
+// An inline list stays inside the inspector on narrow screens. Free text creates a category.
+function categoryFields(obj,i){
+ const field=(key,caption,hint)=>{
+  const path=section+'.'+i+'.'+key,child=key==='subcategory',disabled=child&&!obj.category?.trim();
+  const id='pick-'+section+'-'+i+'-'+key;
+  return '<div class="cat-choose"><label for="'+id+'">'+caption+'</label><div class="cat-input">'+
+   '<input type="text" maxlength="50" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="'+id+'-options" id="'+id+'" class="'+(isExample(path)?'example':'')+'" data-field="'+path+'" value="'+esc(obj[key])+'" placeholder="'+hint+'" '+(disabled?'disabled':'')+'>'+
+   '<button type="button" aria-label="Choose '+key+'" tabindex="-1" '+(disabled?'disabled':'')+'>'+icon('down')+'</button></div>'+
+   '<div class="cat-options" id="'+id+'-options" role="listbox" aria-label="'+caption+'" hidden></div></div>'
  };
- return '<div class="category-pair">'+field('category','Category',biz?'e.g. Cakes':'e.g. Projects','post-categories')+
-  field('subcategory','Subcategory (optional)',biz?'e.g. Chocolate':'e.g. Portraits','children-'+i,!parent)+
-  '<datalist id="children-'+i+'">'+categoryOptions(parent?categoryNames(parent):[])+'</datalist></div>'
+ return '<div class="category-pair">'+field('category','Category','Choose or type a new category')+
+  field('subcategory','Subcategory (optional)','Choose or type a subcategory')+'</div>'
 }
 function updateCategoryFields(){
- const picker=$('#post-categories');
- if(!picker)return;
- picker.innerHTML=categoryOptions(categoryNames());
- for(const list of $('#form').querySelectorAll('datalist[id^="children-"]')){
-  const i=Number(list.id.slice(9)),parent=work.posts[i].category?.trim();
-  const child=list.previousElementSibling.querySelector('input');
-  child.disabled=!parent;
-  if(!parent)child.value='';
-  list.innerHTML=categoryOptions(parent?categoryNames(parent):[])
- }
  const tools=$('#rename-groups');
  if(tools)tools.innerHTML=renameTools()
+}
+function bindCategories(form){
+ let open=null;
+ function close(){
+  if(!open)return;
+  open.setAttribute('aria-expanded','false');open.removeAttribute('aria-activedescendant');
+  open.closest('.cat-choose').querySelector('[role=listbox]').hidden=true;open=null
+ }
+ function draw(field,filter){
+  if(field.disabled)return;
+  if(open!==field)close();
+  const [key,n,type]=field.dataset.field.split('.'),child=type==='subcategory';
+  const parent=work[key][n].category?.trim(),value=field.value.trim();
+  const all=categoryNames(child?parent:undefined);
+  const values=all.filter(v=>!filter||v.toLowerCase().includes(value.toLowerCase())).sort((a,b)=>a.localeCompare(b));
+  if(value&&!all.includes(value))values.push(value);
+  const list=field.closest('.cat-choose').querySelector('[role=listbox]');
+  list.replaceChildren();
+  for(const name of values){
+   const item=document.createElement('div');
+   item.role='option';item.id=list.id+'-'+list.childElementCount;item.dataset.value=name;
+   item.textContent=(!all.includes(name)?'Use “'+name+'”':name);
+   item.setAttribute('aria-selected',String(name===value));list.append(item)
+  }
+  if(!values.length)list.textContent=child?'Type to add a subcategory':'Type to add a category';
+  list.hidden=false;open=field;field.setAttribute('aria-expanded','true');field.removeAttribute('aria-activedescendant');
+  list.scrollTop=0
+ }
+ function choose(item){
+  const field=open;
+  field.value=item.dataset.value;
+  field.dispatchEvent(new Event('input',{bubbles:true}));
+  field.dispatchEvent(new Event('change',{bubbles:true}));field.focus({preventScroll:true});close()
+ }
+ form.addEventListener('pointerdown',e=>{if(e.target.closest('.cat-options,.cat-input button')&&e.pointerType==='mouse')e.preventDefault()});
+ form.addEventListener('click',e=>{
+  const button=e.target.closest('.cat-input button'),option=e.target.closest('.cat-options [role=option]');
+  if(option&&open)return choose(option);
+  if(button){
+   const field=button.parentElement.querySelector('input');
+   if(open===field)return close();
+   field.focus();return draw(field,false)
+  }
+  if(e.target.matches('.cat-input input'))return draw(e.target,false);
+  close()
+ });
+ form.addEventListener('focusout',e=>{if(open===e.target)setTimeout(()=>{if(e.target===open&&!e.target.closest('.cat-choose').contains(document.activeElement))close()},160)});
+ form.addEventListener('input',e=>{if(e.target.matches('.cat-input input'))draw(e.target,true)});
+ form.addEventListener('keydown',e=>{
+  if(!e.target.matches('.cat-input input'))return;
+  const f=e.target;
+  if(e.key==='Escape'||e.key==='Tab'){close();return}
+  if(e.key==='Enter'&&open){
+   e.preventDefault();
+   const item=document.getElementById(f.getAttribute('aria-activedescendant'));
+   if(item)choose(item);else close();
+   return
+  }
+  if(!['ArrowDown','ArrowUp'].includes(e.key))return;
+  e.preventDefault();if(!open)draw(f,false);
+  const entries=[...f.closest('.cat-choose').querySelectorAll('[role=option]')];
+  if(!entries.length)return;
+  const at=entries.findIndex(x=>x.id===f.getAttribute('aria-activedescendant'));
+  const item=entries[(at<0?(e.key==='ArrowDown'?0:entries.length-1):at+(e.key==='ArrowDown'?1:-1)+entries.length)%entries.length];
+  for(const row of entries)row.classList.toggle('active',item===row);
+  f.setAttribute('aria-activedescendant',item.id);item.scrollIntoView({block:'nearest'})
+ })
 }
 function renameTools(){
  const names=categoryNames();
@@ -111,7 +170,7 @@ function entries(){
  const posts=section==='posts',biz=active.plan==='business';
  let html=posts&&entryIndex===null?input(['collection','Section heading',biz?'Products':'My work']):'';
  if(posts){
-  html+='<datalist id="post-categories">'+categoryOptions(categoryNames())+'</datalist>';
+
   if(entryIndex===null&&work.posts.length)html+='<details class="category-tools"><summary>Rename categories &amp; subcategories</summary><div id="rename-groups">'+renameTools()+'</div></details>'
  }
  return html+work[section].map((obj,i)=>{
@@ -250,7 +309,7 @@ async function inspectInstagram(card,entry){
   if(!r.ok)return;
   const info=await r.json();
   const index=work.posts.indexOf(entry);
-  if(index<0||active!==card||currentScreen!=='editor'||entry.number!==number||
+  if(index<0||active!==card||!$('#form')||entry.number!==number||
      entry.url!==url||info.post!==url||info.kind!=='video'||
      info.canonical!=='https://www.instagram.com/reel/'+match[1]+'/?utm_source=ig_embed')return;
   entry.url=info.canonical;
@@ -294,7 +353,25 @@ function editor(code){
    '<iframe id="design" title="Edit your card" allow="autoplay; fullscreen"></iframe></div>'+
    '<aside id="inspector" aria-label="Edit selection" hidden><div class="between panelbar"><h2 id="panel-title"></h2>'+btn('Done','done','primary')+'</div>'+
    '<div id="form"></div></aside></div><p id="problem" role="alert"></p></div>');
+ bindFields();
+ refreshCard();
+ editAt('sections');
+ loadColour();
+ const current=work;
+ fetch(new URL('artwork/'+work.theme,base)).then(async r=>{
+  if(!r.ok)throw Error('Reference files unavailable');
+  const data=await r.json();
+  if(current!==work||currentScreen!=='editor')return;
+  originalGuides=data.slots;
+  originalColour=originalGuides.banner_url.text.match(/#[0-9a-f]{6}/i)?.[0]||'';
+  for(const ref of Object.values(originalGuides))ref.src=data.images[ref.file];
+  if(section==='colour'&&!work.theme_color&&$('#brand-picker')&&!$('#brand-hex').matches(':focus'))chooseColour('');
+  drawColour();combineGuides()
+ }).catch(()=>{if(current===work)tell('Image guides unavailable. Reopen the editor to retry.')});
+}
+function bindFields(){
  const form=$('#form');
+ bindCategories(form);
  form.onpaste=e=>{
   if(!postField(e.target))return;
   const text=e.clipboardData?.getData('text/plain');
@@ -327,36 +404,17 @@ function editor(code){
   const keys=k.split('.'),last=keys.pop();let src=work;
   for(const n of keys)src=src[n];
   if(postField(el))verifyPosts.add(src);
-  src[last]=e.target.value;markEdited(k);
+  const previous=src[last];src[last]=e.target.value;markEdited(k);
   if(k==='collection')work.store_title='';
-  if(last==='category'&&k.startsWith('products.')){
-   $('#product-children').innerHTML=categoryOptions(categoryNames(el.value.trim()));
-   if(!el.value.trim()){src.subcategory='';$('#form [data-field$=".subcategory"]').value=''}
-  }
-  if(last==='category'&&k.startsWith('posts.')){
+  if(last==='category'&&el.closest('.category-pair')){
    const child=el.closest('.category-pair').querySelector('[data-field$=".subcategory"]');
-   child.disabled=!el.value.trim();
-   if(child.disabled&&src.subcategory){
+   child.disabled=child.nextElementSibling.disabled=!el.value.trim();
+   if(src.subcategory&&previous?.trim()!==el.value.trim()){
     src.subcategory='';child.value='';child.classList.remove('example');markEdited(child.dataset.field)
    }
-   el.closest('.category-pair').querySelector('datalist').innerHTML=categoryOptions(child.disabled?[]:categoryNames(el.value.trim()))
   }
   e.target.classList.remove('example');liveText(k,e.target.value);changed()
  };
- refreshCard();
- editAt('sections');
- loadColour();
- const current=work;
- fetch(new URL('artwork/'+work.theme,base)).then(async r=>{
-  if(!r.ok)throw Error('Reference files unavailable');
-  const data=await r.json();
-  if(current!==work||currentScreen!=='editor')return;
-  originalGuides=data.slots;
-  originalColour=originalGuides.banner_url.text.match(/#[0-9a-f]{6}/i)?.[0]||'';
-  for(const ref of Object.values(originalGuides))ref.src=data.images[ref.file];
-  if(section==='colour'&&!work.theme_color&&$('#brand-picker')&&!$('#brand-hex').matches(':focus'))chooseColour('');
-  drawColour();combineGuides()
- }).catch(()=>{if(current===work)tell('Image guides unavailable. Reopen the editor to retry.')});
 }
 function closeTools(){
  $('#inspector').hidden=true;$('#form').replaceChildren();
@@ -373,7 +431,8 @@ function editAt(tab,path='',index=null){
 }
 function showFields(){
  const biz=active.plan==='business', group=groups[section];
- document.querySelectorAll('.rail button').forEach(b=>b.classList.toggle('on',b.dataset.go==='tab:'+section));
+ document.querySelectorAll('.rail button,.desk-tabs button').forEach(b=>b.classList.toggle('on',b.dataset.go==='tab:'+section));
+ if($('#desk-editor'))$('#desk-editor').dataset.section=section;
  if(extended.includes(section))return drawBuilder();
  $('#panel-title').textContent=section==='posts'?'Social posts':group[0];
  const full=section==='colour'||section==='photo'||section==='posts'||section==='articles';
@@ -403,18 +462,22 @@ function photos(){
  const name=g?.label||slots[k][0];
  return themeTag+'<div class="between"><strong>'+esc(name)+'</strong><small>'+esc(g?g.width+' × '+g.height+' px':'')+'</small></div>'+
   '<div class="upload">'+(src?'<img alt="Current '+esc(name)+'" src="'+esc(src)+'">':'')+
-   (g?btn('Image + AI prompt (.zip)','kit:'+k,'wide'):'')+
+   (g?'<div class="asset-actions"><a class="btn" download="'+work.theme+'-'+g.file+'" href="'+g.src+'">↓ Image</a>'+
+   '<a class="btn" download="'+work.theme+'-'+g.prompt+'" href="data:text/plain;charset=utf-8,'+encodeURIComponent(g.text)+'">↓ Prompt</a></div>'+
+   btn('AI · Theme reference','reference:'+k,'ai-help','spark'):'<small>Loading reference…</small>')+
    '<label class="btn primary">'+icon('photo')+(src?'Replace image':'Upload image')+
    '<input type="file" aria-label="'+esc(name)+'" accept="image/jpeg,image/png,image/webp" data-image="'+k+'"></label>'+
    (k==='logo_url'?'<small>Your uploaded logo also becomes the tab icon.</small>':'')+
    (src?'<div class="framing"><label>Fit<select data-frame="fit"><option value="cover" '+(frame.fit==='cover'?'selected':'')+'>Fill area</option><option value="contain" '+(frame.fit==='contain'?'selected':'')+'>Show whole image</option></select></label>'+
     ['x','y'].map((a,i)=>'<label>'+(i?'Vertical focus':'Horizontal focus')+'<input type="range" min="0" max="100" value="'+frame[a]+'" data-frame="'+a+'"></label>').join('')+'</div>':'')+
-   '<div class="between">'+(src?btn('Remove','clear:'+k,'plain remove'):'')+btn('Reset to theme','restore:'+k,'link')+'</div></div>'+
-   (g?'<div class="guide stack"><strong>'+(g.original?'Theme original':'Theme colour reference')+'</strong><img src="'+g.src+'" alt="Original reference">'+
-   '<small>'+esc(g.placement)+'</small><div class="two"><a class="btn" download="'+work.theme+'-'+g.file+'" href="'+g.src+'">↓ '+(g.original?'Original':'Reference')+'</a>'+
-   '<a class="btn" download="'+work.theme+'-'+g.prompt+'" href="data:text/plain;charset=utf-8,'+encodeURIComponent(g.text)+'">↓ AI prompt</a></div>'+
-   '<small>Attach the reference first in ChatGPT or Google Gemini. '+(work.theme_color&&k!=='logo_url'?'Add a photo or describe the image you want.':'Add your own image second.')+' Paste the prompt and upload the result here.</small>'+
-   '<details><summary>Read prompt</summary><p>'+esc(g.text)+'</p></details>'+btn('Copy prompt','copyPrompt:'+k,'plain','link')+'</div>':'<p>Loading original and AI prompt…</p>')
+   '<div class="between">'+(src?btn('Remove','clear:'+k,'plain remove'):'')+btn('Reset to theme','restore:'+k,'link')+'</div></div>'
+}
+function reference(k){
+ const g=guides[k];if(!g)return;
+ modal('AI · Theme reference','<div class="guide stack"><strong>'+esc(g.label||slots[k][0])+' · '+(g.original?'Theme original':'Colour reference')+'</strong>'+
+  '<img src="'+g.src+'" alt="Original reference"><p>'+esc(g.placement)+'</p>'+
+  '<small>Attach the reference first in ChatGPT or Gemini. '+(work.theme_color&&k!=='logo_url'?'Describe what you want or attach a photo.':'Add your own image second.')+' Paste the prompt, then upload the result here.</small>'+
+  '<details><summary>Read prompt</summary><p>'+esc(g.text)+'</p></details>'+btn('Copy prompt','copyPrompt:'+k,'primary','link')+'</div>')
 }
 function frameInput(input){
  const k=focusPath;if(!slots[k])return;
@@ -668,22 +731,36 @@ function confirmRelease(){
 async function handle(action){
  const [a,id]=action.split(':');
  const menu=document.querySelector('.rail,.workspace-nav');
+ if(a==='shareDemo')return shareDemo(id);
+ if(a==='copyDemo'){
+  const box=$('#shared-design');
+  try{await navigator.clipboard.writeText(box.value);closeSheet();tell('Design link copied · '+cap(previewPlan))}
+  catch{box.focus();box.select();tell('Select and copy this link.')}
+  return
+ }
+ if(a==='nativeDemo'){
+  try{await navigator.share({url:$('#shared-design').value})}catch(e){if(e.name!=='AbortError')throw e}return
+ }
  if(a==='menu'){
   const open=menu.classList.toggle('expanded');
   menu.querySelector('.nav-trigger').setAttribute('aria-expanded',String(open));
-  if(open)menu.scrollTop=0;
+  if(open){menu.scrollTop=0;if(menu.classList.contains('workspace-nav'))menu.scrollIntoView({block:'nearest'})}
   return
  }
  if(menu&&menu.classList.contains('expanded')){
   menu.classList.remove('expanded');menu.querySelector('.nav-trigger').setAttribute('aria-expanded','false')
  }
+ if(currentScreen==='dashboard'&&$('#desk-editor')&&
+   ['home','share','activity','inbox','browse','edit','task','themes','qrshop','purchase','logout','release','save','deleteDesign'].includes(a))await save();
+ if(a==='deleteDesign')return removeDesign(id);
+ if(a==='confirmDesign')return confirmDesign(id);
  if(a==='activity')return seeActivity(id);
  if(a==='qrshop'){location.hash='shop';return}
  if(a==='postItem')return editAt('posts','',Number(id));
  if(a==='addPost'){editAt('posts');return handle('add')}
  if(a==='startGoods'){editAt('products');return builderAction('newGoods')}
  if(a==='inbox')return inbox(id,action.split(':')[2]);
- if(a==='callbackSettings'){closeSheet();editor(id);return editAt('callback')}
+ if(a==='callbackSettings'){closeSheet();return manageHere(id,'callback')}
  if(a==='poster')return poster(id);
  if(['toggleCallback','weekSwitch','dayOff','copyWeek','seeThemes','startPlan','task','size','shift','visibility','goods','newGoods','finishGoods','hideGoods','clearGoods','variant','deleteVariant','newBlock','deleteBlock'].includes(a))return builderAction(action);
  if(currentScreen==='editor'&&['home','themes','preview','release','save','logout'].includes(a))await save();
@@ -697,17 +774,8 @@ async function handle(action){
   return
  }
  if(a==='image')return editAt('photo',id);
- if(a==='kit'&&guides[id]){
-  const themeId=work.theme;
-  const r=await fetch(new URL('kit/'+themeId+'/'+id+(work.theme_color?'/'+work.theme_color.slice(1):''),base));
-  if(!r.ok)throw Error(r.status===403?'LOCKED':'Could not load this reference.');
-  const {zip}=await r.json();
-  const link=document.createElement('a');
-  link.download=themeId+'-'+id.split('_')[0]+'.zip';
-  link.href=URL.createObjectURL(new Blob([Uint8Array.from(atob(zip),ch=>ch.charCodeAt(0))],{type:'application/zip'}));
-  link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000);return
- }
- if(a==='copyPrompt'){await navigator.clipboard.writeText(guides[id].text);tell('Prompt copied');return}
+ if(a==='reference')return reference(id);
+ if(a==='copyPrompt'){await navigator.clipboard.writeText(guides[id].text);closeSheet();tell('Prompt copied');return}
  if(a==='compare'){
   const f=$('#stage iframe'),b=$('[data-go="compare:'+id+'"]');
   const sample=f.getAttribute('src').startsWith('sample/');
@@ -727,8 +795,8 @@ async function handle(action){
  if(a==='done'){await save();closeTools();return}
  if(a==='return'){history.replaceState(null,'',location.pathname);leaveView();return}
  if(a==='close')return closeSheet();
- if(a==='home')return dashboard();
- if(a==='browse')return gallery();
+ if(a==='home'){if(sheet.open)closeSheet();return dashboard()}
+ if(a==='browse'){history.replaceState(null,'',base);return gallery()}
  if(a==='login')return signIn();
  if(a==='logout'){
   if(dirty)await save();await api('logout');location.replace(base);return
@@ -759,20 +827,25 @@ async function handle(action){
  if(a==='demoPlan'){if(themeList.length!==catalogue.cards.length)themeList=catalogue.cards.map(c=>c.id);previewPlan=id;benefitsOpen=true;return fullView(({connect:'t007',showcase:'t001',business:'t021'})[id])}
  if(a==='look')return fullView(id);
  if(a==='choose')return selectTheme(id);
- if(a==='edit')return editor(id);
+ if(a==='edit')return cardFor(id).needs_design?gallery(id):editor(id);
  if(a==='themes'){kind='all';job='';return gallery(id)}
  if(a==='share')return shareCard(id);
- if(a==='copy'){await navigator.clipboard.writeText(cardFor(id).address);closeSheet();tell('Link copied');return}
+ if(a==='copy'){
+  const href=cardFor(id).address;
+  try{await navigator.clipboard.writeText(href);if(sheet.open)closeSheet();tell('Link copied')}
+  catch{const field=document.createElement('input');field.value=href;field.readOnly=true;$('.owner-panel,#sheet .steps')?.append(field);field.select()}
+  return
+ }
  if(a==='qr'){
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([qrArt(cardFor(id).permanent)],{type:'image/svg+xml'}));
   a.download='KALLAH-DEV-'+id+'.svg';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);return
  }
- if(a==='tab'){if(!$('#inspector').hidden&&id===section&&!focusPath&&entryIndex===null)return closeTools();return editAt(id)}
+ if(a==='tab'){if($('#desk-editor'))return editAt(id);if(!$('#inspector').hidden&&id===section&&!focusPath&&entryIndex===null)return closeTools();return editAt(id)}
  if(a==='add'){
   const r={title:'',url:''};
   if(section==='posts'){
    let no=1;while(work.posts.some(x=>Number(x.number)===no))no++;
-   const selected=new URLSearchParams($('#design').contentWindow.location.search);
+   const selected=new URLSearchParams($('#design')?.contentWindow?.location.search||'');
    const category=selected.get('category')||'',subcategory=selected.get('subcategory')||'';
    Object.assign(r,{category,subcategory,details:'',number:String(no).padStart(3,'0')})
   }
@@ -797,7 +870,14 @@ document.addEventListener('click',async e=>{
  catalogue=launch.gallery;me=await api('me');
  if(launch.screen==='mine'){history.replaceState(null,'',base);return editor(launch.code)}
  if(launch.screen!=='home')return access(launch.screen);
- if(me.logged)return dashboard();
+ const url=new URL(location.href), design=url.searchParams.get('template'),plan=url.searchParams.get('previewPlan')||url.searchParams.get('plan');
+ if(theme(design)){
+  themeList=catalogue.cards.map(t=>t.id);
+  previewPlan=Object.hasOwn(plans,plan)?plan:'business';
+  history.replaceState(null,'',base);return fullView(design)
+ }
+ if(me.logged&&url.hash!=='#designs'&&url.hash!=='#plans'&&url.hash!=='#how'&&url.hash!=='#store')return dashboard();
  gallery();
+ if(['#designs','#plans','#how','#store'].includes(url.hash))requestAnimationFrame(()=>$(url.hash)?.scrollIntoView());
  if(location.pathname.endsWith('/dashboard'))signIn()
 })().catch(e=>{stage.innerHTML='<div class="center"><div class="access"><h2>Couldn’t open the studio.</h2><a class="btn wide" href="./">Try again</a></div></div>';fail(e)})

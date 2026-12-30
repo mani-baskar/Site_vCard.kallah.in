@@ -75,7 +75,7 @@ function avatar(c){return '<img alt="" src="'+c.preview+'">'}
 function gallery(code=''){
  themeFor=code;const change=Boolean(code);
  const list=['all','individual','business'];
- const hero=change?'<div class="between"><h1>Choose a design</h1>'+btn('Back','edit:'+code,'','back')+'</div><p style="margin-top:12px">'+esc(label(cardFor(code)))+' · Your edits stay with you. Photos and cropping are saved separately for each design.</p>':
+ const hero=change?'<div class="between"><h1>Choose a design</h1>'+btn('My cards','home','','back')+'</div><p style="margin-top:12px">'+esc(label(cardFor(code)))+' · Your edits stay with you. Photos and cropping are saved separately for each design.</p>':
  welcome();
  screen('gallery','<div class="wrap">'+hero+'<div class="filter"><div class="pills">'+list.map(k=>btn(cap(k),'kind:'+k,k===kind?'on':'')).join('')+'</div><select aria-label="Show profession first" id="profession"><option value="">All professions</option>'+catalogue.jobs.filter(j=>j.id!=='other'&&(kind==='all'||j.type===kind||j.type==='all')).sort((a,b)=>a.label[0].localeCompare(b.label[0])).map(j=>'<option value="'+esc(j.id)+'" '+(j.id===job?'selected':'')+'>'+esc(j.label[0])+'</option>').join('')+'<option value="other" '+(job==='other'?'selected':'')+'>Other</option></select></div><div class="labels"></div><div class="gallery"></div>'+(change?'':guide())+'</div>');
  $('#profession').onchange=e=>{job=e.target.value;tiles()};tiles()
@@ -88,7 +88,7 @@ function tiles(){
  themeList=list.map(c=>c.id);
  $('.labels').innerHTML=list.length+' designs <small>'+(list.some(c=>rank(c)<999)?'Recommended first':'')+'</small>';
  $('.gallery').innerHTML=list.map((c,i)=>{
- const picked=themeFor&&cardFor(themeFor).data.theme===c.id;
+ const picked=themeFor&&!cardFor(themeFor).needs_design&&cardFor(themeFor).data.theme===c.id;
  return '<button class="tile '+(picked?'active':'')+'" data-go="look:'+c.id+'"><img src="'+c.preview+'" '+(i>7?'loading="lazy"':'')+' alt="">'+(picked||rank(c)<999?'<span class="pick tag">'+(picked?'Selected':'Top match')+'</span>':'')+'<span class="between"><span><strong>'+esc(c.title[0])+'</strong><small>'+esc(c.name[0])+'</small></span>'+icon('arrow')+'</span></button>'}).join('');
  revealStudio()
 }
@@ -106,13 +106,16 @@ function fullView(id=''){
  const route=preview?'draft/'+active.code:themeFor?'try/'+themeFor+'/'+id:'sample/'+id+'?previewPlan='+previewPlan;
  const button=(label,cmd,svg)=>'<button type="button" data-go="'+cmd+'" class="circle" aria-label="'+label+'" title="'+label+'">'+icon(svg)+'</button>';
  const controls=preview?btn('Edit','return','plain','back')+btn('Publish','release','primary','next'):
-  (themeFor?btn('Original','compare:'+id,'plain'):'')+button('Previous','look:'+target(-1),'back')+btn('Next','look:'+target(1),'','next')+btn('Choose this','choose:'+id,'primary');
+  (themeFor?btn('Original','compare:'+id,'plain'):'')+button('Previous','look:'+target(-1),'back')+btn('Next','look:'+target(1),'','next')+btn('Choose this','choose:'+id,'primary')+(demo?button('Share this plan','shareDemo:'+id,'social'):'');
  screen('viewer','<div class="viewbar">'+button('Back','return','close')+'<strong>'+esc(preview?'Private preview':theme(id).name[0])+'</strong>'+bar+'<div class="row">'+controls+
   btn('Hide header','hide','plain hidebar','preview')+'</div></div>'+info+btn('Show header','showbar','showbar','preview')+
   '<iframe title="Card preview" allow="autoplay; fullscreen; clipboard-write" src="'+esc(route)+'"></iframe>');
  if(demo){
   const box=$('.plan-info');
-  const update=()=>{box.querySelector('span').textContent=cap(previewPlan)+' · '+plans[previewPlan].copy};
+  const update=()=>{
+   const address=new URL(base);address.searchParams.set('template',id);address.searchParams.set('previewPlan',previewPlan);
+   address.hash='preview';history.replaceState({view:true},'',address);
+   box.querySelector('span').textContent=cap(previewPlan)+' · '+plans[previewPlan].copy};
   box.querySelector('button').onclick=()=>{box.hidden=true;benefitsOpen=false};
   $('#previewPlan').onchange=e=>{
    previewPlan=e.target.value;benefitsOpen=true;box.hidden=false;update();
@@ -121,6 +124,22 @@ function fullView(id=''){
   update()
  }
 }
+function shareDemo(id){
+ const url=new URL('sample/'+id,base);
+ url.searchParams.set('previewPlan',previewPlan);
+ const title=theme(id).name[0]+' · '+cap(previewPlan);
+ modal('Share this design','<div class="feature">'+avatar(theme(id))+'<div><strong>'+esc(title)+'</strong><p>Opens with the selected plan.</p></div></div>'+
+   qrArt(url.href)+'<input readonly id="shared-design" aria-label="Design link" value="'+esc(url.href)+'">'+
+   '<div class="two">'+btn('Copy link','copyDemo','primary','link')+
+   '<a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent(title+' '+url.href)+'">WhatsApp</a></div>'+
+   (navigator.share?btn('More ways to share','nativeDemo','plain','social'):''))
+}
+addEventListener('message',event=>{
+ if(event.origin===location.origin&&event.data==='vcard:decline'&&currentScreen==='viewer'&&event.source===$('#stage iframe')?.contentWindow){
+   history.replaceState(null,'',location.pathname);
+   leaveView()
+ }
+});
 function leaveView(){
  if(currentScreen!=='viewer')return;
  const preview=!location.hash&&!!active&&!!$('#stage iframe')&&$('#stage iframe').getAttribute('src').startsWith('draft/');
@@ -134,8 +153,8 @@ function access(mode){
   screen('setup','<div class="center"><div class="access"><div class="stamp">K</div><div class="eyebrow">KALLAH VCard · QR stand</div><h1>Set up your card</h1><p>Your visiting ID</p><div class="code">'+esc(launch.code)+'</div>'+btn('Setup','setup','primary wide','next')+'</div></div>');
   topbar.innerHTML='';return
  }
- const msg={unknown:'We couldn’t find this card.',waiting:'This card is being set up.',expired:'This card is currently offline.'};
- screen('message','<div class="center"><div class="access"><div class="stamp">K</div><h2>'+msg[mode]+'</h2>'+btn('Sign in as owner','login','wide')+'</div></div>');topbar.innerHTML=''
+ const msg={updating:'This card is being updated. The same link will work when the new design is published.',unknown:'We couldn’t find this card.',waiting:'This card is being set up.',expired:'This card is currently offline.'};
+ screen('message','<div class="center"><div class="access"><div class="stamp">K</div><h2>'+msg[mode]+'</h2>'+ (me.logged?btn('My cards','home','wide'):btn('Sign in as owner','login','wide'))+'</div></div>');topbar.innerHTML=''
 }
 function keyForm(){
  modal('Activate your stand','<p>Enter the private key packed with stand <b>'+esc(launch.code)+'</b>.</p><form class="stack" data-form="key"><label>Activation key<input name="key" autocomplete="off" maxlength="36" required placeholder="XXXX-XXXX-XXXX-XXXX"></label><button class="primary">Check key '+icon('next')+'</button></form>')

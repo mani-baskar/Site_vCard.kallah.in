@@ -34,7 +34,7 @@
       group=pathGroup() || group;
       if (!items.some(p=>p.category===group)) group='all';
       storefront();
-      update();
+      update();openPick();
       if (removed) tell('Unavailable products were removed from your cart.');
     } catch {
       if (seq!==catalogRequest || shop.hidden) return;
@@ -717,7 +717,85 @@
 
   // Mount outside #stage. Theme previews, the editor and public cards own their DOM.
   const compact = matchMedia('(max-width: 540px)');
+  // The featured row reuses the same mockups and opens the exact priced SKU.
+  let shopPick=null, mountedWindow=null, disconnectWindow=()=>{};
+  function openPick() {
+    const pick=shopPick;
+    if(!pick||!catalogReady||shop.hidden)return;
+    shopPick=null;
+    if(pick.design&&group===pick.category&&collection(group)&&designs.has(pick.design))showDesign(pick.design);
+    else if(!pick.design&&find(pick.id))details(find(pick.id));
+    else tell('That item is no longer listed. Please choose another.');
+  }
+  async function featureWindow(root) {
+    const track=root.querySelector('.store-track'), auto=root.querySelector('[data-auto]');
+    const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+    let playing=!reduce.matches, inView=false, clock;
+    const sync=()=>{
+      clearInterval(clock);
+      auto.textContent=playing?'Ⅱ':'▶';
+      auto.setAttribute('aria-label',playing?'Pause rotation':'Play rotation');
+      if(!document.hidden&&shop.hidden&&playing&&inView&&track.scrollWidth>track.clientWidth+1)
+        clock=setInterval(()=>{
+          if(!root.isConnected||!shop.hidden||root.matches(':hover')||root.querySelector('.store-track:focus-within'))return;
+          move(1)
+        },4700)
+    };
+    function move(direction){
+      const amount=track.children[1]?.offsetLeft-track.children[0]?.offsetLeft;
+      if(!amount)return;
+      const end=track.scrollWidth-track.clientWidth;
+      const left=direction>0&&track.scrollLeft>=end-3?0:
+        direction<0&&track.scrollLeft<3?end:track.scrollLeft+direction*amount;
+      track.scrollTo({left,behavior:reduce.matches?'instant':'smooth'})
+    }
+    const pause=()=>{playing=false;sync()};
+    auto.onclick=()=>{playing=!playing;sync()};
+    for(const b of root.querySelectorAll('[data-slide]'))b.onclick=()=>{pause();move(Number(b.dataset.slide))};
+    for(const e of ['pointerdown','wheel','keydown'])track.addEventListener(e,pause,{passive:true});
+    const observer=window.IntersectionObserver?new IntersectionObserver(entries=>{
+      inView=entries.some(e=>e.isIntersecting);sync()
+    }):null;
+    observer?.observe(root);if(!observer)inView=true;
+    addEventListener('resize',sync);document.addEventListener('visibilitychange',sync);
+    reduce.addEventListener?.('change',pause);
+    disconnectWindow=()=>{
+      observer?.disconnect();clearInterval(clock);
+      removeEventListener('resize',sync);document.removeEventListener('visibilitychange',sync);
+      reduce.removeEventListener?.('change',pause)
+    };
+    try{
+      const {items:promos}=await api('shop-window');
+      if(!root.isConnected)return;
+      if(!promos.length){root.hidden=true;return}
+      track.replaceChildren();
+      for(const p of promos){
+        const card=document.createElement('button');
+        card.type='button';card.className='store-tile';
+        const src=p.image||defaults.get(p.id);
+        const photo=p.design?thumbnail({id:p.design,name:p.title},p.category):
+           '<img src="'+esc(src)+'" alt="" loading="lazy">';
+        card.innerHTML=photo+'<span class="store-text"><small>'+(p.trending?'Trending · ':'')+esc(p.name)+'</small>'+
+          (p.design?'<b>'+esc(p.title)+'</b>':'')+'<strong>'+price(p.price)+'</strong></span>'+icon('arrow');
+        card.onclick=()=>{pause();shopPick=p;location.hash=routes.get(p.category)||'#shop'};
+        track.append(card)
+      }
+      loadPhotos(track);sync()
+    }catch{
+      if(!root.isConnected)return;
+      root.querySelectorAll('[data-slide],[data-auto]').forEach(b=>b.hidden=true);
+      track.innerHTML='<a href="#shop">Browse available QR accessories →</a>'
+    }
+  }
+  function syncWindow(){
+    const next=$('.k-store');
+    if(next===mountedWindow)return;
+    disconnectWindow();mountedWindow=next;
+    if(next)featureWindow(next)
+  }
+
   function mount() {
+    syncWindow();
     const nav = topbar.querySelector('nav.bar');
     const available = nav && (currentScreen==='dashboard' || (currentScreen==='gallery' && !themeFor));
 
@@ -728,8 +806,7 @@
       entry.title='QR shop';
       entry.innerHTML=bag+'<span>Shop<span class="ks-extra"> QR accessories</span></span><b data-ks-count hidden></b><span class="ks-extra">'+icon('next')+'</span>';
       entry.onclick=()=>{location.hash='shop'};
-      if (compact.matches) stage.querySelector('.wrap').prepend(entry);
-      else nav.querySelector('.row').before(entry);
+      nav.querySelector('.row').before(entry);
     }
     const open = !!available && shopHash();
     if (open && shop.hidden) {
@@ -750,7 +827,7 @@
       grid();
     } else if (!open && !shop.hidden) {
       if (dialog.open) dialog.close();
-      catalogRequest++;
+      catalogRequest++;shopPick=null;
       shop.hidden=true;
       shop.replaceChildren();
       document.body.classList.remove('ks-shopping');

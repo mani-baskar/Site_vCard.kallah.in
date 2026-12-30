@@ -114,9 +114,10 @@ async function editor(plan){
     const parent=$('[data-field="posts.3.category"]');
     change(parent,'Cookies');
     assert.equal(child.disabled,false);
-    assert.equal($('#children-3 option').value,'Chocolate');
+    child.click();assert.equal($('#pick-posts-3-subcategory-options [role=option]').dataset.value,'Chocolate');
     change(child,'Lemon');
-    assert.deepEqual([...$('#children-0').options].map(o=>o.value),['Chocolate']);
+    $('[data-field="posts.0.subcategory"]').click();
+    assert.deepEqual([...$('#pick-posts-0-subcategory-options').children].map(o=>o.dataset.value),['Chocolate']);
     change(parent,'');
     assert.equal(child.disabled,true);
     assert.equal(child.value,'');
@@ -241,7 +242,7 @@ async function main(){
     assert.equal(new URL($('#panel .whatsapp-share').href).searchParams.get('text'),origin+'sample/t021?previewPlan=connect');
     $('dialog[open]').close();
     assert.equal($('.networks button'),null);
-    $('.kc-demo-toggle').click();assert.equal($('.kc-demo').hidden,true);
+    $('.kc-demo-toggle:not(.kc-send)').click();assert.equal($('.kc-demo').hidden,true);
     $('.kc-return').click();assert.equal($('.kc-demo').hidden,false);
   });
   await check(mixed,'?previewPlan=showcase&collection=Cakes&group=Chocolate',({$})=>{

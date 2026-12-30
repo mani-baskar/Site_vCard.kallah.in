@@ -8,7 +8,7 @@ import re
 import stat
 from urllib.parse import urlsplit, parse_qs
 from cryptography.fernet import InvalidToken
-from . import CATALOG, RECEIPTS, FIELDS, ShopStore, as_order, inventory
+from . import DESIGNS, COLLECTIONS, CATALOG, RECEIPTS, FIELDS, ShopStore, as_order, inventory
 from .. import HOME, settings, mysql_connect
 from ..model import ALPHABET, code_of, display, Denied, check, dump, photo, text
 
@@ -236,7 +236,8 @@ def read(store, view, args):
             row = stand_row(q,visiting_id(args["code"]),view=="stand-key")
             return stand_key(store,row) if view=="stand-key" else stand_detail(store,q,row)
         if view == "products":
-            return dict(items=inventory(q, True), categories=CATALOG["categories"])
+            return dict(items=inventory(q, True), categories=CATALOG["categories"],
+                        designs=[{"id":d["id"],"name":d["name"]} for d in DESIGNS.values()])
         if view == "orders":
             return listing(store, q, args)
         rid = text(args, "receipt", 32)
@@ -330,13 +331,28 @@ def prepare(store, body):
           and body.get("operation") == ("update" if old else "create"), "STALE_REVISION", 409)
     art = None
     if kind == PRODUCT:
-        check(set(req) <= {"name","category","price","finish","detail","active","image","photos","videos"})
+        check(set(req) <= {"name","category","price","finish","detail","active","image","photos","videos","spotlight"})
         item = {k: clean(req, k, limit) for k, limit in (
             ("name", 72), ("category", 40), ("finish", 72), ("detail", 360))}
         check(item["category"] in {x["id"] for x in CATALOG["categories"]})
         price = req.get("price")
         check(type(price) is int and 1 <= price <= 1000000 and type(req.get("active")) is bool)
         item.update(price=price, active=req["active"])
+        if "spotlight" in req:
+            promo = req["spotlight"]
+            check(isinstance(promo,dict) and set(promo)=={"mode","ids"} and
+                  promo["mode"] in ("auto","trending","off"), "PROMO")
+            ids = promo["ids"]
+            group = item["category"]
+            check(isinstance(ids,list) and len(ids)<=6 and
+                  all(isinstance(k,str) and k in DESIGNS for k in ids)
+                  and len(ids)==len(set(ids)), "PROMO")
+            if group in COLLECTIONS:
+                check(key==COLLECTIONS[group][0] and bool(ids)==(promo["mode"]=="trending"), "PROMO")
+            else:
+                check(not ids, "PROMO")
+            if (old or {}).get("spotlight",{"mode":"auto","ids":[]}) != promo:
+                item["spotlight"] = promo
         previous = [old.pop("image",""), *old.pop("gallery",[])] if old else []
         if old:
             old["photo_sha256"] = photo_digests(previous)
@@ -358,6 +374,8 @@ def prepare(store, body):
         if old:
             check(any(old.get(k) != v for k,v in item.items()), "NO_CHANGE")
         reason = "VCard product · " + item["name"]
+        if "spotlight" in item:
+            reason += " · " + item["spotlight"]["mode"]
     else:
         check(set(req) == {"state","courier","tracking"})
         state = clean(req, "state", 12)
@@ -407,6 +425,10 @@ def execute(store, change, approval):
                     valid_photos(key,images)
                     check(data.pop("photo_sha256") == photo_digests(images), "PHOTO")
                     data.update(image=images[0], gallery=images[1:])
+            if not old:
+                data["added_at"]=now
+            if "spotlight" in data:
+                data["featured_at"]=now
             record = dump({**(old or {}), **data, "id":key})
             if rev:
                 q.execute("UPDATE vc_shop_products SET record_json=?,revision=?,change_id=? WHERE sku=?",

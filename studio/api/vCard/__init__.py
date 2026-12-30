@@ -14,6 +14,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 from .model import Denied, check, dump, THEMES
 from .store import Store
+from .terms import accepted, notice
 from .appearance import adapt, colour, stylesheet
 
 HOME = Path.home()/'private/kallah-vcard-dev'
@@ -174,6 +175,11 @@ class Site:
                 value, ends=self.db.open_session()
                 cookie(value,ends)
                 return 'json',{'ends':ends}
+            if route=='callback':
+                with self.db.transaction() as q:
+                    self.db.session(q,sid)
+                    card=self.db.read(q, str(body.get('code',''))[:40])
+                    check(card and accepted(self.db,q,sid,card['code']), 'TERMS',403)
             result=self.db.action(sid,route,body,ip)
             if '_cookie' in result:
                 cookie(result.pop('_cookie'),result['expires'])
@@ -238,6 +244,8 @@ class Site:
             if route.startswith('sample/'):
                 theme=route[7:]
                 check(theme in THEMES,'NOT_FOUND',404)
+                if not accepted(self.db,q,sid,'samples'):
+                    return 'html',notice('samples',self.base)
                 sample=json.loads((self.assets/(theme+'.json')).read_text())
                 from .samples import enrich
                 enrich(sample)
@@ -249,11 +257,14 @@ class Site:
                 parts=route.split('/')
                 check(len(parts)==3 and parts[2] in THEMES,'NOT_FOUND',404)
                 row=self.db.owned(q,session,parts[1])
-                data=retheme(self.db.current(row, with_artwork=True),starter(self.assets,parts[2],row['plan']))
+                old=self.db.current(row, with_artwork=True)
+                old.pop('_needs_design',None)
+                data=retheme(old,starter(self.assets,parts[2],row['plan']))
                 doc=render_record(row['code'],row['plan'],data,self.db.address(row))
                 return 'html',self.render(doc,ends)
             if route.startswith('draft/'):
                 row=self.db.owned(q,session,route[6:])
+                check(not json.loads(row['draft']).get('_needs_design'), 'NO_DESIGN',409)
                 address=self.db.address(row)
                 from .model import render_record
                 doc=render_record(row['code'],row['plan'],self.db.current(row),address)
@@ -268,6 +279,8 @@ class Site:
                 if public['screen']=='public':
                     row=self.db.read(q,route)
                     from .model import render_record
+                    if not accepted(self.db,q,sid,row['code']):
+                        return 'html',notice(row['code'],self.base)
                     doc=render_record(row['code'],row['plan'],json.loads(row['snapshot']),self.db.address(row))
                     return 'html',self.render(doc,ends)
                 return 'html',self.page('index.html',ends,**public)

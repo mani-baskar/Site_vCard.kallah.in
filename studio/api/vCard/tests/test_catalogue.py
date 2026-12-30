@@ -30,6 +30,63 @@ class Catalogue(unittest.TestCase):
         self.sid=self.db.mac('session',result['_cookie'])
         return result['code']
 
+    def test_design_removal_preserves_id_content_and_paid_dates(self):
+        code=self.buy('business')
+        self.call('save',code=code,revision=0,data=dict(theme='t001',name='Shop',phone='9876543210',
+                  whatsapp='9876543210',products=[dict(sku='MY1',name='Coffee')],articles=[dict(title='Our cafe',url='https://example.org/shop')]))
+        first=self.call('publish',code=code,revision=1)
+        change=dict(code=code,revision=1,confirmation='DELETE')
+        with self.assertRaises(Denied):
+            self.db.action(self.guest,'remove-design',change,'test')
+        for invalid in (dict(confirmation=''),dict(confirmation='delete'),dict(revision=0)):
+            with self.assertRaises(Denied):
+                self.call('remove-design',**{**change,**invalid})
+        self.assertEqual(self.call('scan',code=code)['screen'],'public')
+        removed=self.call('remove-design',**change)
+        self.assertTrue(removed['needs_design'])
+        self.assertFalse(removed['live'])
+        self.assertEqual(self.call('scan',code=code)['screen'],'updating')
+        with self.assertRaises(Denied):
+            self.db.record(self.guest,code,False)
+        with self.assertRaisesRegex(Denied,'NO_DESIGN'):
+            self.call('publish',code=code,revision=2)
+        self.db.assets=Path(os.environ['VCARD_ASSETS'])
+        selected=self.call('design',code=code,revision=2,theme='t007')
+        self.assertFalse(selected['needs_design'])
+        self.assertEqual(self.call('scan',code=code)['screen'],'updating')
+        last=self.call('publish',code=code,revision=selected['revision'])
+        for k in ('permanent','address','plan','years','expires','first_publish','slug'):
+            self.assertEqual(first[k],last[k],k)
+        self.assertEqual(last['data']['name'],'Shop')
+        self.assertEqual(last['data']['theme'],'t007')
+        self.assertEqual(last['data']['products'][0]['sku'],'MY1')
+        self.assertEqual(last['data']['articles'][0]['title'],'Our cafe')
+        self.assertEqual(self.call('scan',code=code)['screen'],'public')
+
+    def test_terms_are_explicit_versioned_and_scoped(self):
+        from ..terms import VERSION, accepted, LIFETIME
+        code=self.buy('connect')
+        self.call('save',code=code,revision=0,data=dict(theme='t001',name='Shop',phone='9876543210'))
+        self.call('publish',code=code,revision=1)
+        fields=dict(scope='samples',lang='ta',version=VERSION,accept=True)
+        for invalid in (dict(accept=False),dict(version='expired'),dict(lang='unknown')):
+            with self.assertRaises(Denied):
+                self.call('terms',**{**fields,**invalid})
+        proof=self.call('terms',**fields)['receipt']
+        body=dict(receipt=proof,scope=code,version=VERSION)
+        self.assertFalse(self.db.action(self.guest,'terms',body,'test')['confirmed'])
+        body['scope']='samples'
+        self.assertTrue(self.db.action(self.guest,'terms',body,'test')['confirmed'])
+        with self.db.transaction() as q:
+            self.assertTrue(accepted(self.db,q,self.guest,'samples'))
+            self.assertFalse(accepted(self.db,q,self.guest,code))
+            row=q.one('SELECT * FROM vc_terms_acceptance')
+            self.assertNotEqual(row['receipt'],proof)
+            self.assertEqual(row['lang'],'ta')
+            q.execute('UPDATE vc_terms_acceptance SET accepted_at=?', self.db.now()-LIFETIME)
+        self.assertFalse(self.db.action(self.guest,'terms',body,'test')['confirmed'])
+        self.assertTrue(self.call('terms',**{**fields,'scope':code})['confirmed'])
+
     def test_plans(self):
         for plan,years,price in [('connect',2,199),('showcase',1,399),('business',1,699)]:
             self.assertEqual(quote(plan,years,'',1800)['total'],price*100)

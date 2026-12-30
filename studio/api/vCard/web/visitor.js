@@ -321,7 +321,9 @@ function samplePlan(){
     (off?restore:hide).focus({preventScroll:true})
   }
   restore.hidden=true;
-  bar.append(el('strong','','KALLAH VCard'),select,hide);
+  const share=button('','kc-demo-toggle kc-send',shareMenu,'share');
+  share.ariaLabel='Share this plan';share.title='Share this plan';
+  bar.append(el('strong','','KALLAH VCard'),select,share,hide);
   info.append(el('span','',source.demo_plans[plan].copy),close);root.before(bar,info,restore)
 }
 samplePlan();
@@ -369,6 +371,15 @@ function composeSections(main){
   const order=[...new Set([...(common.sections||[]),'offer','products',...(business()?['posts','about']:['about','posts']),'articles','services','faq','links','week','map','callback'].map(k=>k==='products'?'posts':k))];
   const selected=order.filter(k=>sections[k]&&sections[k].childElementCount&&(k==='posts'||!(common.hidden||[]).includes(k)));
   main.replaceChildren(...selected.map(k=>sections[k]));
+  if(source.demo_plans||isPublished()){
+    const invite=el('aside','kc-invite'),mark=el('b','','K'),words=el('span');
+    words.append(el('small','','Powered by KALLAH VCard'),
+      el('strong','',tr('Want a page like this?','உங்களுக்கும் இப்படி ஓர் அட்டை வேண்டுமா?')));
+    const link=el('a','',tr('Create yours','உருவாக்குங்கள்'));
+    link.href='@@BASE@@#designs';link.target='_top';link.append(icon('arrow'));
+    invite.append(mark,words,link);
+    if(selected.includes('map'))sections.map.before(invite);else main.append(invite)
+  }
   const labels={map:tr('Map','வரைபடம்'),week:tr('Hours','நேரம்'),callback:tr('Callback','அழைப்பு'),posts:inventory().length?tr('Collection','தொகுப்பு'):tr('Social','பதிவுகள்'),about:tr('About','அறிமுகம்'),products:tr('Products','பொருட்கள்'),articles:tr('Articles','கட்டுரைகள்'),services:tr('Services','சேவைகள்'),faq:tr('FAQs','கேள்விகள்'),links:tr('Links','இணைப்புகள்')};
   const keys=selected.filter(k=>labels[k]),nav=el('nav','kc-nav'),track=el('div','kc-track');
   const anchors=new Map(),buttons=new Map();
@@ -379,6 +390,8 @@ function composeSections(main){
   function jump(k){
     const dest=anchors.get(k);
     if(!dest)return;
+    highlight(k);
+    nav.pin?.(k);
     arrivals?.unobserve(dest);dest.classList.remove('kc-enter');
     dest.tabIndex=-1;
     dest.focus({preventScroll:true});
@@ -390,7 +403,7 @@ function composeSections(main){
     for(const [name,btn] of buttons)btn.setAttribute('aria-current',String(name===k));
     if(track.scrollWidth>track.clientWidth){
       const a=item.getBoundingClientRect(),b=track.getBoundingClientRect();
-      if(a.left<b.left||a.right>b.right)track.scrollLeft+=a.left-b.left-(b.width-a.width)/2
+      if(a.left<b.left+14||a.right>b.right-14)track.scrollLeft+=a.left-b.left-(b.width-a.width)/2
     }
   }
   for(const k of keys){
@@ -413,29 +426,112 @@ function composeSections(main){
   main.prepend(nav);
   if(keys.length){
     highlight(keys[0]);
-    // Observe a band below the pinned tabs. Keep the current heading in view in both directions.
-    let active;
-    const visible=new Set();
-    function observe(){
-      if(!window.IntersectionObserver)return;
-      active?.disconnect();visible.clear();
-      active=new IntersectionObserver(entries=>{
-        if(!nav.isConnected)return;
-        for(const e of entries)e.isIntersecting?visible.add(e.target):visible.delete(e.target);
-        const current=keys.find(k=>visible.has(anchors.get(k)));
-        if(current)highlight(current)
-      },{rootMargin:'-60px 0px -'+Math.max(0,innerHeight-184)+'px 0px'});
-      for(const target of anchors.values())active.observe(target)
-    }
-    observe();
-    const orientation=matchMedia('(orientation: portrait)');
-    orientation.addEventListener?.('change',observe);
-    nav.replaceMenu=(before,after)=>{
-      active?.unobserve(before);visible.delete(before);
-      after.id=before.id;anchors.set('posts',after);active?.observe(after)
-    };
-    nav.dispose=()=>{active?.disconnect();orientation.removeEventListener?.('change',observe)}
+    watchSections(main,nav,anchors,labels,highlight,sections,selected)
   }
+}
+
+// Pin the requested destination through smooth scrolling and short-page clamping.
+// Only sample and published cards explain each section once in this browser.
+const seenHere=new Set();
+function watchSections(main,nav,anchors,labels,highlight,sections,selected){
+  const messages={
+    about:['Get to know the person or business.','இவர்களைப் பற்றி அறியலாம்.','व्यक्ति या व्यवसाय को जानें।'],
+    offer:['Check the latest offer and dates.','தற்போதைய சலுகை விவரங்கள்.','ऑफ़र और तारीख देखें।'],
+    posts:inventory().length?['Browse products and posts by category.','வகை வாரியாகப் பொருட்களையும் பதிவுகளையும் பாருங்கள்.','श्रेणी के अनुसार उत्पाद और पोस्ट देखें।']:['Swipe to explore the latest posts.','பதிவுகளைப் பக்கவாட்டில் நகர்த்திப் பாருங்கள்.','नवीनतम पोस्ट देखें।'],
+    articles:['Open a story to read more.','கட்டுரையைத் திறந்து படிக்கலாம்.','लेख खोलकर पढ़ें।'],
+    services:['See which services are available.','கிடைக்கும் சேவைகளைப் பாருங்கள்.','उपलब्ध सेवाएँ देखें।'],
+    faq:['Tap a question to see its answer.','கேள்வியைத் தொட்டு பதிலைப் பாருங்கள்.','जवाब के लिए प्रश्न चुनें।'],
+    links:['Open the links shared by this business.','வணிகத்தின் இணைப்புகளைத் திறக்கலாம்.','व्यवसाय के लिंक खोलें।'],
+    week:['Check opening hours before your visit.','செல்லும் முன் வேலை நேரம் பாருங்கள்.','जाने से पहले समय जाँचें।'],
+    map:['Open Directions to plan your route.','வழி அறிய திசைகளைத் திறக்கவும்.','रास्ता देखने के लिए दिशा चुनें।'],
+    callback:['Leave your number to request a call.','அழைப்பைப் பெற உங்கள் எண்ணைப் பதிவிடுங்கள்.','कॉल के लिए अपना नंबर दें।']
+  };
+  const tips=Boolean(source.demo_plans||isPublished());
+  const seen=k=>{try{return seenHere.has(k)||!!localStorage.getItem('kallah.tip.1.'+k)}catch{return seenHere.has(k)}};
+  let pinned='',current='',displayed=null,timer,settle,frame,observer,alive=true;
+  const message=el('div','kc-guide');
+  message.setAttribute('role','status');message.hidden=true;
+  if(tips)root.after(message);
+  function dismiss(){
+    clearTimeout(timer);
+    displayed?.classList.remove('kc-explain');displayed=null;
+    message.hidden=true;message.replaceChildren()
+  }
+  function activate(k){
+    if(k&&anchors.has(k)&&k!==current){current=k;highlight(k)}
+  }
+  function line(){return Math.max(48,nav.offsetHeight)+15}
+  function inspect(){
+    frame=0;
+    if(!alive||!nav.isConnected)return;
+    const start=line();
+    if(!pinned){
+      let nearest='';
+      for(const [k,node] of anchors){
+        const top=node.getBoundingClientRect().top;
+        if(top>start)break;
+        nearest=k
+      }
+      const end=scrollY>0&&innerHeight+scrollY>=document.documentElement.scrollHeight-2;
+      activate(end?[...anchors.keys()].pop():nearest||anchors.keys().next().value)
+    }
+    if(displayed){
+      const r=displayed.getBoundingClientRect();
+      if(r.bottom<start||r.top>=innerHeight)dismiss()
+    }
+  }
+  function explain(){
+    if(!alive||!nav.isConnected||!tips||document.hidden||document.querySelector('dialog[open]'))return;
+    const start=line()-10,room=innerHeight-start-8;
+    const candidates=pinned?[pinned]:[current,...selected.filter(k=>k!==current)];
+    for(const k of candidates){
+      const node=sections[k];
+      if(!node||!messages[k]||seen(k))continue;
+      const r=node.getBoundingClientRect();
+      const visible=Math.min(innerHeight-4,r.bottom)-Math.max(start,r.top);
+      // A long section can never reach intersectionRatio 1 on a short phone.
+      if(!r.height||room<50||visible<(r.height<=room?r.height-3:room*.72))continue;
+      if(displayed)dismiss();
+      displayed=node;
+      seenHere.add(k);try{localStorage.setItem('kallah.tip.1.'+k,'1')}catch{}
+      node.classList.add('kc-explain');
+      message.append(el('strong','',labels[k]||tr('Offer','சலுகை')),el('span','',messages[k][lang==='ta'?1:lang==='hi'?2:0]));
+      message.hidden=false;
+      timer=setTimeout(dismiss,3600);
+      break
+    }
+  }
+  let started=false;
+  function schedule(event){
+    if(event?.type==='scroll'||pinned)started=true;
+    if(!frame)frame=requestAnimationFrame(inspect);
+    clearTimeout(settle);
+    if(tips&&started)settle=setTimeout(explain,330)
+  }
+  function gesture(event){
+    if(event.type==='keydown'&&!['ArrowDown','ArrowUp','PageUp','PageDown','Home','End',' '].includes(event.key))return;
+    pinned=''
+  }
+  nav.pin=k=>{dismiss();pinned=current=k;schedule()};
+  const actions=['pointerdown','touchstart','wheel','keydown'];
+  for(const event of actions)addEventListener(event,gesture,{passive:true,capture:true});
+  addEventListener('scroll',schedule,{passive:true});
+  addEventListener('resize',schedule);
+  if(window.ResizeObserver){
+    observer=new ResizeObserver(schedule);
+    observer.observe(main);
+  }
+  nav.replaceMenu=(before,after)=>{
+    if(displayed===before)dismiss();
+    after.id=before.id;anchors.set('posts',after);sections.posts=after;schedule()
+  };
+  nav.dispose=()=>{
+    alive=false;dismiss();message.remove();observer?.disconnect();
+    clearTimeout(settle);cancelAnimationFrame(frame);
+    removeEventListener('scroll',schedule);removeEventListener('resize',schedule);
+    for(const event of actions)removeEventListener(event,gesture,true)
+  };
+  schedule()
 }
 function replaceCollection(old){
   const next=menu();old.replaceWith(next);

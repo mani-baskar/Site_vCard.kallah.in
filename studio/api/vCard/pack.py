@@ -289,13 +289,13 @@ const pendingClips=new Map()""")
         s=category_filters(localize_names(localize(s, web), web), web)
         changes = {
             '</head>': '<style>'+(web/'visitor.css').read_text()+'</style></head>',
-            "const requestPlan=null;":"const requestPlan=source.demo_plans?new URLSearchParams(location.search).get('previewPlan')||'business':null;",
+            "const requestPlan=null;":"const requestPlan=source.demo_plans?(new URLSearchParams(location.search).get('previewPlan')||new URLSearchParams(location.search).get('plan')||'business'):null;",
             "const plan=['showcase','business'].includes(requestPlan)?requestPlan:source.outbound?.default_plan==='showcase'?'showcase':'business';":
                 "const plan=requestPlan&&Object.hasOwn(source.demo_plans,requestPlan)?requestPlan:source.outbound?.default_plan||'business';",
             "return base?setSelection(new URL(base)).href:'';":
                 '''if(!base)return '';
   const address=setSelection(new URL(base));
-  if(source.demo_plans&&new URL(location.href).searchParams.has('previewPlan'))
+  if(source.demo_plans)
     address.searchParams.set('previewPlan',plan);
   return address.href;''',
             "function catalog(){": "function catalog(){if(plan==='connect')return [{id:'all',items:[]}];",

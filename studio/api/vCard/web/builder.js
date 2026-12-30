@@ -35,13 +35,23 @@ document.addEventListener('click',event=>{
  if(!anchor)return;
  event.preventDefault();document.getElementById(anchor.hash.slice(1))?.scrollIntoView({behavior:studioBehavior()})
 });
+function storeRow(compact=false){
+ if(!document.getElementById('ks-data'))return '';
+ return '<section class="k-store '+(compact?'compact':'')+'" id="store" aria-label="KALLAH shop">'+
+   '<div class="store-intro"><div><div class="overline">KALLAH SHOP</div><h2>'+(compact?'For your card':'Put your QR on the counter or carry it with you')+'</h2></div>'+
+   '<div class="store-actions">'+btn('Shop all','qrshop','plain','arrow')+
+   '<button class="circle" aria-label="Previous products" data-slide="-1">'+icon('back')+'</button>'+
+   '<button class="circle" aria-label="Next products" data-slide="1">'+icon('next')+'</button>'+
+   '<button class="circle" aria-label="Pause rotation" data-auto>Ⅱ</button></div></div>'+
+   '<div class="store-track" role="region" tabindex="0" aria-label="Shop collection"><a href="#shop/stands">QR stands</a><a href="#shop/keychains">Keychains</a></div></section>'
+}
 function welcome(){
  const sample=id=>'<button class="sample" data-go="look:'+id+'" aria-label="Preview '+esc(theme(id).title[0])+'">'+avatar(theme(id))+'</button>';
  return '<section class="landing"><div class="pitch"><div class="overline">KALLAH &nbsp; / &nbsp; DIGITAL VISITING CARDS</div>'+
  '<h1>One scan.<br><em>Your whole world.</em></h1><p>Share your contact, show your work and take quote requests from one card. Keep the same QR as your business grows.</p>'+
  '<div class="cta">'+btn('Create my card','purchase','mint','next')+btn('See designs','seeThemes','ghost','theme')+'</div></div>'+
  '<div class="deck">'+sample('t001')+sample('t007')+sample('t021')+'</div></section>'+
- '<nav class="jumpbar"><a href="#designs">Designs</a><a href="#how">How it works</a><a href="#plans">Plans</a></nav>'+
+ '<nav class="jumpbar"><a href="#designs">Designs</a><a href="#how">How it works</a><a href="#plans">Plans</a>'+(document.getElementById('ks-data')?'<a href="#store">Shop</a>':'')+'</nav>' +storeRow()+
  '<h2 class="topic" id="designs">Find your look</h2>'
 }
 function guide(){
@@ -63,6 +73,8 @@ function planChoices(){
 }
 let chosenCard='';
 Object.assign(paths,{
+ down:'M5 9l7 7 7-7',spark:'M11 3l2.3 6.7L20 12l-6.7 2.3L11 21l-2.3-6.7L2 12l6.7-2.3L11 3ZM19 2v5m-2.5-2.5h5',
+ bin:'M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7',
  clock:'M12 3a9 9 0 1 0 .001 0M12 7v5l4 2',
  call:'M5 3h4l2 5-3 2a16 16 0 0 0 6 6l2-3 5 2v4a2 2 0 0 1-2 2A17 17 0 0 1 3 5a2 2 0 0 1 2-2Z',
  menu:'M3 6h18M3 12h18M3 18h18',chart:'M4 3v17h17M9 16v-5m5 5V6m5 10V9',
@@ -78,13 +90,16 @@ function boardMenu(){
  const title=s=>'<small class="nav-label">'+s+'</small>';
  return '<nav class="workspace-nav" aria-label="Workspace menu">'+btn('Menu','menu','nav-trigger','menu')+
    '<div class="nav-list">'+title('Workspace')+btn('My cards','home','on','cards')+btn('Browse designs','browse','','theme')+
-   (c?title('Manage card')+picker+btn('Edit card','edit:'+c.code,'','edit')+ (connect?btn('Articles','task:'+c.code+':articles','','news'):btn('Collection','task:'+c.code+':collection','','box'))+
+   (c?title('Manage card')+picker+(c.needs_design?btn('Choose design','themes:'+c.code,'','theme'):
+    btn('Design studio','edit:'+c.code,'','edit')+btn('Profile & contact','task:'+c.code+':profile','','user')+
+    (!connect?btn('Collection','task:'+c.code+':collection','','box'):'')+
+    btn('Articles','task:'+c.code+':articles','','news'))+
     btn('Share & QR','share:'+c.code,'','qr')+title('Customers')+btn('Enquiries','inbox:'+c.code,'','mail')+btn('Activity','activity:'+c.code,'','chart'):'')+
     title('More')+(document.getElementById('ks-data')?btn('QR shop','qrshop','','box'):'')+btn('New card','purchase','','plus')+'</div></nav>'
 }
 async function seeActivity(code){
  const c=cardFor(code),s=(await api('activity')).cards[code]||{};
- modal('Card activity','<p>'+esc(c.data.name||c.code)+'</p><div class="metrics">'+
+ ownerPanel('Card activity',code,'activity','<p>'+esc(c.data.name||c.code)+'</p><div class="metrics">'+
    [['Views',s.opens],['Saves',s.saves],['Call taps',s.calls],['Message taps',s.composers]].map(([k,v])=>'<div><b>'+(v||0)+'</b>'+k+'</div>').join('')+'</div>'+
    btn('Enquiries · '+(s.callbacks||0),'inbox:'+code,'primary','mail'))
 }
@@ -104,24 +119,90 @@ function collectionPanel(){
 function homeBoard(){
  themeFor='';active=null;dirty=false;
  const url=new URL('dashboard',base);if(location.hash.startsWith('#shop'))url.hash=location.hash;history.replaceState(null,'',url);
- const live=me.cards.filter(c=>c.expires*1000>Date.now()).length;
- screen('dashboard','<div class="wrap studio-home">'+boardMenu()+'<div class="workspace-main"><div class="dash-title"><div><div class="overline">WORKSPACE</div><h1>My cards</h1><p>'+live+' live · '+(me.cards.length-live)+' offline or in draft</p></div>'+btn('Browse designs','browse','','theme')+'</div><div class="card-list">'+
+ const live=me.cards.filter(c=>c.live).length;
+ screen('dashboard','<div class="wrap studio-home">'+storeRow(true)+boardMenu()+'<div class="workspace-main"><div class="dash-title"><div><div class="overline">WORKSPACE</div><h1>My cards</h1><p>'+live+' live · '+(me.cards.length-live)+' offline or in draft</p></div>'+btn('Browse designs','browse','','theme')+'</div><div class="card-list">'+
  me.cards.map(c=>{
-  const d=c.data,on=c.expires*1000>Date.now(),pending=c.revision!==c.published_revision;
-  const status=on?(pending?'Live · Draft changes':'Live'):c.expires?'Expired':'Draft';
+  const d=c.data,on=c.live,pending=c.revision!==c.published_revision;
+  const status=c.needs_design?'Choose design':c.between_designs?'Ready to edit':on?(pending?'Live · Draft changes':'Live'):c.expires?'Expired':'Draft';
   const steps=[['Profile','profile',d.name&&!d.defaults?.includes('name')],['Contact','contact',['phone','email','whatsapp'].some(k=>d[k]&&!d.defaults?.includes(k))],['Artwork','photo',d.logo_url||d.banner_url||d.profile_url],['Publish','',on]];
   const done=steps.filter(x=>x[2]).length;
-  return '<article class="owner"><div class="snapshot">'+avatar(theme(d.theme))+'<small>Design · '+esc(d.theme.toUpperCase())+'</small></div>'+
+  return '<article class="owner"><div class="snapshot">'+(c.needs_design?'<div class="empty-design">'+icon('theme')+'<small>Choose a new design</small></div>':avatar(theme(d.theme))+'<small>Design · '+esc(d.theme.toUpperCase())+'</small>')+'</div>'+
   '<div class="owner-body"><div class="between"><small>'+esc(label(c))+' · '+(c.channel==='stand'?'Stand':'Online')+'</small><span class="tag '+(on?'live':'')+'">'+status+'</span></div>'+
   '<h2>'+esc(d.name||'Untitled card')+'</h2><p>/'+esc(c.slug||c.code)+' &nbsp; · &nbsp; '+(c.expires?'Ends '+day(c.expires):'Term starts at publication')+'</p>'+
   '<div class="card-counts">'+(c.plan==='connect'?'<span><b>'+(d.services?.length||0)+'</b> Services</span>':'<span><b>'+d.posts.length+'</b> Posts</span>')+'<span><b>'+d.articles.length+'</b> Articles</span>'+(plans[c.plan]?.cap?'<span><b>'+(d.products?.length||0)+'</b> Products</span>':'')+'</div>'+
   (c.first_publish?'<div class="owner-stats" data-stats="'+esc(c.code)+'"></div>':'')+
-  '<details class="steps-board" '+(!on?'open':'')+'><summary>Setup checklist · '+done+'/4</summary><div>'+steps.map(([s,k,v])=>btn(s,'task:'+c.code+':'+k,v?'checked':'',v?'check':'next')).join('')+'</div></details>'+
-  '<div class="cta">'+btn('Edit card','edit:'+c.code,'primary','edit')+(on?'<a class="btn" target="_blank" rel="noopener" href="'+esc(c.address)+'">See card '+icon('arrow')+'</a>':btn('Preview','task:'+c.code+':view','','preview'))+btn('Share & QR','share:'+c.code,'','link')+btn('Themes','themes:'+c.code,'plain','theme')+'</div></div></article>'
+  (c.needs_design?'<p>Your link and QR are reserved. Select a design, check your details and publish to reopen your page.</p>'+
+    '<div class="cta">'+btn('Choose design','themes:'+c.code,'primary','theme')+btn('Share & QR','share:'+c.code,'','qr')+'</div>':
+    '<details class="steps-board" '+(!on?'open':'')+'><summary>Setup checklist · '+done+'/4</summary><div>'+steps.map(([s,k,v])=>btn(s,'task:'+c.code+':'+k,v?'checked':'',v?'check':'next')).join('')+'</div></details>'+
+    '<div class="cta">'+btn('Design studio','edit:'+c.code,'primary','edit')+
+     (on?'<a class="btn" target="_blank" rel="noopener" href="'+esc(c.address)+'">See card '+icon('arrow')+'</a>':btn('Preview','task:'+c.code+':view','','preview'))+
+     btn(c.plan==='connect'?'Articles':'Collection','task:'+c.code+':'+(c.plan==='connect'?'articles':'collection'),'',c.plan==='connect'?'news':'box')+
+     btn('Share & QR','share:'+c.code,'','qr')+'</div>'+
+    '<div class="design-links">'+btn('Change design','themes:'+c.code,'plain','theme')+btn('Delete template','deleteDesign:'+c.code,'plain remove','bin')+'</div>')+'</div></article>'
  }).join('')+(me.cards.length?'':'<button class="new-card" data-go="purchase">'+icon('plus')+' Create a new card</button>')+'</div></div></div>');
- if($('#owner-select'))$('#owner-select').onchange=e=>{
-  chosenCard=e.target.value;dashboard();document.querySelector('.workspace-nav').classList.add('expanded');$('#owner-select').focus()
+ bindOwnerSelect()
+}
+function bindOwnerSelect(){
+ const select=$('#owner-select');
+ if(!select)return;
+ select.onchange=async()=>{
+  const code=select.value;
+  try{if($('#desk-editor'))await save()}catch(err){select.value=chosenCard;fail(err);return}
+  chosenCard=code;dashboard();
+  const menu=$('.workspace-nav');
+  if(matchMedia('(max-width:959px)').matches){menu.classList.add('expanded');menu.querySelector('.nav-trigger').setAttribute('aria-expanded','true')}
+  $('#owner-select').focus({preventScroll:true})
  }
+}
+function ownerPanel(title,code,command,body){
+ if(currentScreen!=='dashboard')return modal(title,body);
+ const card=cardFor(code);
+ if(!card)return;
+ if(sheet.open)closeSheet();
+ chosenCard=code;
+ $('.workspace-nav').outerHTML=boardMenu();
+ bindOwnerSelect();
+ for(const b of document.querySelectorAll('.workspace-nav [data-go]')){
+  b.classList.toggle('on',b.dataset.go===command+':'+code||b.dataset.go===command)
+ }
+ const area=$('.workspace-main');
+ area.innerHTML='<div class="dash-title"><div><div class="overline">'+esc(card.code)+' · '+esc(card.data.name)+'</div><h1 tabindex="-1">'+esc(title)+'</h1></div>'+
+   btn('My cards','home','plain','back')+'</div><div class="owner-panel stack" data-panel="'+esc(command)+'">'+body+'</div>';
+ area.querySelector('h1').focus({preventScroll:true});
+ if(area.getBoundingClientRect().top<60)area.scrollIntoView({block:'start'})
+}
+function manageHere(code,tab){
+ const c=cardFor(code);
+ if(c.needs_design)return gallery(code);
+ active=c;work=structuredClone(c.data);initBuilder();
+ dirty=false;version++;problem='';focusPath='';entryIndex=null;
+ const identity=['profile','contact','social','map'].includes(tab);
+ const tabs=identity?[['profile','Profile'],['contact','Contact'],['map','Map'],['social','Social links']]:
+  tab==='collection'?[['collection','All items'],['posts','Social posts'],['products','Products']]:[];
+ const title=identity?'Profile & contact':sectionInfo[tab]?.[0]||'Card details';
+ ownerPanel(title,code,'task:'+code+':'+tab,
+  '<div id="desk-editor"><div class="desk-tools">'+
+  '<div class="desk-tabs">'+tabs.filter(([k])=>k!=='products'||capFor()).map(([k,t])=>btn(t,'tab:'+k,'plain')).join('')+'</div>'+
+  '<div class="row"><span id="state" role="status">Saved</span>'+btn('Save','save')+btn('Publish','release','primary')+'</div></div>'+
+  '<p id="problem" role="alert"></p><section id="inspector"><h2 id="panel-title"></h2><div id="form"></div></section></div>');
+ bindFields();editAt(tab)
+}
+function removeDesign(code){
+ const c=cardFor(code);
+ modal('Delete this template?','<div class="feature">'+avatar(theme(c.data.theme))+'<div><strong>'+esc(c.data.name)+'</strong><p>'+esc(c.address)+'</p></div></div>'+
+  '<p>This removes the current design and its artwork. Visitors will see an update notice until you publish another design.</p>'+
+  '<p>Your URL, QR, plan, expiry, profile, collection and enquiries stay with your account.</p>'+
+  '<label>Type DELETE to confirm<input id="delete-word" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>'+
+  '<div class="two">'+btn('Cancel','close')+'<button type="button" class="confirm-delete" data-go="confirmDesign:'+esc(code)+'" disabled>Delete template</button></div>');
+ const field=$('#delete-word');
+ field.oninput=()=>$('.confirm-delete').disabled=field.value!=='DELETE';
+ field.focus()
+}
+async function confirmDesign(code){
+ const c=cardFor(code),confirmation=$('#delete-word')?.value;
+ if(confirmation!=='DELETE')return;
+ const reply=await api('remove-design',{code,confirmation,revision:c.revision});
+ Object.assign(c,reply);closeSheet();chosenCard=code;dashboard();tell('Template removed. Your link and QR stay the same.')
 }
 const sectionInfo={
  collection:['Collection','Use the same category for a manual item and an Instagram, YouTube, LinkedIn or Facebook post.'],
@@ -182,8 +263,7 @@ function goodsForm(){
  (!p.image?f('url','Or HTTPS image link',1500,'url'):'')+
  '<div class="two">'+f('price','Price ₹',11,'text','inputmode="decimal"')+f('mrp','Original ₹',11,'text','inputmode="decimal"')+'</div><small>Leave price empty for “Price on request”.</small>'+
  '<label>Badge<select data-field="'+path+'badge">'+['','New','Bestseller','Limited','Offer','Sold out'].map(x=>'<option value="'+x+'" '+(p.badge===x?'selected':'')+'>'+(x||'None')+'</option>').join('')+'</select></label>'+
- f('category','Category',50,'text','list="categories"')+'<datalist id="categories">'+categoryOptions(categoryNames())+'</datalist>'+
- f('subcategory','Subcategory',50,'text','list="product-children"')+'<datalist id="product-children">'+categoryOptions(categoryNames(p.category||''))+'</datalist>'+f('details','Description',500,'area')+
+ categoryFields(p,i)+f('details','Description',500,'area')+
  '<div class="between"><b>Options</b>'+btn('Add variant','variant','link','plus')+'</div>'+
  p.variants.map((v,j)=>'<div class="variant">'+setting(path+'variants.'+j+'.name','Name or size',v.name,40)+setting(path+'variants.'+j+'.price','Price ₹',v.price,11,'text','inputmode="decimal"')+btn('×','deleteVariant:'+j,'tiny')+'</div>').join('')+
  btn('Done with product','finishGoods','primary wide')+btn('Remove product','deleteBlock:'+i,'plain remove')
@@ -191,6 +271,7 @@ function goodsForm(){
 function drawBuilder(){
  const [title,hint]=sectionInfo[section]||['Sections','Drag sections or use the arrows. Hidden sections stay in your draft.'];
  $('#panel-title').textContent=title;
+ $('#panel-title').hidden=!!$('#desk-editor')&&title===$('.workspace-main h1')?.textContent;
  let body='';
  if(section==='sections')body=sectionsPanel();
  if(section==='collection')body=collectionPanel();
@@ -206,7 +287,7 @@ function drawBuilder(){
   const faq=section==='faq';
   body=work[section].map((row,i)=>'<div class="stack entry">'+setting(section+'.'+i+'.title',faq?'Question':'Service',row.title)+setting(section+'.'+i+'.details',faq?'Answer':'Description',row.details,450,'area')+btn('Remove','deleteBlock:'+i,'plain remove')+'</div>').join('')+btn(faq?'Add question':'Add service','newBlock','wide','plus')
  }
- $('#form').innerHTML='<div class="stack"><p>'+esc(hint)+'</p>'+body+(section==='sections'?'':btn('Manage sections','tab:sections','link','back'))+'</div>';
+ $('#form').innerHTML='<div class="stack"><p>'+esc(hint)+'</p>'+body+(section==='sections'||$('#desk-editor')?'':btn('Manage sections','tab:sections','link','back'))+'</div>';
  $('#form').scrollTop=0;
  const pic=$('[data-picture]');
  const local=pic&&photoPreviews.get(work.products[entryIndex]);
@@ -227,7 +308,7 @@ function shiftPiece(i,j){
 function makeProduct(name=''){
  let n=1;const taken=new Set(work.products.map(p=>p.sku.toUpperCase()));
  while(taken.has('P'+String(n).padStart(3,'0')))n++;
- const selected=new URLSearchParams($('#design').contentWindow.location.search);
+ const selected=new URLSearchParams($('#design')?.contentWindow?.location.search||'');
  return {name,sku:'P'+String(n).padStart(3,'0'),category:selected.get('category')||'',subcategory:selected.get('subcategory')||'',details:'',price:'',mrp:'',badge:'',variants:[],image:'',url:'',hidden:false}
 }
 function addPhotos(el){
@@ -252,9 +333,11 @@ async function builderAction(action){
  if(a==='seeThemes'){$('#designs').scrollIntoView({behavior:studioBehavior()});return}
  if(a==='startPlan'){if(me.pending){await api('cancel');me.pending=false}purchase();checkout.plan=id;checkout.years=plans[id].years;checkout.theme=id==='connect'?'t007':'t001';offers();return}
  if(a==='task'){
+  if(['profile','contact','collection','articles','callback'].includes(n))return manageHere(id,n);
+  if(!n){active=cardFor(id);return confirmRelease()}
+  if(n==='view'){active=cardFor(id);return fullView()}
   editor(id);
-  if(n==='view')return fullView();
-  if(n)editAt(n);else confirmRelease();
+  editAt(n);
   return
  }
  if(a==='size'){const narrow=$('.canvas').classList.toggle('narrow');$('[data-go="size"]').textContent=narrow?'Desktop':'Phone';return}
@@ -273,7 +356,7 @@ async function builderAction(action){
  else if(a==='newGoods'){
   if(work.products.length>=capFor())return tell('This plan’s product limit is reached.');
   entryIndex=work.products.push(makeProduct())-1
- }else if(a==='finishGoods'){await save();return editAt('products')}
+ }else if(a==='finishGoods'){await save();return editAt($('#desk-editor')?'collection':'products')}
  else if(a==='hideGoods')work.products[id].hidden=!work.products[id].hidden;
  else if(a==='clearGoods'){work.products[entryIndex].image='';work.products[entryIndex].url=''}
  else if(a==='variant'){
@@ -307,7 +390,7 @@ async function loadStats(){
 async function inbox(code,ref=''){
  if(ref&&!confirm('Delete this callback request?'))return;
  const data=await api(ref?'dismiss':'inbox',{code,ref});
- modal('Enquiries','<small>'+esc(cardFor(code).data.name)+' · Most recent 100 requests from the last 30 days.</small>'+
+ ownerPanel('Enquiries',code,'inbox','<small>'+esc(cardFor(code).data.name)+' · Most recent 100 requests from the last 30 days.</small>'+
  (data.requests.length?data.requests.map(row=>'<article class="inquiry"><small>'+day(row.created)+'</small><b>'+esc(row.name||'Callback')+'</b><p>'+esc(row.note)+'</p><div class="between"><a class="btn" href="tel:+91'+row.phone+'">'+row.phone+'</a>'+btn('Delete','inbox:'+code+':'+row.ref,'plain remove')+'</div></article>').join(''):'<p>No callback requests yet.</p>'+btn('Callback settings','callbackSettings:'+code,'primary')));
  if(ref)loadStats()
 }

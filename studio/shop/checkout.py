@@ -50,7 +50,49 @@ def inventory(q, admin=False):
         if p and p["active"] and p["category"] == category:
             visible.append(dict(id=sku, name=name, price=p["price"], category=category))
     visible.extend(p for p in products.values() if p["active"] and p["category"] not in COLLECTIONS)
+    for product in visible:
+        for key in ('spotlight','featured_at','added_at'):
+            product.pop(key,None)
     return visible
+
+
+def storefront_picks(q):
+    """Only saleable items. No raw print files, hidden models or operator fields."""
+    pins, latest = [], []
+    recent = sorted(DESIGNS, key=int, reverse=True)
+    for p in inventory(q, admin=True):
+        group = p['category']
+        promo = p.get('spotlight', {})
+        if not p['active'] or promo.get('mode')=='off':
+            continue
+        entry = dict(id=p['id'], category=group, price=p['price'], name=p['name'])
+        picked = promo.get('mode')=='trending'
+        if group in COLLECTIONS:
+            sku, name, _ = COLLECTIONS[group]
+            if p['id'] != sku:
+                continue
+            entry['name'] = name
+            ids = promo.get('ids',[]) if picked else []
+            for code in ids:
+                if code in DESIGNS:
+                    pins.append((p.get('featured_at',0), dict(entry,design=code,title=DESIGNS[code]['name'])))
+            for code in recent[:6]:
+                if code not in ids:
+                    latest.append((int(code),dict(entry,design=code,title=DESIGNS[code]['name'])))
+        else:
+            if p.get('image'):
+                entry['image'] = p['image']
+            if picked:
+                pins.append((p.get('featured_at',0),entry))
+            else:
+                latest.append((p.get('added_at',0),entry))
+    items=[dict(row,trending=True) for _,row in sorted(pins,key=lambda x:-x[0])]
+    items.extend(row for _,row in sorted(latest,key=lambda x:-x[0]))
+    # Keep wallet cards discoverable alongside both QR collections.
+    if len(items)>10:
+        tail = next((p for p in items[10:] if 'design' not in p),None)
+        items=items[:10]+([tail] if tail else [])
+    return items
 
 
 def shipment(row):
@@ -257,10 +299,12 @@ class ShopStore(Store):
             with self.transaction() as q:
                 self.session(q, sid)
             return product_previews(self.assets, b)
-        if action not in ("shop-catalog", "shop-quote", "shop-orders", "shop-link"):
+        if action not in ("shop-window", "shop-catalog", "shop-quote", "shop-orders", "shop-link"):
             return super().action(sid, action, b, ip)
         with self.transaction() as q:
             s = self.session(q, sid, lock=action=="shop-link")
+            if action == "shop-window":
+                return dict(items=storefront_picks(q))
             if action == "shop-catalog":
                 return dict(items=inventory(q), designs=list(DESIGNS.values()))
             if action == "shop-quote":

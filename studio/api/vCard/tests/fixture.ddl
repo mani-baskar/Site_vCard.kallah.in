@@ -39,3 +39,9 @@ CREATE TABLE vc_callbacks (
 );
 CREATE INDEX vc_callback_card ON vc_callbacks(code,created);
 CREATE INDEX vc_callback_expiry ON vc_callbacks(created);
+CREATE TABLE vc_terms_acceptance (
+    receipt CHAR(64) PRIMARY KEY, scope VARCHAR(12) NOT NULL, revision CHAR(16) NOT NULL,
+    lang CHAR(2) NOT NULL, accepted_at BIGINT NOT NULL, session_ref CHAR(64) NOT NULL
+);
+CREATE INDEX vc_terms_visit ON vc_terms_acceptance(session_ref,scope,revision);
+CREATE INDEX vc_terms_expiry ON vc_terms_acceptance(accepted_at);
