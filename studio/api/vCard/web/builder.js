@@ -3,8 +3,18 @@
 const photoPreviews=new WeakMap();
 const plans=launch.plans,planName=k=>k==='individual'?'Individual (legacy)':cap(k);
 function planCards(){
- return '<div class="plan-row">'+Object.entries(plans).map(([k,v])=>
-  '<button class="plan-card" data-go="startPlan:'+k+'"><span>'+cap(k)+icon('arrow')+'</span><strong>₹'+v.price+' <small>/ '+(v.years===2?'2 years':'year')+'</small></strong><small>'+v.copy+'</small></button>').join('')+'</div>'
+ const labels=['All 21 themes, logo & banner','QR, contact, hours & map','Social embeds & articles','Callbacks & activity','Manual products','Category filters for products','Variants & product search','WhatsApp & email quote cart'];
+ const yes='<i class="included" aria-label="Included">'+icon('check')+'</i>',no='<span aria-label="Unavailable">—</span>';
+ const row=(name,values)=>'<tr><th scope="row">'+name+'</th>'+values.map(v=>'<td>'+v+'</td>').join('')+'</tr>';
+ const entries=Object.entries(plans);
+ const header=entries.map(([k,v],i)=>{
+   const id=['t007','t001','t021'][i];
+   return '<th scope="col"><button class="demo-price" data-go="demoPlan:'+k+'" aria-label="Preview '+cap(k)+'">'+avatar(theme(id))+
+    '<span>'+cap(k)+'</span><s>₹'+v.regular+'</s> <strong>₹'+v.price+'</strong><small>/ '+(v.years===2?'2 years':'year')+'</small><b>Preview '+icon('preview')+'</b></button></th>'
+ }).join('');
+ return '<div class="prices"><table><thead><tr><th scope="col"><div class="overline">COMPARE PLANS</div><h3>What’s included</h3><p>Tap a plan to see it on a card.</p></th>'+header+'</tr></thead><tbody>'+
+ labels.map((l,i)=>row(l,i<4?[yes,yes,yes]:i===4?[no,plans.showcase.cap,plans.business.cap]:i===7?[no,no,yes]:[no,yes,yes])).join('')+
+ '</tbody><tfoot><tr><th>Choose your plan</th>'+entries.map(([key,v])=>'<td>'+btn('Choose','startPlan:'+key,'primary','next')+'</td>').join('')+'</tr></tfoot></table></div>'
 }
 document.addEventListener('click',event=>{
  const anchor=event.target.closest('.jumpbar a');
@@ -21,21 +31,64 @@ function welcome(){
  '<h2 class="topic" id="designs">Find your look</h2>'
 }
 function guide(){
+ const art=[
+   '<div class="theme-fan">'+['t001','t015','t002'].map(id=>avatar(theme(id))).join('')+'</div>',
+   '<div class="custom-card">'+avatar(theme('t007'))+'<b>'+icon('photo')+' Logo & cover</b><b>'+icon('edit')+' Edit profile</b></div>',
+   '<div class="qr-scene">'+avatar(theme('t021'))+'<div class="mini-stand"><strong>KALLAH</strong>'+qrArt(new URL('sample/t021',base).href)+'<b>SCAN TO CONNECT</b></div></div>'
+ ];
+ const steps=['Pick a theme|Try all 21 designs. Switch anytime and keep your details.','Make it yours|Add a logo and cover photo. Arrange posts, products and articles in your own order.','Share one QR|Use one visiting ID on your stand, keychain and digital profile.'];
  return '<section class="how" id="how"><h2>From a design to a living card</h2><div class="plan-row">'+
- ['Pick a theme|Start with one of 21 designs. Switch later without retyping your details.','Make it yours|Add your logo, social posts and articles. Choose which sections appear first.','Share one QR|Use the same visiting ID across your stand, keychain and digital profile.'].map((s,i)=>'<article><span>0'+(i+1)+'</span><h3>'+s.split('|')[0]+'</h3><p>'+s.split('|')[1]+'</p></article>').join('')+'</div></section>'+
- '<section class="how" id="plans"><h2>Choose a plan</h2><p>All designs, social embeds and articles included. DEV prices include tax. No payment is taken.</p>'+planCards()+'</section>'
+ steps.map((s,i)=>'<article><div class="step-art" aria-hidden="true">'+art[i]+'</div><h3><i>0'+(i+1)+'</i>'+s.split('|')[0]+'</h3><p>'+s.split('|')[1]+'</p></article>').join('')+'</div></section>'+
+ '<section class="how" id="plans"><h2>Choose a plan</h2><p>Tax included. Crossed-out amounts are proposed regular prices for this DEV preview. No payment is taken.</p>'+planCards()+'</section>'
 }
 function planChoices(){
  const o=checkout,t=theme(o.theme);
  $('#offers').innerHTML='<div class="feature">'+avatar(t)+'<div><h3>'+esc(t.title[0])+'</h3><small>All designs included</small></div></div>'+
- (o.purpose==='alias'?'<p>One-time add-on for '+esc(o.code)+'</p>':'<div class="plan-list">'+Object.entries(plans).map(([k,v])=>'<button type="button" class="option" aria-pressed="'+(o.plan===k)+'" data-go="plan:'+k+'"><span><b>'+cap(k)+'</b><small>'+v.copy+'</small></span><strong>₹'+v.price+'<small>'+v.years+' year'+(v.years>1?'s':'')+'</small></strong></button>').join('')+'</div>');
+ (o.purpose==='alias'?'<p>One-time add-on for '+esc(o.code)+'</p>':'<div class="plan-list">'+Object.entries(plans).map(([k,v])=>'<button type="button" class="option" aria-pressed="'+(o.plan===k)+'" data-go="plan:'+k+'"><span><b>'+cap(k)+'</b><small>'+v.copy+'</small></span><strong><s>₹'+v.regular+'</s> ₹'+v.price+'<small>'+v.years+' year'+(v.years>1?'s':'')+'</small></strong></button>').join('')+'<small>Crossed-out amounts are proposed regular prices in DEV.</small></div>');
  totals()
+}
+let chosenCard='';
+Object.assign(paths,{
+ menu:'M3 6h18M3 12h18M3 18h18',chart:'M4 3v17h17M9 16v-5m5 5V6m5 10V9',
+ pin:'M12 22s8-9 8-13a8 8 0 1 0-16 0c0 4 8 13 8 13Zm0-10a3 3 0 1 0 0-6 3 3 0 1 0 0 6',
+ cards:'M3 6h18v14H3zM7 3h10M7 11h4m-4 4h8',box:'m3 7 9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5m-9 5v10',
+ qr:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zm12 0h2v3h4m-6 4h6',
+ mail:'M3 5h18v14H3zM3 6l9 7 9-7'
+});
+function boardMenu(){
+ const c=me.cards.find(x=>x.code===chosenCard)||me.cards[0];
+ const picker=me.cards.length>1?'<select id="owner-select" aria-label="Manage card">'+me.cards.map(x=>'<option value="'+esc(x.code)+'" '+(x===c?'selected':'')+'>'+esc(x.data.name||x.code)+'</option>').join('')+'</select>':'';
+ const title=s=>'<small class="nav-label">'+s+'</small>';
+ return '<nav class="workspace-nav" aria-label="Workspace menu">'+btn('Menu','menu','nav-trigger','menu')+
+   '<div class="nav-list">'+title('Workspace')+btn('My cards','home','on','cards')+btn('Browse designs','browse','','theme')+
+   (c?title('Manage card')+picker+btn('Edit card','edit:'+c.code,'','edit')+btn('Collection','task:'+c.code+':collection','','box')+
+    btn('Share & QR','share:'+c.code,'','qr')+title('Customers')+btn('Enquiries','inbox:'+c.code,'','mail')+btn('Activity','activity:'+c.code,'','chart'):'')+
+    title('More')+(document.getElementById('ks-data')?btn('QR shop','qrshop','','box'):'')+btn('New card','purchase','','plus')+'</div></nav>'
+}
+async function seeActivity(code){
+ const c=cardFor(code),s=(await api('activity')).cards[code]||{};
+ modal('Card activity','<p>'+esc(c.data.name||c.code)+'</p><div class="metrics">'+
+   [['Views',s.opens],['Saves',s.saves],['Call taps',s.calls],['Message taps',s.composers]].map(([k,v])=>'<div><b>'+(v||0)+'</b>'+k+'</div>').join('')+'</div>'+
+   btn('Enquiries · '+(s.callbacks||0),'inbox:'+code,'primary','mail'))
+}
+function collectionPanel(){
+ const posts=work.posts.map((p,i)=>({title:p.title,category:p.category,sub:p.subcategory,action:'postItem:'+i,kind:'Post',ref:p.number}));
+ const manual=work.products.map((p,i)=>({title:p.name,category:p.category,sub:p.subcategory,action:'goods:'+i,kind:'Product',ref:p.sku,hidden:p.hidden}));
+ const rows=posts.concat(manual).sort((a,b)=>(a.category||'').localeCompare(b.category||'')||(a.sub||'').localeCompare(b.sub||''));
+ const sources=capFor()?['posts','products']:['posts'];
+ return setting('collection','Section heading',work.collection||work.store_title,65)+
+   '<div class="two">'+btn('Add post','addPost','primary','plus')+(capFor()?btn('Add product','startGoods','primary','plus'):'')+'</div>'+
+   '<details class="category-tools"><summary>Categories &amp; visibility</summary><div id="rename-groups">'+renameTools()+'</div>'+
+   sources.map(k=>btn((work.hidden.includes(k)?'Show ':'Hide ')+k,'visibility:'+k,'plain','preview')).join('')+'</details>'+
+   '<input type="search" id="filterGoods" aria-label="Find any item" placeholder="Name, category or code">'+
+   (rows.length?rows.map(x=>'<button class="goods-row" data-go="'+x.action+'"><span><b>'+esc(x.title||'Untitled')+'</b><small>'+esc([x.kind,x.category,x.sub,x.ref&&'#'+x.ref,x.hidden?'Hidden':''].filter(Boolean).join(' · '))+'</small></span>'+icon('edit')+'</button>').join(''):'<p>Add your first item. Give a post and a product the same category to show them together.</p>')+
+   (capFor()?btn('Bulk photos & products','tab:products','link','photo'):'')+btn('Manage social posts','tab:posts','link','social')
 }
 function homeBoard(){
  themeFor='';active=null;dirty=false;
  const url=new URL('dashboard',base);if(location.hash.startsWith('#shop'))url.hash=location.hash;history.replaceState(null,'',url);
  const live=me.cards.filter(c=>c.expires*1000>Date.now()).length;
- screen('dashboard','<div class="wrap studio-home"><div class="dash-title"><div><div class="overline">WORKSPACE</div><h1>My cards</h1><p>'+live+' live · '+(me.cards.length-live)+' offline or in draft</p></div>'+btn('Browse designs','browse','','theme')+'</div><div class="card-list">'+
+ screen('dashboard','<div class="wrap studio-home">'+boardMenu()+'<div class="workspace-main"><div class="dash-title"><div><div class="overline">WORKSPACE</div><h1>My cards</h1><p>'+live+' live · '+(me.cards.length-live)+' offline or in draft</p></div>'+btn('Browse designs','browse','','theme')+'</div><div class="card-list">'+
  me.cards.map(c=>{
   const d=c.data,on=c.expires*1000>Date.now(),pending=c.revision!==c.published_revision;
   const status=on?(pending?'Live · Draft changes':'Live'):c.expires?'Expired':'Draft';
@@ -48,9 +101,13 @@ function homeBoard(){
   (c.first_publish?'<div class="owner-stats" data-stats="'+esc(c.code)+'"></div>':'')+
   '<details class="steps-board" '+(!on?'open':'')+'><summary>Setup checklist · '+done+'/4</summary><div>'+steps.map(([s,k,v])=>btn(s,'task:'+c.code+':'+k,v?'checked':'',v?'check':'next')).join('')+'</div></details>'+
   '<div class="cta">'+btn('Edit card','edit:'+c.code,'primary','edit')+(on?'<a class="btn" target="_blank" rel="noopener" href="'+esc(c.address)+'">See card '+icon('arrow')+'</a>':btn('Preview','task:'+c.code+':view','','preview'))+btn('Share & QR','share:'+c.code,'','link')+btn('Themes','themes:'+c.code,'plain','theme')+'</div></div></article>'
- }).join('')+'<button class="new-card" data-go="purchase">'+icon('plus')+' Create a new card</button></div></div>')
+ }).join('')+(me.cards.length?'':'<button class="new-card" data-go="purchase">'+icon('plus')+' Create a new card</button>')+'</div></div></div>');
+ if($('#owner-select'))$('#owner-select').onchange=e=>{
+  chosenCard=e.target.value;dashboard();document.querySelector('.workspace-nav').classList.add('expanded');$('#owner-select').focus()
+ }
 }
 const sectionInfo={
+ collection:['Collection','Use the same category for a manual item and an Instagram, YouTube, LinkedIn or Facebook post.'],
  offer:['Offer banner','Add an optional end date. Offers end at midnight in India.'],
  products:['Products','Add photos, variants, prices and categories without a social link.'],
  posts:['Social posts','YouTube, Instagram, LinkedIn and Facebook'],
@@ -60,25 +117,27 @@ const sectionInfo={
  faq:['Questions','Answer common questions.'],
  links:['Business links','Add booking and PDF brochure links. Website and reviews are under Contact.'],
  week:['Opening hours','India time. Leave both times blank for a closed day. An earlier closing time means the following day.'],
+ map:['Map','Set a location or address under Contact. Your map appears with a Directions link.'],
  callback:['Callback form','Visitors can leave a phone number and a note. You can read them under Enquiries for 30 days.'],
 
 };
 const extended=['sections',...Object.keys(sectionInfo).filter(k=>!['about','posts','articles'].includes(k))];
 const capFor=()=>plans[active.plan]?.cap||0;
 function initBuilder(){
- const order=Object.keys(sectionInfo);
+ const order=Object.keys(sectionInfo).filter(k=>k!=='collection');
  if(active.plan!=='business')order.splice(2,2,'about','posts');
- work.sections=[...new Set([...(work.sections||[]),...order])];
+ work.sections=[...new Set([...(work.sections||[]),...order].map(k=>k==='products'?'posts':k))];
  for(const k of ['products','faq','services','hidden'])work[k]??=[];
 }
 function sectionsPanel(){
  const pieces=work.sections.map((k,i)=>{
-  const off=work.hidden.includes(k),locked=k==='products'&&!capFor();
-  const size=Array.isArray(work[k])?' · '+work[k].length:'';
-  const control=(s,a,h)=>'<button type="button" title="'+h+'" aria-label="'+h+' '+sectionInfo[k][0]+'" data-go="'+a+'" class="tiny">'+s+'</button>';
+  const mixed=k==='posts',off=work.hidden.includes(k)&&(!mixed||!capFor()||work.hidden.includes('products'));
+  const tool=mixed?'collection':k==='about'?'profile':k;
+  const size=Array.isArray(work[k])?' · '+(work[k].length+(mixed?work.products.length:0)):'';
+  const control=(s,a,h)=>'<button type="button" title="'+h+'" aria-label="'+h+' '+sectionInfo[mixed?'collection':k][0]+'" data-go="'+a+'" class="tiny">'+s+'</button>';
   return '<div class="section-item'+(off?' disabled-section':'')+'" draggable="true" data-piece="'+i+'"><span class="grip">⠿</span>'+
-  btn(sectionInfo[k][0]+size,'tab:'+(k==='about'?'profile':k),'plain part-name')+
-  (locked?'<small>Plan</small>':control(off?'Show':'Hide','visibility:'+k,off?'Show':'Hide'))+
+  btn(sectionInfo[mixed?'collection':k][0]+size,'tab:'+tool,'plain part-name')+
+  control(off?'Show':'Hide','visibility:'+(mixed?'collection':k),off?'Show':'Hide')+
   control('↑','shift:'+i+':-1','Move up')+control('↓','shift:'+i+':1','Move down')+'</div>'
  }).join('');
  return '<div id="pieces">'+pieces+'</div>'
@@ -91,7 +150,7 @@ function goodsForm(){
  const cap=capFor();
  if(!cap)return '<div class="upgrade"><h3>'+esc(planName(active.plan))+'</h3><p>This card includes social posts and articles. Use Showcase for a catalogue or Business for quote requests.</p>'+btn('Edit social posts','tab:posts','wide')+'</div>';
  const rows=work.products;
- if(entryIndex===null)return setting('store_title','Catalogue title',work.store_title,65)+
+ if(entryIndex===null)return setting('collection','Section heading',work.collection||work.store_title,65)+
   '<div class="between"><b>'+rows.length+' / '+cap+' products</b>'+btn('Add product','newGoods','primary','plus')+'</div><label class="upload-btn">Add multiple photos<input type="file" multiple accept="image/jpeg,image/png,image/webp" data-batch="all"></label><small>JPG, PNG or WebP · up to 20 MB each. File names become editable product names.</small>'+
   '<input type="search" id="filterGoods" aria-label="Find products" placeholder="Find by name, code or category">'+
   '<div id="goodsList">'+rows.map((p,i)=>'<button class="goods-row" data-go="goods:'+i+'"><span><b>'+esc(p.name||'Untitled')+'</b><small>'+esc(['#'+p.sku,p.category,p.hidden?'Hidden':p.badge].filter(Boolean).join(' · '))+'</small></span>'+icon('edit')+'</button>').join('')+'</div>';
@@ -105,8 +164,8 @@ function goodsForm(){
  (!p.image?f('url','Or HTTPS image link',1500,'url'):'')+
  '<div class="two">'+f('price','Price ₹',11,'text','inputmode="decimal"')+f('mrp','Original ₹',11,'text','inputmode="decimal"')+'</div><small>Leave price empty for “Price on request”.</small>'+
  '<label>Badge<select data-field="'+path+'badge">'+['','New','Bestseller','Limited','Offer','Sold out'].map(x=>'<option value="'+x+'" '+(p.badge===x?'selected':'')+'>'+(x||'None')+'</option>').join('')+'</select></label>'+
- f('category','Category',50,'text','list="categories"')+'<datalist id="categories">'+categoryOptions([...new Set(rows.map(x=>x.category).filter(Boolean))])+'</datalist>'+
- f('subcategory','Subcategory',50)+f('details','Description',500,'area')+
+ f('category','Category',50,'text','list="categories"')+'<datalist id="categories">'+categoryOptions(categoryNames())+'</datalist>'+
+ f('subcategory','Subcategory',50,'text','list="product-children"')+'<datalist id="product-children">'+categoryOptions(categoryNames(p.category||''))+'</datalist>'+f('details','Description',500,'area')+
  '<div class="between"><b>Options</b>'+btn('Add variant','variant','link','plus')+'</div>'+
  p.variants.map((v,j)=>'<div class="variant">'+setting(path+'variants.'+j+'.name','Name or size',v.name,40)+setting(path+'variants.'+j+'.price','Price ₹',v.price,11,'text','inputmode="decimal"')+btn('×','deleteVariant:'+j,'tiny')+'</div>').join('')+
  btn('Done with product','finishGoods','primary wide')+btn('Remove product','deleteBlock:'+i,'plain remove')
@@ -116,9 +175,12 @@ function drawBuilder(){
  $('#panel-title').textContent=title;
  let body='';
  if(section==='sections')body=sectionsPanel();
+ if(section==='collection')body=collectionPanel();
+ if(section==='map')body=btn('Address & map link','tab:contact','primary','pin')+btn(work.hidden.includes('map')?'Show map':'Hide map','visibility:map');
+ if(section==='products')body=btn('All items','tab:collection','link','back');
  if(section==='week')body=weekPanel();
  if(section==='callback')body=btn(work.callback?'Turn off callback form':'Enable callback form','toggleCallback','primary wide');
- if(section==='products')body=goodsForm();
+ if(section==='products')body+=goodsForm();
  if(section==='offer')body=setting('offer','Offer text',work.offer,150)+setting('offer_end','Last day',work.offer_end,10,'date');
  if(section==='links')body=setting('booking','Booking link',work.booking,1500,'url')+setting('brochure','PDF brochure link',work.brochure,1500,'url')+btn('Website & reviews','tab:contact','link');
  if(['services','faq'].includes(section)){
@@ -146,7 +208,8 @@ function shiftPiece(i,j){
 function makeProduct(name=''){
  let n=1;const taken=new Set(work.products.map(p=>p.sku.toUpperCase()));
  while(taken.has('P'+String(n).padStart(3,'0')))n++;
- return {name,sku:'P'+String(n).padStart(3,'0'),category:'',subcategory:'',details:'',price:'',mrp:'',badge:'',variants:[],image:'',url:'',hidden:false}
+ const selected=new URLSearchParams($('#design').contentWindow.location.search);
+ return {name,sku:'P'+String(n).padStart(3,'0'),category:selected.get('category')||'',subcategory:selected.get('subcategory')||'',details:'',price:'',mrp:'',badge:'',variants:[],image:'',url:'',hidden:false}
 }
 function addPhotos(el){
  if(photoWork||!el.files?.length||!capFor())return;
@@ -182,7 +245,11 @@ async function builderAction(action){
  else if(a==='dayOff')work.week[+id]={start:'',end:''};
  else if(a==='shift')return shiftPiece(+id,+id+Number(n));
  else if(a==='visibility'){
-  work.hidden=work.hidden.includes(id)?work.hidden.filter(k=>k!==id):[...work.hidden,id]
+  if(id==='collection'){
+   const keys=capFor()?['products','posts']:['posts'],off=keys.every(k=>work.hidden.includes(k));
+   work.hidden=work.hidden.filter(k=>!keys.includes(k));
+   if(!off)work.hidden.push(...keys)
+  }else work.hidden=work.hidden.includes(id)?work.hidden.filter(k=>k!==id):[...work.hidden,id]
  }else if(a==='goods')return editAt('products','',+id);
  else if(a==='newGoods'){
   if(work.products.length>=capFor())return tell('This plan’s product limit is reached.');

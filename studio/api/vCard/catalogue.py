@@ -9,7 +9,7 @@ import tempfile
 from .model import check, text, link, photo, code_of
 
 CAP = {'connect': 0, 'individual': 0, 'showcase': 150, 'business': 500}
-SECTIONS = ('offer', 'products', 'posts', 'about', 'articles', 'services', 'faq', 'links', 'week', 'callback')
+SECTIONS = ('offer', 'products', 'posts', 'about', 'articles', 'services', 'faq', 'links', 'week', 'map', 'callback')
 BADGES = ('', 'New', 'Bestseller', 'Limited', 'Offer', 'Sold out')
 IMAGE = re.compile(r'[a-f0-9]{40}')
 

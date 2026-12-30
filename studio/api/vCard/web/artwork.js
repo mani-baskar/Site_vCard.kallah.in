@@ -30,9 +30,15 @@ function decorateHeader(h,back,intro){
   }else h.classList.add('plain');
   const brand=picture('logo_url','emblem',common.logo_alt,'emblem');
   const person=picture('profile_url','portrait',common.profile_alt,'portrait');
-  if(brand||person){
+  {
     const row=el('div','brand-lockup');
     if(brand)row.append(brand);
+    else if(!person){
+      const company=role.company||common.name;
+      const initials=company.trim().split(/\s+/).slice(0,2).map(word=>Array.from(word)[0]).join('').toUpperCase();
+      const monogram=el('span','brand-initial',initials||'K');
+      monogram.dataset.slot='logo_url';monogram.setAttribute('aria-hidden','true');row.append(monogram)
+    }
     if(person)row.append(person);
     intro.append(row);
   }

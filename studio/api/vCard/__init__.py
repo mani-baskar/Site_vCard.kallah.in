@@ -76,13 +76,8 @@ class Site:
                 css=css.replace(style+'.ttf','data:font/ttf;base64,'+font)
             for src,source in [('assets/qr.js',self.assets/'qr.js'),('posts.js',WEB/'posts.js'),('ui.js',WEB/'ui.js'),('builder.js',WEB/'builder.js'),('studio.js',WEB/'studio.js')]:
                 shell=shell.replace('<script src="'+src+'"></script>','<script>'+source.read_text()+'</script>')
-            from .catalogue import CAP
-            from .model import PRICES
-            descriptions = {'connect':'Contact, posts and articles. No product catalogue.',
-                            'showcase':'150 products with search and filters. No quote cart.',
-                            'business':'500 products, variants and quotes by WhatsApp or email.'}
-            context['plans'] = {k:dict(years=years,price=PRICES[k][years],cap=CAP[k],copy=descriptions[k])
-                                for k,years in [('connect',2),('showcase',1),('business',1)]}
+            from .samples import offers
+            context['plans'] = offers()
             context['gallery']=json.loads((self.assets/'gallery.json').read_text())
         shell=shell.replace('<link rel="stylesheet" href="studio.css">','<style>'+css+'</style>')
         return (shell.replace('@@BASE@@', self.base)
@@ -227,21 +222,8 @@ class Site:
                 theme=route[7:]
                 check(theme in THEMES,'NOT_FOUND',404)
                 sample=json.loads((self.assets/(theme+'.json')).read_text())
-                if theme=='t021':
-                    # Show the independent catalogue on a preview, never in an owner's data.
-                    sample['common'].update(
-                        callback=True, week=[dict(start='07:00',end='21:00') for _ in range(7)],
-                        store_title='Bakery counter', offer='Free pickup at our Thillai Nagar counter',
-                        products=[dict(sku='CR01', name='Butter croissants', category='Pastries',
-                                       subcategory='Classic', badge='Bestseller', sampleArt='banner',
-                                       price='120', mrp='140', variants=[dict(name='Single',price='120'),
-                                       dict(name='Box of 4',price='440')]),
-                                  dict(sku='CF02', name='Filter coffee',category='Coffee',subcategory='Hot',
-                                       sampleArt='accent', price='65', variants=[])],
-                        services=[dict(title='Party boxes',details='Choose an assortment of pastries for your guests.'),
-                                  dict(title='Custom cakes',details='Share your preferred flavour, size and pickup date.')],
-                        faq=[dict(title='How early should I order a custom cake?',
-                                  details='Please order at least two days before pickup.')])
+                from .samples import enrich
+                enrich(sample)
                 sample['outbound']['card_url']=self.db.cfg['url']+route
                 return 'html',self.render(sample,ends)
             if route.startswith('try/'):

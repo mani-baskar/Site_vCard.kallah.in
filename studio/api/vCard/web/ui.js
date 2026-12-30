@@ -70,7 +70,7 @@ function tiles(){
  const picked=themeFor&&cardFor(themeFor).data.theme===c.id;
  return '<button class="tile '+(picked?'active':'')+'" data-go="look:'+c.id+'"><img src="'+c.preview+'" '+(i>7?'loading="lazy"':'')+' alt="">'+(picked||rank(c)<999?'<span class="pick tag">'+(picked?'Selected':'Top match')+'</span>':'')+'<span class="between"><span><strong>'+esc(c.title[0])+'</strong><small>'+esc(c.name[0])+'</small></span>'+icon('arrow')+'</span></button>'}).join('')
 }
-let themeList=[],beforeView=0;
+let themeList=[],beforeView=0,previewPlan='business',benefitsOpen=true;
 function fullView(id=''){
  const preview=!id, index=themeList.indexOf(id);
  if(currentScreen!=='viewer'){
@@ -78,13 +78,26 @@ function fullView(id=''){
   history.pushState({view:true},'',location.pathname+'#preview');
  }
  const target=i=>themeList[(index+i+themeList.length)%themeList.length];
- const route=preview?'draft/'+active.code:themeFor?'try/'+themeFor+'/'+id:'sample/'+id;
+ const demo=!!id&&!themeFor;
+ const bar=demo?'<label class="plan-switch">Plan<select aria-label="Preview plan" id="previewPlan">'+Object.entries(plans).map(([key,v])=>'<option value="'+key+'" '+(previewPlan===key?'selected':'')+'>'+cap(key)+' · ₹'+v.price+' / '+(v.years===2?'2 years':'year')+'</option>').join('')+'</select></label>':'';
+ const info=demo?'<div class="plan-info" '+(benefitsOpen?'':'hidden')+'><span role="status"></span><button class="circle" aria-label="Dismiss plan details">'+icon('close')+'</button></div>':'';
+ const route=preview?'draft/'+active.code:themeFor?'try/'+themeFor+'/'+id:'sample/'+id+'?previewPlan='+previewPlan;
  const button=(label,cmd,svg)=>'<button type="button" data-go="'+cmd+'" class="circle" aria-label="'+label+'" title="'+label+'">'+icon(svg)+'</button>';
  const controls=preview?btn('Edit','return','plain','back')+btn('Publish','release','primary','next'):
   (themeFor?btn('Original','compare:'+id,'plain'):'')+button('Previous','look:'+target(-1),'back')+btn('Next','look:'+target(1),'','next')+btn('Choose this','choose:'+id,'primary');
- screen('viewer','<div class="viewbar">'+button('Back','return','close')+'<strong>'+esc(preview?'Private preview':theme(id).name[0])+'</strong><div class="row">'+controls+
-  btn('Hide header','hide','plain hidebar','preview')+'</div></div>'+btn('Show header','showbar','showbar','preview')+
-  '<iframe title="Card preview" allow="autoplay; fullscreen; clipboard-write" src="'+esc(route)+'"></iframe>')
+ screen('viewer','<div class="viewbar">'+button('Back','return','close')+'<strong>'+esc(preview?'Private preview':theme(id).name[0])+'</strong>'+bar+'<div class="row">'+controls+
+  btn('Hide header','hide','plain hidebar','preview')+'</div></div>'+info+btn('Show header','showbar','showbar','preview')+
+  '<iframe title="Card preview" allow="autoplay; fullscreen; clipboard-write" src="'+esc(route)+'"></iframe>');
+ if(demo){
+  const box=$('.plan-info');
+  const update=()=>{box.querySelector('span').textContent=cap(previewPlan)+' · '+plans[previewPlan].copy};
+  box.querySelector('button').onclick=()=>{box.hidden=true;benefitsOpen=false};
+  $('#previewPlan').onchange=e=>{
+   previewPlan=e.target.value;benefitsOpen=true;box.hidden=false;update();
+   $('#stage iframe').src='sample/'+id+'?previewPlan='+previewPlan
+  };
+  update()
+ }
 }
 function leaveView(){
  if(currentScreen!=='viewer')return;

@@ -11,7 +11,7 @@ body:has(#card){background:color-mix(in srgb,var(--paper) 93%,var(--green))}
 #card main>section,#card main>nav.profile-links{width:var(--measure);max-width:1320px;margin:0 auto;min-width:0;box-sizing:border-box;border-radius:var(--round);padding:clamp(18px,2.2vw,34px);background:var(--sheet);border:1px solid var(--border);box-shadow:0 5px 20px #14150e05;scroll-margin-top:18px}
 #card main>section:empty{display:none}
 #card main .kc-nav{margin:0 auto;display:flex;align-items:center;width:var(--measure);gap:8px;overflow:auto;scrollbar-width:none;padding:3px 0}
-#card .kc-nav button,#card .kc-chip,#card .kc-link,#card .view-choice,#card .view-step,#card .kc-share{white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:42px;border-radius:60px;padding:8px 17px;background:transparent;border:1px solid var(--border);color:var(--ink);font:600 14px/1.3 var(--font)}
+#card .kc-nav button,#card .kc-chip,#card .kc-link,#card .view-choice,#card .view-step,:is(#card,#panel) .kc-share{white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:42px;border-radius:60px;padding:8px 17px;background:transparent;border:1px solid var(--border);color:var(--ink);font:600 14px/1.3 var(--font)}
 #card .kc-nav button{border-color:transparent;background:var(--sheet)}
 #card .kc-nav button:hover,#card .kc-chip[aria-pressed=true],#card .view-choice[aria-pressed=true]{background:var(--green);color:var(--cream)}
 #card .kc-nav button:last-child{margin-inline-start:auto}
@@ -20,11 +20,11 @@ body:has(#card){background:color-mix(in srgb,var(--paper) 93%,var(--green))}
 #card .wall-top .tabs{min-width:0;max-width:100%;margin:0}
 #card .wall-top .tabs .tab{padding:8px 12px 10px;min-width:0}
 #card .wall-top .source,#card .lookup-bar,#card .sub-tab{border-radius:30px}
-#card .view-line,#card .view-picker,#card .view-nav,#card .kc-heading,#card .kc-chips,#card .kc-cost{display:flex;align-items:center;gap:8px}
+#card .view-line,#card .view-picker,#card .view-nav,#card .kc-heading,#card .kc-chips,:is(#card,#panel) .kc-cost{display:flex;align-items:center;gap:8px}
 #card .view-line{justify-content:space-between;margin:10px 0 15px}
 #card .view-picker{gap:2px;background:color-mix(in srgb,var(--green) 7%,transparent);border-radius:60px;padding:3px}
 #card .view-choice{border:none;padding:7px 13px;min-height:36px}
-#card .view-step,#card .kc-share{padding:0;width:40px;min-height:40px}
+#card .view-step,:is(#card,#panel) .kc-share{padding:0;width:40px;min-height:40px}
 #card .view-step:disabled{opacity:.35}
 #card .view-count{font:600 14px var(--font);font-variant-numeric:tabular-nums}
 #card .view-line svg,#card .kc-nav svg,#card .kc-store svg{width:17px;height:17px}
@@ -35,30 +35,29 @@ body:has(#card){background:color-mix(in srgb,var(--paper) 93%,var(--green))}
 #card main .swipe-view .tile{scroll-snap-align:start;scroll-snap-stop:always;flex:0 0 100%;width:100%;height:clamp(330px,65svh,720px);border-radius:16px}
 #card main .swipe-view .picture img,#card main .swipe-view video{object-fit:contain}
 #card .swipe-view .tile[data-shape=tall] .clip-name{font-size:15px}
-#card main .kc-offer{background:var(--green);color:var(--cream);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding-block:18px}
+#card main>section.kc-offer{background:var(--green);color:var(--cream);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding-block:18px}
 #card .kc-offer span{font-size:14px}
 #card .kc-heading{justify-content:space-between;flex-wrap:wrap;gap:15px}
-#card .kc-heading input,#card .kc-body select{max-width:100%;min-width:0;background:transparent;color:inherit;border:1px solid var(--border);font:inherit;padding:10px 16px;border-radius:12px}
+#card .kc-heading input,:is(#card,#panel) .kc-body select{max-width:100%;min-width:0;background:transparent;color:inherit;border:1px solid var(--border);font:inherit;padding:10px 16px;border-radius:12px}
 #card .kc-heading input{width:min(100%,360px);border-radius:40px}
 #card .kc-chips{margin-top:14px;overflow:auto;scrollbar-width:none;padding-bottom:2px}
 #card .kc-link{margin-inline-start:auto}
-#card .kc-shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,245px),1fr));gap:18px;margin-top:20px}
-#card .kc-item{display:flex;flex-direction:column;border:1px solid var(--border);background:var(--paper);overflow:hidden;border-radius:18px;text-align:start}
-#card .kc-picture{position:relative;aspect-ratio:1.42;overflow:hidden;isolation:isolate;display:grid;place-items:center;color:var(--fg);background:var(--bg)}
-#card .kc-monogram{font:700 68px var(--display);opacity:.76}
-#card .kc-picture img{position:absolute;inset:0;background:var(--bg);width:100%;height:100%;object-fit:cover}
-#card .kc-share,#card .kc-badge{position:absolute;top:10px;inset-inline-end:10px;background:var(--sheet);box-shadow:0 2px 12px #0001}
-#card .kc-badge{inset-inline-start:10px;inset-inline-end:auto;padding:6px 12px;border-radius:40px;background:var(--green);color:var(--cream);font-size:13px}
-#card .kc-body{display:flex;flex-direction:column;align-items:stretch;gap:9px;flex:1;padding:18px}
-#card .kc-body h3,#card .kc-services h3{font:700 21px/1.2 var(--font);letter-spacing:-.025em;margin:0}
-#card .kc-body small{font:600 13px/1.4 var(--font);opacity:.8}
-#card .kc-body p,#card .kc-services p,#card .kc-faq p{font:400 16px/1.5 var(--font);white-space:pre-line}
-#card .kc-cost{flex-wrap:wrap;margin-top:auto;padding-top:7px}
-#card .kc-cost s{opacity:.65}
-#card .kc-buy:empty{display:none}
-#card .kc-buy .step,#card .kc-buy .btn{width:100%;justify-content:center;margin:0}
-#card .kc-buy .step:has(.inc){display:flex;justify-content:space-between;align-items:center;border:1px solid var(--rule);border-radius:30px}
-#card .kc-buy .step button{min-width:42px;min-height:42px}
+:is(#card,#panel) .kc-item{display:flex;flex-direction:column;border:1px solid var(--border);background:var(--paper);overflow:hidden;border-radius:18px;text-align:start}
+:is(#card,#panel) .kc-picture{position:relative;aspect-ratio:1.42;overflow:hidden;isolation:isolate;display:grid;place-items:center;color:var(--fg);background:var(--bg)}
+:is(#card,#panel) .kc-monogram{font:700 68px var(--display);opacity:.76}
+:is(#card,#panel) .kc-picture img{position:absolute;inset:0;background:var(--bg);width:100%;height:100%;object-fit:cover}
+:is(#card,#panel) .kc-share,:is(#card,#panel) .kc-badge{position:absolute;top:10px;inset-inline-end:10px;background:var(--sheet);box-shadow:0 2px 12px #0001}
+:is(#card,#panel) .kc-badge{inset-inline-start:10px;inset-inline-end:auto;padding:6px 12px;border-radius:40px;background:var(--green);color:var(--cream);font-size:13px}
+:is(#card,#panel) .kc-body{display:flex;flex-direction:column;align-items:stretch;gap:9px;flex:1;padding:18px}
+:is(#card,#panel) .kc-body h3,#card .kc-services h3{font:700 21px/1.2 var(--font);letter-spacing:-.025em;margin:0}
+:is(#card,#panel) .kc-body small{font:600 13px/1.4 var(--font);opacity:.8}
+:is(#card,#panel) .kc-body p,#card .kc-services p,#card .kc-faq p{font:400 16px/1.5 var(--font);white-space:pre-line}
+:is(#card,#panel) .kc-cost{flex-wrap:wrap;margin-top:auto;padding-top:7px}
+:is(#card,#panel) .kc-cost s{opacity:.65}
+:is(#card,#panel) .kc-buy:empty{display:none}
+:is(#card,#panel) .kc-buy .step,:is(#card,#panel) .kc-buy .btn{width:100%;justify-content:center;margin:0}
+:is(#card,#panel) .kc-buy .step:has(.inc){display:flex;justify-content:space-between;align-items:center;border:1px solid var(--rule);border-radius:30px}
+:is(#card,#panel) .kc-buy .step button{min-width:42px;min-height:42px}
 #card .kc-end:not(:empty){margin-top:18px;text-align:center}
 #card .kc-faq details,#card .kc-services article{margin-top:16px;border-top:1px solid var(--border);padding-top:15px}
 #card .kc-faq summary{font-weight:700;cursor:pointer}
@@ -81,15 +80,14 @@ body:has(#card){background:color-mix(in srgb,var(--paper) 93%,var(--green))}
  #card .wall-top .tabs{overflow-x:auto;flex-wrap:nowrap!important;scrollbar-width:none}
  #card .wall-top .tabs .tab{padding:6px 12px 10px;white-space:nowrap;flex:none}
  #card .menu .wall-top{margin:12px 0;gap:8px}
- #card .kc-shelf{gap:12px}
- #card .kc-item{flex-direction:row;align-items:start;border-radius:15px}
- #card .kc-picture{width:29%;margin:10px 0 10px 10px;aspect-ratio:.86;border-radius:12px}
- #card .kc-body{padding:13px;min-width:0}
- #card .kc-body h3{font-size:18px}
- #card .kc-badge{font-size:11px;top:auto;bottom:0;inset-inline-start:0;border-radius:0 9px 0 0;padding:4px 7px}
- #card .kc-share{width:32px;min-height:32px;top:3px;inset-inline-end:3px}
- #card .kc-body p{font-size:14px}
- #card .kc-body select{padding:9px}
+ :is(#card,#panel) .kc-item{flex-direction:row;align-items:start;border-radius:15px}
+ :is(#card,#panel) .kc-picture{width:29%;margin:10px 0 10px 10px;aspect-ratio:.86;border-radius:12px}
+ :is(#card,#panel) .kc-body{padding:13px;min-width:0}
+ :is(#card,#panel) .kc-body h3{font-size:18px}
+ :is(#card,#panel) .kc-badge{font-size:11px;top:auto;bottom:0;inset-inline-start:0;border-radius:0 9px 0 0;padding:4px 7px}
+ :is(#card,#panel) .kc-share{width:32px;min-height:32px;top:3px;inset-inline-end:3px}
+ :is(#card,#panel) .kc-body p{font-size:14px}
+ :is(#card,#panel) .kc-body select{padding:9px}
  #card .networks .social{height:38px;width:38px}
 }
 @media(max-width:365px){#card .view-choice svg{display:none}#card .view-line{gap:2px}}
@@ -99,11 +97,11 @@ body:has(#card){background:color-mix(in srgb,var(--paper) 93%,var(--green))}
 #card main .kc-nav button[aria-current=true]{background:var(--green);color:var(--cream)}
 #card .lookup-bar{overflow:hidden}
 #card .lookup-bar .lookup-go{border-radius:50%}
-#card .kc-item,#card .kc-services,#card .kc-faq,#card .kc-offer{overflow-wrap:anywhere}
-#card .kc-picture{background:color-mix(in srgb,var(--green) 16%,var(--paper));color:var(--green)}
-#card .kc-picture img{background:var(--paper)}
-#card .kc-body h3{word-break:normal}
-#card .kc-body p,#card .kc-services p,#card .kc-faq p{margin:0}
+:is(#card,#panel) .kc-item,#card .kc-services,#card .kc-faq,#card .kc-offer{overflow-wrap:anywhere}
+:is(#card,#panel) .kc-picture{background:color-mix(in srgb,var(--green) 16%,var(--paper));color:var(--green)}
+:is(#card,#panel) .kc-picture img{background:var(--paper)}
+:is(#card,#panel) .kc-body h3{word-break:normal}
+:is(#card,#panel) .kc-body p,#card .kc-services p,#card .kc-faq p{margin:0}
 #card .kc-offer strong{max-width:100%}
 #card .swipe-view+.more-posts{display:none}
 #card .menu:has(.swipe-view) .count{display:none}
@@ -113,8 +111,8 @@ body:has(#card){background:color-mix(in srgb,var(--paper) 93%,var(--green))}
  #card .menu .feed-heading:has(.lookup){display:flex;flex-direction:column;align-items:stretch;gap:12px}
  #card .menu .feed-heading .lookup{width:100%;max-width:none;flex:auto}
  #card .menu .feed-heading .menu-title{font-size:25px;flex:auto}
- #card .kc-picture{flex-shrink:0}
- #card .kc-body{flex:1}
+ :is(#card,#panel) .kc-picture{flex-shrink:0}
+ :is(#card,#panel) .kc-body{flex:1}
  #card .view-line{flex-wrap:wrap}
 }
 #card .kc-hours>div{display:flex;justify-content:space-between;gap:6px;border-bottom:1px solid var(--border);padding:12px 0}
@@ -131,15 +129,91 @@ body:has(#card){background:color-mix(in srgb,var(--paper) 93%,var(--green))}
 @media(max-width:600px){#card .kc-contact-form{grid-template-columns:1fr}}
 #card main .kc-nav button,#card .kc-chips button{flex:0 0 auto;width:max-content;min-width:max-content}
 #card .kc-nav{overscroll-behavior-inline:contain}
-#card .kc-body select{width:100%}
-#card .kc-picture:has(img){cursor:zoom-in}
-#card .kc-picture img:focus-visible{outline:3px solid var(--green);outline-offset:-4px}
+:is(#card,#panel) .kc-body select{width:100%}
+:is(#card,#panel) .kc-picture:has(img){cursor:zoom-in}
+:is(#card,#panel) .kc-picture img:focus-visible{outline:3px solid var(--green);outline-offset:-4px}
 .kc-full{max-height:65svh;object-fit:contain;width:100%;display:block;border-radius:16px}
 @media(min-width:920px){
- #card .kc-shelf:has(>:nth-child(2):last-child){grid-template-columns:1fr 1fr}
- #card .kc-shelf:not(:has(>:nth-child(3))) .kc-item{align-items:stretch;flex-direction:row;min-height:212px}
- #card .kc-shelf:not(:has(>:nth-child(3))) .kc-picture{width:37%;aspect-ratio:auto}
- #card .kc-shelf:not(:has(>:nth-child(2))) .kc-item{max-width:660px;grid-column:1/-1}
 }
-#card .kc-quote{display:block;width:100%;min-height:38px;padding:8px;background:transparent;border:0;font-weight:700;color:var(--green);text-align:center}
-#card .kc-quote:hover{text-decoration:underline}
+:is(#card,#panel) .kc-quote{display:block;width:100%;min-height:38px;padding:8px;background:transparent;border:0;font-weight:700;color:var(--green);text-align:center}
+:is(#card,#panel) .kc-quote:hover{text-decoration:underline}
+
+/* Retain the theme artwork while keeping marks and actions inside the canvas. */
+#card .wide-cover .brand-lockup{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+#card .brand-initial{display:inline-grid;place-items:center;font:700 19px/1 var(--font);letter-spacing:.03em;border-radius:16px;width:50px;height:50px;color:var(--bg);background:var(--fg);border:1px solid currentColor}
+#card header .identity .company{margin:6px 0 10px;overflow-wrap:anywhere}
+#card header .wide-cover h1{overflow-wrap:anywhere;text-wrap:balance}
+#card header .connect .networks{margin-block:16px 0;display:flex;gap:9px;flex-wrap:wrap;height:auto}
+#card header .connect .networks:empty{display:none}
+#card header .connect .quick{flex-wrap:wrap}
+#card header .tools{top:15px;inset-inline:18px}
+#card header .connect .quick .btn{margin-block:0}
+#card header:not(.paired) .landscape .hero-frame{max-width:100%}
+@media(min-width:851px){
+ #card header{width:min(94%,1320px);min-height:400px;border-radius:30px;margin:18px auto 0;padding:72px 0 42px;box-shadow:0 12px 34px #172e2412}
+ #card header .wide-cover,#card header .connect{width:90%}
+ #card .wide-cover .identity h1{font-size:clamp(43px,4.6vw,70px)}
+ #card header .connect .quick{margin-top:22px}
+ #card main>section[class],#card main>.kc-nav,#card main>nav.profile-links{width:min(94%,1320px)}
+ #card header.paired .wide-cover .identity{max-width:69%}
+ #card header.paired .hero-frame,#card header.paired .edge-art{width:31%}
+ #card header:not(.paired) .landscape .hero-frame{object-position:var(--pos,50% 25%)}
+ .trip #card header:not(.paired) .landscape .hero-frame{inset:0 auto 0 0;margin:0;width:80%;object-position:20% 25%;mask-image:linear-gradient(90deg,#000 30%,transparent 66%)}
+ .trip #card header:not(.paired) .landscape:after{background:linear-gradient(270deg,var(--bg) 12%,transparent 72%)}
+ .trip #card header .brand-lockup{justify-content:flex-end}
+ .trip #card header .identity{margin-inline-start:auto;max-width:60%}
+ .music #card header{--pos:46% 16%}
+ .studio #card header{--pos:55% 31%}
+ .digital #card header,.ledger #card header,.clinic #card header,.civic #card header{--pos:60% 6%}
+}
+@media(max-width:850px){
+ #card header .connect{padding-bottom:29px;margin-top:0;max-width:100%}
+ #card header .wide-cover,#card header.paired .wide-cover{padding-block:72px 18px}
+ #card header .tools{inset-inline:12px;top:12px}
+ #card header .connect .networks{justify-content:center;max-width:100%;margin-inline:auto}
+ #card header .brand-initial{width:38px;height:38px;font-size:15px;border-radius:11px}
+ #card header .brand-lockup{margin:0 0 7px}
+ #card header .connect .quick .btn{min-height:45px}
+ #card header .connect .quick{justify-content:center}
+ .trip #card header .brand-lockup{justify-content:flex-end}
+}
+@media(min-width:681px) and (max-width:850px){
+ #card header{display:block;padding-block:0;min-height:0}
+ #card header .wide-cover{min-height:282px}
+ #card header .connect{padding-top:22px;background:linear-gradient(transparent,var(--bg) 34%);width:100%;padding-inline:4%}
+ #card header .connect .quick{margin-top:0}
+}
+#card main .grid-posts.motion-wall.swipe-view{gap:10px}
+#card main .swipe-view:has(>.tile:nth-child(2))>.tile{flex:0 0 calc(90% - 10px);width:calc(90% - 10px);min-width:0}
+#card main .swipe-view:has(>.tile:nth-child(2))::after{content:"";flex:0 0 10%}
+#card .tile .kc-open{display:grid;place-items:center;width:100%;height:100%;position:absolute;inset:0;background:var(--bg);color:var(--fg);border:0;isolation:isolate}
+#card .kc-open img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:var(--bg)}
+#card .kc-open .kc-sku{position:absolute;top:9px;inset-inline-start:8px;background:#071311bc;padding:5px 10px;font:600 13px var(--font);color:white;border-radius:20px}
+#card .kc-open .kc-caption{display:grid;gap:4px;grid-template-columns:1fr auto;align-items:center;position:absolute;inset:auto 0 0;text-align:start;background:linear-gradient(transparent,#020809e6 68%);color:#fff;font:500 clamp(13px,1.2vw,17px)/1.3 var(--font);padding:48px 6% 18px;overflow-wrap:anywhere}
+#card .kc-caption strong{font-size:1.14em;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+#card .kc-caption svg{grid-column:2;grid-row:1/3;border-radius:100%;color:#112e28;background:#fff;width:32px;height:32px;padding:7px}
+#panel .kc-item{--sheet:white;--border:var(--rule);display:flex;flex-direction:column;width:100%;margin:12px auto;min-width:0;overflow-wrap:anywhere}
+#panel .kc-item .kc-body{padding:16px 0}
+#panel .kc-body h3{display:none}
+#panel .kc-item .kc-picture{width:100%;max-height:29svh;aspect-ratio:1.8;border-radius:16px;margin:0}
+#panel .kc-item .kc-picture img{object-fit:contain}
+#panel .kc-item .kc-share{background:white;color:#172c28;border-radius:50%;width:38px;height:38px;display:grid;place-items:center}
+#panel .kc-item .kc-buy{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#panel .kc-item .kc-buy>*{flex:1 0 132px}
+#card main>section.kc-offer{padding-block:16px}
+#card .kc-map iframe{border:0;display:block;width:100%;height:clamp(230px,29vw,370px);margin-block:18px;border-radius:16px;background:var(--paper)}
+#card .kc-map a{font:600 15px var(--font);color:var(--green);text-decoration:underline}
+#card .kc-map a svg{width:17px}
+.kc-demo,.kc-benefits{display:flex;gap:14px;padding:10px max(14px,calc(50% - 660px));align-items:center;justify-content:space-between;background:white;color:#0c3833;font:500 15px/1.4 system-ui}
+.kc-demo select{font:inherit;font-size:14px;border:1px solid #89b8a6;background:#effaf5;color:#0c3833;border-radius:12px;max-width:66%;padding:10px 6px}
+.kc-benefits{background:#def3e9;font-size:14px;padding-block:6px}
+.kc-benefits button{font:24px system-ui;width:38px;height:38px;flex:none;color:inherit}
+.press #card header:not(.custom-cover) .landscape .hero-frame{width:min(31%,325px);height:auto;top:50%;right:6%;transform:translateY(-50%)}
+.press #card header .identity{max-width:58%}
+.press #card header .identity .company{font-size:clamp(27px,5vw,60px);line-height:1.08}
+.trip #card header:not(.custom-cover) .landscape .hero-frame{mask-image:linear-gradient(90deg,#000 30%,transparent 66%)}
+@media(min-width:681px) and (max-width:850px){
+ #card header:not(.paired) .landscape{height:310px}
+ #card header:not(.paired) .landscape:before{content:'';position:absolute;inset:68% 0 0;background:linear-gradient(transparent,var(--bg));z-index:1}
+ .press #card header:not(.custom-cover) .landscape .hero-frame{width:24%}
+}

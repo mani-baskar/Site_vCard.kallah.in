@@ -190,6 +190,33 @@ async function main(){
     assert.equal($('.sub-tabs'),null);
     share(query(parent.title));
   });
+  // A single category may contain an uploaded item and an embedded post.
+  const mixed=sample('t021');
+  mixed.common.products=[{sku:'BA01',name:'Cake box',category:'Cakes',subcategory:'Chocolate',price:'185',variants:[]}];
+  mixed.demo_plans={business:{price:699,copy:'Quote'},connect:{price:199,copy:'Card'},showcase:{price:399,copy:'Products'}};
+  await check(mixed,'?previewPlan=business&category=Cakes&subcategory=Chocolate',({$,tiles})=>{
+    assert.ok(tiles().includes('product:BA01') && tiles().length>1);
+    assert.ok($('.kc-map iframe').src.startsWith('https://www.google.com/maps?'));
+    $('.kc-open').click();
+    assert.ok($('.kc-quote'));
+    $('dialog[open]').close();
+    $('[data-network="manual"]').click();
+    assert.deepEqual(tiles(),['product:BA01']);
+  });
+  await check(mixed,'?previewPlan=connect',({$})=>{
+    assert.equal($('.kc-product'),null);assert.equal($('.quick-add'),null);
+    assert.ok($('.menu .tile'));
+  });
+  await check(mixed,'?previewPlan=showcase&collection=Cakes&group=Chocolate',({$})=>{
+    assert.equal($('.tabs [aria-pressed=true]').dataset.title,'Cakes');
+    $('.kc-open').click();assert.equal($('.kc-quote'),null);
+  });
+  delete mixed.demo_plans;
+  mixed.outbound.default_plan='showcase';
+  await check(mixed,'?previewPlan=business',({$})=>{
+    assert.equal($('.kc-demo'),null);assert.equal($('.quick-add'),null);
+    $('.kc-open').click();assert.equal($('.kc-quote'),null);
+  });
   console.log('Both editors, 21 themes, nested filters, load more, sibling isolation, clean share links and older cards passed');
 }
 main().catch(e=>{console.error(e);process.exitCode=1});

@@ -52,7 +52,7 @@ function viewPicker(section,grid,more,matches,extend){
     }
   };
   grid.tabIndex=0;
-  grid.setAttribute('aria-label',tr('Social posts','சமூகப் பதிவுகள்'));
+  grid.setAttribute('aria-label',inventory().length?tr('Collection','தொகுப்பு'):tr('Social posts','சமூகப் பதிவுகள்'));
   select();
   const watch=()=>{if(!grid.isConnected)phone.removeEventListener('change',watch);else if(!feedMode)select()};
   phone.addEventListener('change',watch);
@@ -77,114 +77,11 @@ function restoreGoods(){
     }
   }catch{}
 }
-function merchandise(){
-  const list=common.products||[];
-  if(!list.length)return null;
-  const section=el('section','kc-store'),title=el('h2','',common.store_title||tr('Products','பொருட்கள்'));
-  section.id='products';
-  const lookup=el('input');lookup.type='search';lookup.placeholder=tr('Search by name or code','பெயர் அல்லது எண்');lookup.ariaLabel=lookup.placeholder;
-  const heading=el('div','kc-heading');heading.append(title,lookup);
-  const tabs=el('div','kc-chips'),sub=el('div','kc-chips'),shelf=el('div','kc-shelf'),end=el('div','kc-end');
-  const link=button(tr('Share','பகிர்'),'kc-link',()=>shareCollection(),'share');
-  const params=new URLSearchParams(location.search);
-  let cat=params.get('collection')||'', child=params.get('group')||'',take=12;
-  const names=(rows,k)=>[...new Set(rows.map(p=>p[k]).filter(Boolean))];
-  const cats=names(list,'category');
-  if(!cats.includes(cat))cat='';
-  if(!cat||!names(list.filter(p=>p.category===cat),'subcategory').includes(child))child='';
-  function stamp(url,p){
-    for(const key of ['collection','group','product','category','subcategory'])url.searchParams.delete(key);
-    if(cat)url.searchParams.set('collection',cat);
-    if(child)url.searchParams.set('group',child);
-    if(p)url.searchParams.set('product',p.sku);
-    return url
-  }
-  async function shareCollection(p){
-    const address=cardURL();
-    if(!address)return announce('Publish your card to share');
-    const url=stamp(new URL(address),p).href;
-    try{
-      if(navigator.share)await navigator.share({title:p?.name||common.name,url});
-      else {await navigator.clipboard.writeText(url);const n=el('p','',tr('Link copied','இணைப்பு நகலெடுக்கப்பட்டது'));show(tr('Share','பகிர்'),n,el('p','',url))}
-    }catch(e){if(e.name!=='AbortError')show(tr('Share','பகிர்'),el('p','',url))}
-  }
-  function controls(){
-    function chips(host,options,selected,choose){
-      host.replaceChildren();host.hidden=!options.length;
-      for(const s of ['',...options])host.append(pressed(button(s||tr('All','எல்லாம்'),'kc-chip',()=>{
-        choose(s);take=12;lookup.value='';controls();draw();
-        try{history.replaceState(history.state,'',stamp(new URL(location.href)))}catch{}
-        host.querySelector('[aria-pressed=true]')?.focus({preventScroll:true})
-      }),s===selected))
-    }
-    chips(tabs,cats,cat,s=>{cat=s;child=''});
-    chips(sub,cat?names(list.filter(p=>p.category===cat),'subcategory'):[],child,s=>child=s);
-    if(cardURL()){tabs.hidden=false;tabs.append(link)}
-  }
-  const load=async img=>{
-    try{
-      const uri='@@BASE@@photo/'+source.card_id+'/'+img.dataset.key;
-      const res=await fetch(uri);
-      if(res.ok)img.src=(await res.json()).src
-    }catch{}
-  };
-  const observer=window.IntersectionObserver?new IntersectionObserver(entries=>{
-    for(const entry of entries)if(entry.isIntersecting){observer.unobserve(entry.target);load(entry.target)}
-  },{rootMargin:'240px'}):null;
-  section.dispose=()=>observer?.disconnect();
-  function card(p){
-    const article=el('article','kc-item'),box=el('div','kc-picture'),body=el('div','kc-body');
-    article.dataset.sku=p.sku;
-    const image=source.card_id==='preview_t021'&&['banner','accent'].includes(p.sampleArt)?art[p.sampleArt]:web(p.url);
-    if(p.image||image){
-      const img=el('img');img.alt=p.name;img.loading='lazy';
-      if(p.image){img.dataset.key=p.image;observer?observer.observe(img):load(img)}
-      else img.src=image;
-      img.onerror=()=>img.remove();img.tabIndex=0;img.setAttribute('role','button');
-      img.onclick=()=>{
-        if(!img.src)return;
-        const full=el('img','kc-full');full.src=img.src;full.alt=p.name;show(p.name,full,el('p','',p.details))
-      };
-      img.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();img.click()}};
-      box.append(img)
-    }
-    box.prepend(el('span','kc-monogram',p.name.slice(0,1)));
-    if(p.badge)box.append(el('b','kc-badge',p.badge));
-    const share=button('','kc-share',()=>shareCollection(p),'share');share.ariaLabel=tr('Share','பகிர்')+' '+p.name;
-    if(cardURL())box.append(share);
-    const code=el('small','', [p.category,p.subcategory,'#'+p.sku].filter(Boolean).join(' / '));
-    body.append(code,el('h3','',p.name));
-    if(p.details)body.append(el('p','',p.details));
-    const choice=el('select');choice.ariaLabel=tr('Options','வகைகள்')+' · '+p.name;
-    for(const v of p.variants)choice.append(new Option(v.name+(v.price?' · '+priceTag(v.price):'')));
-    if(p.variants.length)body.append(choice);
-    const cost=el('div','kc-cost'),buy=el('div','kc-buy');
-    body.append(cost,buy);
-    function update(){
-      const variant=p.variants[choice.selectedIndex],amount=variant?.price||p.price;
-      cost.replaceChildren(el('strong','',amount?priceTag(amount):tr('Price on request','விலை கேட்கவும்')));
-      if(amount&&+p.mrp>+amount)cost.append(el('s','',priceTag(p.mrp)),el('small','',Math.round(100*(1-amount/p.mrp))+'% '+tr('off','தள்ளுபடி')));
-      buy.replaceChildren();
-      if(business()&&p.badge!=='Sold out'&&channels().length){
-        const item=goods.get('sku:'+p.sku+':'+Math.max(0,choice.selectedIndex));
-        const now=button(tr('Get quote','விலை கேட்க'),'kc-quote',()=>{
-          if(!cart.has(item.id))changeQty(item,1,'store');
-          cartSheet()
-        });
-        buy.append(stepper(item,'store'),now)
-      }
-    }
-    choice.onchange=update;article.refreshQty=update;update();article.append(box,body);return article
-  }
-  function draw(){
-    const q=lookup.value.trim().toLowerCase().replace(/^#/,'');
-    const hits=list.filter(p=> (!cat||p.category===cat)&&(!child||child===p.subcategory)&&
-        [p.name,p.sku,p.details,p.category,p.subcategory].join(' ').toLowerCase().includes(q));
-    observer?.disconnect();
-    shelf.replaceChildren(...hits.slice(0,take).map(card));end.replaceChildren();
-    if(!hits.length)end.append(el('p','',tr('No results','பொருட்கள் இல்லை')));
-    if(hits.length>take)end.append(button(tr('Load more','மேலும் பார்க்க'),'kc-chip',()=>{take+=12;draw()}))
-  }
+function inventory(){
+  return plan==='connect'||common.hidden?.includes('products')?[]:common.products||[]
+}
+function prepareGoods(){
+  const list=inventory();
   goods.clear();
   for(const p of list){
     if(p.badge==='Sold out')continue;
@@ -194,17 +91,173 @@ function merchandise(){
     })
   }
   restoreGoods();
-  lookup.oninput=()=>{take=12;draw()};
-  section.append(heading,tabs,sub,shelf,end);controls();
-  const pick=params.get('product');
-  if(pick&&list.some(p=>p.sku===pick)){cat=child='';controls();lookup.value='#'+pick}
-  draw();
-  if(pick||cat)requestAnimationFrame(()=>section.scrollIntoView({block:'start'}));
-  return section
 }
+function combinedGroups(rows){
+  const list=inventory();
+  if(!list.length)return rows;
+  const groups=rows.map(g=>({...g,manual:[],subcategories:(g.subcategories||[]).map(a=>({...a,item_ids:[...a.item_ids]}))}));
+  const key=g=>categoryFold(source.categories.find(c=>c.id===g.id)?.title||g.title);
+  const parents=new Map(groups.slice(1).map(g=>[key(g),g]));
+  for(const p of list){
+    const entry={manual:p,id:'product:'+p.sku,sku:p.sku,title:p.name};
+    groups[0].manual.push(entry);
+    if(!p.category)continue;
+    const label=categoryFold(p.category);
+    let row=parents.get(label);
+    if(!row){
+      row={title:p.category,id:'manual:'+groups.length,manual:[],items:[],subcategories:[]};
+      groups.push(row);parents.set(label,row)
+    }
+    row.manual.push(entry);
+    if(!p.subcategory)continue;
+    const original=source.categories.find(c=>c.id===row.id)?.subcategories;
+    let child=row.subcategories.find((c,i)=>categoryFold(original?.[i]?.title||c.title)===categoryFold(p.subcategory));
+    if(!child)row.subcategories.push(child={title:p.subcategory,item_ids:[]});
+    child.item_ids.push(entry.id)
+  }
+  for(const g of groups){
+    const merged=[];
+    for(let i=0;i<Math.max(g.items.length,g.manual.length);i++){
+      if(g.items[i])merged.push(g.items[i]);
+      if(g.manual[i])merged.push(g.manual[i])
+    }
+    g.items=merged
+  }
+  return groups
+}
+async function shareCollection(p){
+  const address=selectionURL();
+  if(!address)return;
+  const target=new URL(address);target.searchParams.set('product',p.sku);
+  const url=target.href;
+  try{
+    if(navigator.share)await navigator.share({title:p.name,url});
+    else {await navigator.clipboard.writeText(url);announce(tr('Link copied','இணைப்பு நகலெடுக்கப்பட்டது'))}
+  }catch(e){if(e.name!=='AbortError')show(tr('Share','பகிர்'),el('p','',url))}
+}
+const loadProductPhoto=async img=>{
+  try{
+    const uri='@@BASE@@photo/'+source.card_id+'/'+img.dataset.key;
+    const res=await fetch(uri);
+    if(res.ok)img.src=(await res.json()).src
+  }catch{}
+};
+const photoWatcher=window.IntersectionObserver?new IntersectionObserver(entries=>{
+  for(const entry of entries)if(entry.isIntersecting){photoWatcher.unobserve(entry.target);loadProductPhoto(entry.target)}
+},{rootMargin:'240px'}):null;
+
+function productDetail(p){
+  const article=el('article','kc-item'),box=el('div','kc-picture'),body=el('div','kc-body');
+  article.dataset.sku=p.sku;
+  const image=productImage(p);
+  if(p.image||image){
+    const img=el('img');img.alt=p.name;img.loading='lazy';
+    if(p.image){img.dataset.key=p.image;photoWatcher?photoWatcher.observe(img):loadProductPhoto(img)}
+    else img.src=image;
+    img.onerror=()=>img.remove();img.tabIndex=0;img.setAttribute('role','button');
+    img.onclick=()=>{
+      if(!img.src)return;
+      const full=el('img','kc-full');full.src=img.src;full.alt=p.name;show(p.name,full,el('p','',p.details))
+    };
+    img.onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();img.click()}};
+    box.append(img)
+  }
+  box.prepend(el('span','kc-monogram',p.name.slice(0,1)));
+  if(p.badge)box.append(el('b','kc-badge',p.badge));
+  const share=button('','kc-share',()=>shareCollection(p),'share');share.ariaLabel=tr('Share','பகிர்')+' '+p.name;
+  if(cardURL())box.append(share);
+  const code=el('small','', [p.category,p.subcategory,'#'+p.sku].filter(Boolean).join(' / '));
+  body.append(code,el('h3','',p.name));
+  if(p.details)body.append(el('p','',p.details));
+  const choice=el('select');choice.ariaLabel=tr('Options','வகைகள்')+' · '+p.name;
+  for(const v of p.variants)choice.append(new Option(v.name+(v.price?' · '+priceTag(v.price):'')));
+  if(p.variants.length)body.append(choice);
+  const cost=el('div','kc-cost'),buy=el('div','kc-buy');
+  body.append(cost,buy);
+  function update(){
+    const variant=p.variants[choice.selectedIndex],amount=variant?.price||p.price;
+    cost.replaceChildren(el('strong','',amount?priceTag(amount):tr('Price on request','விலை கேட்கவும்')));
+    if(amount&&+p.mrp>+amount)cost.append(el('s','',priceTag(p.mrp)),el('small','',Math.round(100*(1-amount/p.mrp))+'% '+tr('off','தள்ளுபடி')));
+    buy.replaceChildren();
+    if(business()&&p.badge!=='Sold out'&&channels().length){
+      const item=goods.get('sku:'+p.sku+':'+Math.max(0,choice.selectedIndex));
+      const now=button(tr('Get quote','விலை கேட்க'),'kc-quote',()=>{
+        if(!cart.has(item.id))changeQty(item,1,'store');
+        cartSheet()
+      });
+      buy.append(stepper(item,'store'),now)
+    }
+  }
+  choice.onchange=update;article.refreshQty=update;update();article.append(box,body);return article
+}
+
+function makeGoodTile(entry){
+  const p=entry.manual,tile=el('article','tile kc-product');
+  tile.dataset.item=entry.id;tile.dataset.sku=p.sku;tile.dataset.shape='tall';tile.entry=entry;
+  const open=button('','kc-open',()=>showGood(p));
+  const img=el('img');img.alt='';img.loading='lazy';img.onerror=()=>img.remove();
+  if(p.image){img.dataset.key=p.image;photoWatcher?photoWatcher.observe(img):loadProductPhoto(img)}
+  else if(productImage(p))img.src=productImage(p);
+  open.append(el('span','kc-monogram',p.name.slice(0,1)));
+  if(p.image||img.src)open.append(img);
+  const caption=el('span','kc-caption'),price=p.variants[0]?.price||p.price;
+  caption.append(el('strong','',p.name),el('span','',price?priceTag(price):tr('View details','விவரம்')),icon('next'));
+  open.append(el('span','kc-sku','#'+p.sku),caption);
+  tile.append(open);return tile
+}
+function productImage(p){
+  return source.demo_plans?(art[p.sampleArt]||art.banner):web(p.url)
+}
+function showGood(p){show(p.name,productDetail(p))}
+function mapSection(){
+  const address=common.address||field('location')||'',link=destination('map_url');
+  let query=address;
+  if(link){
+    const url=new URL(link);
+    if(/(^|\.)google\.(com|co\.in)$/.test(url.hostname)){
+      const coords=/@(-?\d+\.\d+,-?\d+\.\d+)/.exec(url.pathname);
+      query=url.searchParams.get('query')||url.searchParams.get('q')||url.searchParams.get('destination')||coords?.[1]||address
+    }
+  }
+  if(source.demo_plans&&address)query=address;
+  if(!query)return;
+  const section=el('section','kc-map'),head=el('div','kc-heading'),frame=el('iframe');
+  const title=tr('Find us','வரைபடம்'),q=encodeURIComponent(query);
+  const directions=externalLink(tr('Directions','வழி காண்க'),link||'https://www.google.com/maps/dir/?api=1&destination='+q);
+  head.append(el('h2','',title));if(directions)head.append(directions);
+  frame.title=title+' · '+query;frame.loading='lazy';frame.referrerPolicy='no-referrer';
+  frame.src='https://www.google.com/maps?q='+q+'&z=15&output=embed';
+  section.append(head,frame,el('p','',address||query));return section
+}
+function samplePlan(){
+  if(!source.demo_plans||parent!==window)return;
+  const bar=el('div','kc-demo'),select=el('select'),info=el('div','kc-benefits');
+  select.ariaLabel='Preview plan';
+  for(const [id,p] of Object.entries(source.demo_plans))
+    select.append(new Option(id[0].toUpperCase()+id.slice(1)+' · '+priceTag(p.price)+(p.years===2?' / 2 years':' / year'),id,false,id===plan));
+  select.onchange=()=>{const u=new URL(location.href);u.searchParams.set('previewPlan',select.value);location.replace(u)};
+  const close=button('×','',()=>info.remove());close.ariaLabel='Dismiss plan details';
+  bar.append(el('strong','','KALLAH VCard'),select);
+  info.append(el('span','',source.demo_plans[plan].copy),close);root.before(bar,info)
+}
+samplePlan();
 function composeSections(main){
   const sections={posts:main.querySelector('.menu'),about:main.querySelector('.profile-story'),
-    articles:main.querySelector('.reading'),links:main.querySelector('.profile-links'),products:merchandise()};
+    articles:main.querySelector('.reading'),links:main.querySelector('.profile-links')};
+  if(source.demo_plans){
+    if(!sections.articles?.childElementCount){
+      const reading=el('section','reading kc-faq'),article=el('details'),note=common.demo_note;
+      article.append(el('summary','',note.title),el('p','',note.text));
+      reading.append(el('h2','',tr('Articles','கட்டுரைகள்')),article);sections.articles=reading
+    }
+    if(!sections.links?.childElementCount){
+      const links=el('nav','profile-links');
+      links.append(button(tr('Share','பகிர்'),'profile-link',shareMenu,'share'),
+        button(tr('Save Contact','சேமி'),'profile-link',()=>root.querySelector('.save-contact')?.click(),'save'));
+      sections.links=links
+    }
+  }
+  if(!common.hidden?.includes('map'))sections.map=mapSection();
   if(common.week?.length)sections.week=hoursSection();
   if(common.callback)sections.callback=requests();
   if(common.offer&&(!common.offer_end||Date.now()<=Date.parse(common.offer_end+'T23:59:59+05:30'))){
@@ -229,10 +282,10 @@ function composeSections(main){
     const link=el('a','profile-link',label);link.href=web(common[key]);link.target='_blank';link.rel='noopener noreferrer';link.append(icon('arrow'));
     (sections.links??=el('nav','profile-links')).append(link)
   }
-  const order=[...new Set([...(common.sections||[]),'offer','products',...(business()?['posts','about']:['about','posts']),'articles','services','faq','links','week','callback'])];
-  const selected=order.filter(k=>sections[k]&&sections[k].childElementCount&&!(common.hidden||[]).includes(k));
+  const order=[...new Set([...(common.sections||[]),'offer','products',...(business()?['posts','about']:['about','posts']),'articles','services','faq','links','week','map','callback'].map(k=>k==='products'?'posts':k))];
+  const selected=order.filter(k=>sections[k]&&sections[k].childElementCount&&(k==='posts'||!(common.hidden||[]).includes(k)));
   main.replaceChildren(...selected.map(k=>sections[k]));
-  const labels={week:tr('Hours','நேரம்'),callback:tr('Callback','அழைப்பு'),posts:tr('Social','பதிவுகள்'),about:tr('About','அறிமுகம்'),products:tr('Products','பொருட்கள்'),articles:tr('Articles','கட்டுரைகள்'),services:tr('Services','சேவைகள்'),faq:tr('FAQs','கேள்விகள்'),links:tr('Links','இணைப்புகள்')};
+  const labels={map:tr('Map','வரைபடம்'),week:tr('Hours','நேரம்'),callback:tr('Callback','அழைப்பு'),posts:inventory().length?tr('Collection','தொகுப்பு'):tr('Social','பதிவுகள்'),about:tr('About','அறிமுகம்'),products:tr('Products','பொருட்கள்'),articles:tr('Articles','கட்டுரைகள்'),services:tr('Services','சேவைகள்'),faq:tr('FAQs','கேள்விகள்'),links:tr('Links','இணைப்புகள்')};
   const nav=el('nav','kc-nav');
   for(const k of selected.filter(k=>labels[k])){
     const target=sections[k];target.id||='kc-'+k;
@@ -315,6 +368,8 @@ function hoursSection(){
  section.append(el('small','','IST · UTC+5:30'));return section
 }
 
+const productParam=new URLSearchParams(location.search).get('product');
+if(productParam)queueMicrotask(()=>{const pick=inventory().find(p=>p.sku===productParam);if(pick)showGood(pick)});
 recordTap('opens');
 document.addEventListener('click',e=>{
  const hit=e.target.closest?.('.dial,.save-contact,.send,.send-mail,a[href^="tel:"]');

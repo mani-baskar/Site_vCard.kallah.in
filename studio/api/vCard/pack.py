@@ -79,18 +79,28 @@ def category_filters(s, web):
     """Add parent-scoped filters and share links to the common compiled renderer."""
     start = s.index('  const groups=catalog(), current=groups.find(')
     end = s.index("  for(const key of ['all',...keys])", start)
-    s = s[:start] + """  const groups=catalog(), {subnav,subset}=categoryControls(groups,tabs);
+    s = s[:start] + """  const groups=combinedGroups(catalog()), {subnav,subset}=categoryControls(groups,tabs);
   if(categoryTitle)grid.classList.add('group-results');
   const keys=Object.keys(networks).filter(k=>subset.some(x=>platform(x)===k));
   if(!keys.includes(network))network='all';
   const matches=subset.filter(x=>network==='all'||platform(x)===network);
-  visibleProducts=matches;
+  visibleProducts=matches.filter(x=>!x.manual);
 """ + s[end:]
     changes = {
         '</head>': '<style>' + (web/'categories.css').read_text() + '</style></head>',
         'function catalog(){': (web/'categories.js').read_text() + '\nfunction catalog(){',
         'top.append(controls);section.append(top,grid,more);':
             'if(subnav)top.append(subnav);\n  categoryShare(tools);\n  top.append(controls);section.append(top,grid,more);',
+        "function platform(item){": "function platform(item){if(item?.manual)return 'manual';",
+        "const keys=Object.keys(networks)": "networks.manual=tr('Products','பொருட்கள்');\n  const keys=Object.keys(networks)",
+        "key==='all'?'grid':key);":"key==='all'?'grid':key==='manual'?'basket':key);",
+        "caption.prepend(icon(key))":"caption.prepend(icon(key==='manual'?'basket':key))",
+        'grid.append(product(item,grid.childElementCount))':'grid.append(item.manual?makeGoodTile(item):product(item,grid.childElementCount))',
+        'if(business())bar.append(productSearch':'if(business()||inventory().length)bar.append(productSearch',
+        '  for(const row of source.translations||[]){\n    const path=/^\\/items': """  for(const item of all)if(item.manual)names.set(item.id,[normal([item.title,item.sku,item.manual.category,item.manual.subcategory,item.manual.details].join(' '))]);
+  for(const row of source.translations||[]){
+    const path=/^\\/items""",
+        'details(item,0,list.length>1?list:all);':"if(item.manual)return showGood(item.manual);details(item,0,(list.length>1?list:all).filter(x=>!x.manual));",
         "filterId='all';network=key;refresh();":
             "filterId='all';childTitle='';network=key;refresh();reflectSelection();",
         "const selected=sequence||catalog().find(g=>g.id===filterId).items.filter(v=>network==='all'||platform(v)===network);":
@@ -275,21 +285,28 @@ const pendingClips=new Map()""")
   if(parent!==window&&location.pathname.includes('/draft/'))parent.postMessage('vcard:ready',location.origin);""")
         assert 'vcard:ready' in s and 'decorateHeader(h,back,intro)' in s
         assert 'const requestPlan=null' in s and '@@RECORD@@' in s and 'metaPath(' in s
+        s=s.replace("allows('collection')&&catalog()[0].items.length","((allows('collection')&&catalog()[0].items.length)||inventory().length)")
         s=category_filters(localize_names(localize(s, web), web), web)
         changes = {
             '</head>': '<style>'+(web/'visitor.css').read_text()+'</style></head>',
+            "const requestPlan=null;":"const requestPlan=source.demo_plans?new URLSearchParams(location.search).get('previewPlan')||'business':null;",
+            "const plan=['showcase','business']":"const plan=['connect','showcase','business']",
+            "if(art.mark){title.prepend":"if(inventory().length&&common.store_title)title.textContent=common.store_title; if(art.mark){title.prepend",
+            "function clearGrid(){":"function clearGrid(){photoWatcher?.disconnect();",
+            "if(tile.entry&&(platform(tile.entry)!=='youtube'))":"if(tile.entry&&!tile.entry.manual&&(platform(tile.entry)!=='youtube'))",
+            "matches.length+' posts',shown":"matches.length+(inventory().length?' items':' posts'),shown",
             'function menu(){': (web/'visitor.js').read_text()+'\nfunction menu(){',
             'section.append(top,grid,more);': 'section.append(top,grid,more);viewPicker(section,grid,more,matches,()=>{const pos=limit;limit+=pageSize;append(pos)});',
             "if(old)old.replaceWith(menu());": "if(old){old.querySelector('.motion-wall')?.releasePicker?.();old.replaceWith(menu())}",
             '  translate();': """  root.querySelector('.motion-wall')?.releasePicker?.();
   root.querySelector('.kc-nav')?.dispose?.();
-  root.querySelector('.kc-store')?.dispose?.();translate();""",
+  translate();prepareGoods();""",
             'finishArt(main,foot);': 'finishArt(main,foot);composeSections(main);',
             'function productNumber(item){': "function productNumber(item){if(item.sku)return '#'+item.sku;",
             'id=>all.find(x=>x.id===id)': 'id=>goods.get(id)||all.find(x=>x.id===id)',
             'if(next)cart.set(item.id,next);else cart.delete(item.id);': """if(next)cart.set(item.id,next);else cart.delete(item.id);
   if(item.sku)rememberGoods();
-  if(item.sku)root.querySelectorAll('.kc-item').forEach(x=>{if(x.dataset.sku===item.sku)x.refreshQty()});""",
+  if(item.sku)document.querySelectorAll('.kc-item').forEach(x=>{if(x.dataset.sku===item.sku)x.refreshQty()});""",
             "const comment=el('input');comment.type=": """const priced=chosen().filter(i=>i.price);
   if(priced.length)list.append(el('strong','kc-total',tr('Subtotal','மொத்தம்')+' · '+priceTag(priced.reduce((n,i)=>n+i.price*cart.get(i.id),0))+(priced.length<chosen().length?' + '+tr('Price on request','விலை கேட்கவும்'):'')));
   const comment=el('input');comment.type=""",

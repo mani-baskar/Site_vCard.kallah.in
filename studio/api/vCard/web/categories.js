@@ -6,7 +6,7 @@ function namedGroup(rows,name){
   return rows.find(g=>g.name===name)||rows.find(g=>categoryFold(g.name)===categoryFold(name));
 }
 function setSelection(url){
-  url.searchParams.delete('category');
+  for(const k of ['collection','group','product','category'])url.searchParams.delete(k);
   url.searchParams.delete('subcategory');
   if(categoryTitle){
     url.searchParams.set('category',categoryTitle);
@@ -43,12 +43,12 @@ function categoryControls(groups,tabs){
   const parents=groups.slice(1).map(row=>({
     name:source.categories.find(c=>c.id===row.id)?.title||row.title, row
   }));
-  const chosen=first?namedGroup(parents,params.get('category')):parents.find(p=>p.row.id===filterId);
+  const chosen=first?namedGroup(parents,params.get('category')||params.get('collection')):parents.find(p=>p.row.id===filterId);
   const group=chosen?.row||groups[0];
   filterId=group.id;
   categoryTitle=chosen?.name||'';
   const children=chosen?childRows(group):[];
-  const current=namedGroup(children,first?params.get('subcategory'):childTitle);
+  const current=namedGroup(children,first?params.get('subcategory')||params.get('group'):childTitle);
   childTitle=current?.name||'';
   selectionLabel=chosen?[group.title,current?.title].filter(Boolean).join(' › '):'';
   if(first){
