@@ -59,7 +59,7 @@
   const bag = '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 7h16l1 14H3L4 7ZM8 10V6a4 4 0 0 1 8 0v4"/></svg>';
   const price = n => money(n * 100);
   const planPrice = p => plans[p.plan][p.years];
-  const years = n => n === 1 ? '1 year' : '3 years';
+  const years = n => n === 1 ? '1 year' : n+' years';
   const shop = document.createElement('section');
   shop.id = 'ks-shop';
   shop.hidden = true;
@@ -84,7 +84,7 @@
         else removed=true;
       }
       const w = data.website;
-      if (w && [1,3].includes(w.years) && ['business','individual'].includes(w.plan) && theme(w.id))
+      if (w && Number.isInteger(w.years) && ['connect','showcase','business'].includes(w.plan) && plans[w.plan][w.years] && theme(w.id))
         website = {id:w.id, years:w.years, plan:w.plan};
       return removed;
     } catch { /* An in-memory bag still works with storage disabled. */ }
@@ -331,7 +331,7 @@
         <div class="ks-plan-strip"><p id="ks-plan-info"></p>
           <button class="ks-dark" data-ks="plan">${icon('theme')}<span id="ks-selected"></span>${icon('next')}</button>
         </div>
-        <p class="ks-note">Sample products and prices. QR artwork is illustrative. GST is added at checkout. Delivery ${price(delivery.flatRupees)} · Free from ${price(delivery.freeFromRupees)} in accessories.</p>
+        <p class="ks-note">Sample products and prices. QR artwork is illustrative. Website prices include GST. Accessory prices exclude GST. Delivery ${price(delivery.flatRupees)} · Free from ${price(delivery.freeFromRupees)} in accessories.</p>
         <div id="ks-status" class="ks-sr" role="status"></div>
       </div>`;
     $('#ks-sort').value = sort;
@@ -402,27 +402,25 @@
 
   function plan(fromCart) {
     const first = theme(viewed) || theme(kind==='business'?'t001':'t007') || catalogue.cards[0];
-    const choice = website || {id:first.id,plan:first.type,years:1};
+    const choice = website || {id:first.id,plan:first.type==='business'?'business':'connect'};
     const options = catalogue.cards.map(c=>`<option value="${esc(c.id)}" ${c.id===choice.id?'selected':''}>${esc(c.title[0])} · ${esc(c.name[0])}</option>`);
     openPanel(website?'Edit website':'Add a website',`
       <div class="ks-website"><img id="ks-sample" alt=""><label>VCard design<select id="ks-theme">${options.join('')}</select></label></div>
       <div class="ks-options"><label>Plan<select id="ks-plan">
-        <option value="individual">Individual</option><option value="business">Business</option>
-      </select></label><label>Duration<select id="ks-term">
-        <option value="1">1 year</option><option value="3">3 years</option>
+        <option value="connect">Connect</option><option value="showcase">Showcase</option><option value="business">Business</option>
+      </select></label><label>Duration<select id="ks-term" disabled>
       </select></label></div>
       <p id="ks-description"></p>
-      <div class="ks-line"><b>Website subtotal</b><strong id="ks-amount" aria-live="polite"></strong></div>
+      <div class="ks-line"><b>Website · GST included</b><strong id="ks-amount" aria-live="polite"></strong></div>
       <button class="ks-dark ks-wide" data-ks="save">${website?'Update website':'Add website to cart'} ${icon('next')}</button>`,'plan');
     $('#ks-plan').value=choice.plan;
-    $('#ks-term').value=choice.years;
     function refresh() {
+      const term=launch.plans[$('#ks-plan').value].years;
+      $('#ks-term').replaceChildren(new Option(years(term),term));
       const pick = selection();
       $('#ks-sample').src=theme(pick.id).preview;
       $('#ks-amount').textContent=price(planPrice(pick));
-      $('#ks-description').textContent=pick.plan==='business'
-        ? 'Includes product search, a cart and quote requests on your VCard.'
-        : 'Share contact details, social posts and articles on your VCard.';
+      $('#ks-description').textContent=launch.plans[pick.plan].copy;
     }
     for (const el of dialog.querySelectorAll('select')) el.onchange = refresh;
     refresh();
@@ -505,8 +503,9 @@
   function estimate(total) {
     const goods = total - (website?planPrice(website):0);
     const fee = goods && goods < delivery.freeFromRupees ? delivery.flatRupees : 0;
-    const tax = Math.floor(((total+fee)*100*me.prices+5000)/10000);
-    return totals({subtotal:total*100,goods,delivery:fee*100,tax,tax_bps:me.prices,total:(total+fee)*100+tax})
+    const subtotal = goods*100 + (website?Math.round(planPrice(website)*1000000/(10000+me.prices)):0);
+    const tax = total*100-subtotal+Math.round((goods*100+fee*100)*me.prices/10000);
+    return totals({subtotal,goods,delivery:fee*100,tax,tax_bps:me.prices,total:subtotal+fee*100+tax})
       + (fee?`<p class="ks-hint">Add ${price(delivery.freeFromRupees-goods)} in accessories for free delivery.</p>`:'');
   }
   const cardOptions = () => me.cards.map(c=>`<option value="${esc(c.code)}">${esc(c.data.name||'VCard')} · ${esc(c.code)}</option>`).join('');

@@ -275,7 +275,30 @@ const pendingClips=new Map()""")
   if(parent!==window&&location.pathname.includes('/draft/'))parent.postMessage('vcard:ready',location.origin);""")
         assert 'vcard:ready' in s and 'decorateHeader(h,back,intro)' in s
         assert 'const requestPlan=null' in s and '@@RECORD@@' in s and 'metaPath(' in s
-        (out/(t+'.html')).write_text(category_filters(localize_names(localize(s, web), web), web))
+        s=category_filters(localize_names(localize(s, web), web), web)
+        changes = {
+            '</head>': '<style>'+(web/'visitor.css').read_text()+'</style></head>',
+            'function menu(){': (web/'visitor.js').read_text()+'\nfunction menu(){',
+            'section.append(top,grid,more);': 'section.append(top,grid,more);viewPicker(section,grid,more,matches,()=>{const pos=limit;limit+=pageSize;append(pos)});',
+            "if(old)old.replaceWith(menu());": "if(old){old.querySelector('.motion-wall')?.releasePicker?.();old.replaceWith(menu())}",
+            '  translate();': """  root.querySelector('.motion-wall')?.releasePicker?.();
+  root.querySelector('.kc-nav')?.dispose?.();
+  root.querySelector('.kc-store')?.dispose?.();translate();""",
+            'finishArt(main,foot);': 'finishArt(main,foot);composeSections(main);',
+            'function productNumber(item){': "function productNumber(item){if(item.sku)return '#'+item.sku;",
+            'id=>all.find(x=>x.id===id)': 'id=>goods.get(id)||all.find(x=>x.id===id)',
+            'if(next)cart.set(item.id,next);else cart.delete(item.id);': """if(next)cart.set(item.id,next);else cart.delete(item.id);
+  if(item.sku)rememberGoods();
+  if(item.sku)root.querySelectorAll('.kc-item').forEach(x=>{if(x.dataset.sku===item.sku)x.refreshQty()});""",
+            "const comment=el('input');comment.type=": """const priced=chosen().filter(i=>i.price);
+  if(priced.length)list.append(el('strong','kc-total',tr('Subtotal','மொத்தம்')+' · '+priceTag(priced.reduce((n,i)=>n+i.price*cart.get(i.id),0))+(priced.length<chosen().length?' + '+tr('Price on request','விலை கேட்கவும்'):'')));
+  const comment=el('input');comment.type=""",
+        }
+        for old, new in changes.items():
+            if s.count(old)!=1:
+                raise ValueError((t, old, s.count(old)))
+            s=s.replace(old,new)
+        (out/(t+'.html')).write_text(s)
 
 
 if __name__=='__main__':

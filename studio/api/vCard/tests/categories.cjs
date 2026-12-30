@@ -17,7 +17,7 @@ async function check(record,search,test,route={}){
   log.on('jsdomError',e=>{if(e.type!=='css parsing')errors.push(e.detail||e)});
   const dom=new JSDOM(html,{url:(route.viewPath?origin+route.viewPath:url)+search,virtualConsole:log,runScripts:'dangerously',pretendToBeVisual:true,beforeParse(w){
     w.TextEncoder=TextEncoder;
-    w.matchMedia=()=>({matches:false,addEventListener(){}});
+    w.matchMedia=()=>({matches:false,addEventListener(){},removeEventListener(){}});
     w.IntersectionObserver=w.ResizeObserver=class{observe(){} disconnect(){} unobserve(){}};
     w.HTMLElement.prototype.scrollIntoView=()=>{};
     w.HTMLDialogElement.prototype.showModal=function(){this.open=true};
@@ -56,10 +56,10 @@ async function editor(plan){
     category,number:'00'+(i+1),title:'Product '+i,url:'',...(category?{subcategory:'Chocolate'}:{})
   }))};
   const card={code:'ABC123',revision:1,plan,data};
-  const launch={screen:'mine',code:card.code,gallery:{cards:[]}};
+  const launch={plans:{business:{cap:500}},screen:'mine',code:card.code,gallery:{cards:[]}};
   const markup=read('index.html').replace('@@BASE@@',origin).replace('@@DATA@@',JSON.stringify(launch))
     .replace('@@ENDS@@',String(Math.ceil(Date.now()/1000)+1800))
-    .replace(/<script src="(posts|ui|studio).js"><\/script>/g,(_,name)=>'<script>'+read(name+'.js')+'</script>');
+    .replace(/<script src="(posts|ui|builder|studio).js"><\/script>/g,(_,name)=>'<script>'+read(name+'.js')+'</script>');
   const dom=new JSDOM(markup,{url:origin,runScripts:'dangerously',pretendToBeVisual:true,beforeParse(w){
     w.TextEncoder=TextEncoder;w.structuredClone=structuredClone;
     w.matchMedia=()=>({matches:false});w.scrollTo=()=>{};

@@ -25,8 +25,8 @@ def prices():
     for node in tree.body:
         if isinstance(node, ast.Assign) and getattr(node.targets[0], "id", "") == "PRICES":
             raw = ast.literal_eval(node.value)
-            return {plan: {1: raw[plan][1], 3: raw[plan][2]}
-                    for plan in ("individual", "business")}
+            return {plan: {years: raw[plan][years]} for plan,years in
+                    (("connect",2), ("showcase",1), ("business",1))}
     raise ValueError("Missing VCard prices")
 
 

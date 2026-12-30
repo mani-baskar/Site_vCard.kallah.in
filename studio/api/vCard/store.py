@@ -81,6 +81,8 @@ class Store:
         with self.transaction() as q:
             q.execute('DELETE FROM vc_sessions WHERE expires<=?', self.now())
             q.execute('DELETE FROM vc_limits WHERE ends<=?', self.now())
+            from .activity import RETENTION
+            q.execute('DELETE FROM vc_callbacks WHERE created<=?', self.now()-RETENTION)
             q.execute('INSERT INTO vc_sessions(sid,expires) VALUES(?,?)', self.mac('session', raw), end)
         return raw, end
 
@@ -266,6 +268,15 @@ class Store:
             else:
                 data = draft(b.get('data'), row['plan'])
                 original = json.loads(row['draft'])
+                from .catalogue import directory
+                for product in data['products']:
+                    if product['image']:
+                        check((directory(self,row['code'])/product['image']).is_file(), 'PHOTO')
+                # An editor open before deployment must not erase newer sections.
+                from .catalogue import extras
+                for name in extras({}, row['plan']):
+                    if name not in b['data'] and name in original:
+                        data[name] = original[name]
                 # Legacy clients could send a new theme directly through save.
                 # Never transplant the old theme's images or accept a client archive.
                 if original['theme'] != data['theme']:
@@ -283,7 +294,8 @@ class Store:
         else:
             check(not row['expires'] or now < row['expires'], 'EXPIRED', 409)
             current=self.current(row)
-            ready(current, row['plan'])
+            from .catalogue import visible
+            ready(visible(current, row['plan']), row['plan'])
             snapshot=dump(current)
             if row['published_revision'] != rev:
                 q.execute('INSERT INTO vc_releases VALUES(?,?,?,?)',row['code'],rev,snapshot,now)
@@ -295,6 +307,8 @@ class Store:
     def action(self, sid, action, b, ip):
         with self.transaction() as q:
             self.session(q, sid)
+        if action in ('callback','count'):
+            self.throttle(action+':'+ip, 5 if action=='callback' else 180)
         if action in ('key','begin','verify'):
             self.throttle(action+':'+ip, {'key':20,'begin':10,'verify':24}[action])
             if action=='key':
@@ -305,6 +319,12 @@ class Store:
                 cards = q.all('SELECT * FROM vc_cards WHERE owner_id=? ORDER BY created DESC', s['owner_id'])
                 return dict(logged=bool(s['owner_id']), cards=[self.summary(r) for r in cards],
                             ends=s['expires'], prices=self.cfg['tax_bps'], pending=bool(s['claim_code']))
+            if action in ('activity','count','callback','inbox','dismiss'):
+                from .activity import act
+                return act(self,q,s,action,b)
+            if action=='product-image':
+                from .catalogue import save_image
+                return save_image(self,q,s,b)
             if action=='logout':
                 q.execute('DELETE FROM vc_sessions WHERE sid=?',sid)
                 return {}

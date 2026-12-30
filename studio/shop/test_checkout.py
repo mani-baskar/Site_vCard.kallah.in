@@ -68,6 +68,14 @@ class Checkout(unittest.TestCase):
             self.assertEqual((bill["subtotal"],bill["delivery"],bill["tax"],bill["total"]),
                              (subtotal,fee,tax,subtotal+fee+tax))
 
+    def test_inclusive_website_prices(self):
+        for key,term,gross in [('connect',2,19900),('showcase',1,39900),('business',1,69900)]:
+            args = dict(website=dict(id='t007',plan=key,years=term))
+            result = self.call('shop-quote',**args)['quote']
+            self.assertEqual(result['total'],gross)
+            mixed = self.call('shop-quote',**args,**GOODS)['quote']
+            self.assertEqual(mixed['total'],gross+self.call('shop-quote',**GOODS)['quote']['total'])
+
     def test_stand_designs(self):
         designs = self.call("shop-catalog")["designs"]
         self.assertEqual(len(designs), 132)

@@ -7,21 +7,13 @@ const fields={
 };
 const groups={colour:['Theme colour','theme','Choose a shade for this design. The header, buttons and footer update together.'],meta:['Meta information','news','Optional. Leave blank to use the name, headline and introduction on your card.'],profile:['Profile','user','Start with how you want people to recognise you.'],contact:['Contact','link','Only add details you want to make public. Your sign-in number stays private.'],photo:['Photos','photo','Choose JPG, PNG or WebP files. Images are compressed on this device before saving.'],social:['Social links','social','Only the platforms you fill in will appear.'],posts:['Posts','theme','Paste individual YouTube, Instagram, Facebook or LinkedIn post links.'],articles:['Articles','news','Add a headline and a link to your press coverage or writing.']};
 let work,dirty=false,version=0,delay,problem='',inProgress=null;
-function dashboard(){
- themeFor='';active=null;dirty=false;
- screen('dashboard','<div class="wrap"><div class="intro"><div class="eyebrow">Your studio</div><h1>My <em>cards</em></h1><p>Save a draft anytime. Your term starts with the first publish.</p></div><div class="dash">'+
- (me.cards.map(c=>{
- const online=c.expires&&c.expires*1000>Date.now(),draft=c.revision!==c.published_revision;
- return '<article class="panel"><div class="feature">'+avatar(theme(c.data.theme))+'<div><h2>'+esc(c.data.name||'Untitled card')+'</h2><p>'+esc(label(c))+' · '+(c.channel==='stand'?'QR stand':'Online')+'</p></div><span class="tag '+(online?'live':'')+'">'+(online?draft?'Live · Draft':'Published':c.expires?'Expired':'Draft')+'</span></div>'+
- '<div><b>'+esc(c.code)+'</b>'+(c.slug?' &nbsp; /'+esc(c.slug):'')+'<p>'+(c.expires?'First published '+day(c.first_publish)+' · Ends '+day(c.expires):'Not published yet · Full term available')+'</p></div>'+
- '<div class="row">'+btn(c.revision?'Edit card':'Set up card','edit:'+c.code,'primary','edit')+btn('Themes','themes:'+c.code,'','theme')+btn('Link & QR','share:'+c.code,'','link')+'</div>'+
- (online?'<a class="btn" href="'+esc(c.address)+'" target="_blank" rel="noopener">Open published card '+icon('arrow')+'</a>':'')+'</article>'
- }).join('')||'<div class="panel"><h2>Your first card starts here.</h2>'+btn('Explore designs','browse','primary','theme')+'<p>Already bought a stand? Scan its printed QR code to get started.</p></div>')+'</div></div>')
-}
+function dashboard(){homeBoard();loadStats()}
 function shareCard(code){
  const c=cardFor(code);
  modal('Link & QR','<small>'+esc(c.code)+' · '+(c.first_publish?'Printed QR always uses your visiting ID.':'Your card is private until you publish.')+'</small>'+qrArt(c.permanent)+
  '<p>'+esc(c.address)+'</p><div class="two">'+btn('Copy link','copy:'+code)+btn('Save QR','qr:'+code,'primary')+'</div>'+
+ '<label>Poster colour<select id="qrColour"><option value="#062e2e">Forest</option><option value="#1a2952">Midnight</option><option value="#681645">Berry</option><option value="#111111">Black</option></select></label>'+btn('Download QR poster · PNG','poster:'+code,'wide')+
+ (c.expires*1000>Date.now()?'<a class="btn" href="https://wa.me/?text='+encodeURIComponent(c.data.name+' '+c.address)+'" target="_blank" rel="noopener">Share on WhatsApp</a>':'')+
  (!c.slug?btn('Add a custom link · ₹100 once','alias:'+code,'link'):'<small>Custom link enabled · No recurring link fee</small>')+'<small>For DEV testing only. Use production QR codes for customer stands.</small>')
 }
 function input([key,title,hint='',type='text'],src=work,path=key){
@@ -118,10 +110,10 @@ function entries(){
  return html+work[section].map((obj,i)=>{
  if(entryIndex!==null&&entryIndex!==i)return '';
  const field=(...a)=>input(a,obj,section+'.'+i+'.'+a[0]);
- return '<div class="entry stack"><div class="between"><strong>'+(posts?(biz?'Product':'Post'):'Article')+' '+(i+1)+'</strong>'+btn('Remove','remove:'+i,'plain remove')+'</div>'+
- field('title',posts?(biz?'Product name':'Post title'):'Headline')+field('url',posts?'Post link or embed code':'Article link','https://')+
+ return '<div class="entry stack"><div class="between"><strong>'+(posts?('Post'):'Article')+' '+(i+1)+'</strong>'+btn('Remove','remove:'+i,'plain remove')+'</div>'+
+ field('title',posts?('Post title'):'Headline')+field('url',posts?'Post link or embed code':'Article link','https://')+
  (posts?categoryFields(obj,i,biz)+(biz?field('number','Product no.','007')+field('details','Product details','Sizes, materials or custom options','textarea'):''):'')+'</div>'
- }).join('')+btn(posts?(biz?'Add product':'Add post'):'Add article','add','wide','plus')
+ }).join('')+btn(posts?('Add post'):'Add article','add','wide','plus')
 }
 let focusPath='', entryIndex=null, guides={}, pendingRefresh=false;
 const slots={
@@ -275,17 +267,17 @@ function replacePost(el,text){
 
 const exampleHint='<small class="legend">Gold marks an editable example</small>';
 function editor(code){
- active=cardFor(code);work=structuredClone(active.data);
+ active=cardFor(code);work=structuredClone(active.data);initBuilder();
  clearTimeout(brandTimer);originalGuides={};brandInfo=null;originalColour='';
  dirty=pendingRefresh=false;version++;problem='';guides={};focusPath='';entryIndex=null;
  const biz=active.plan==='business';
  const compact=matchMedia('(max-width:650px)').matches;
- const tools=[['colour','Colours',''],['profile','Profile','user'],['photo','Images','photo'],['contact','Contact','link'],['social',compact?'Social':'Social links','link'],
-              ['posts',biz?'Products':'Showcase','theme'],['articles','Articles','news']];
+ const tools=[['sections','Sections','theme'],['colour','Colours',''],['profile','Profile','user'],['photo','Images','photo'],['contact','Contact','link'],['social',compact?'Social':'Social links','link'],
+              ['posts','Posts','social'],['products','Products','theme'],['articles','Articles','news']];
  screen('editor','<div class="workbench">'+
    '<div class="editbar">'+btn('My cards','home','plain','back')+
-   '<b>'+esc(active.code)+'</b><span class="mode">'+(biz?'Business':'Showcase')+'</span>'+
-   '<div id="state" role="status">Saved</div>'+btn('Save','save','')+btn('Preview','preview','','preview')+btn('Publish','release','primary')+'</div>'+
+   '<b>'+esc(active.code)+'</b><span class="mode">'+esc(planName(active.plan))+'</span>'+
+   '<div id="state" role="status">Saved</div>'+btn('Phone','size','desktop')+btn('Save','save','')+btn('Preview','preview','','preview')+btn('Publish','release','primary')+'</div>'+
    '<div class="editor"><nav class="rail" aria-label="Editing tools">'+btn('Themes','themes:'+code,'link','theme')+
    tools.map(([k,label,glyph])=>btn(label,'tab:'+k,'plain',glyph)).join('')+
    btn(compact?'Meta':'Meta information','tab:meta','plain','news')+'</nav>'+
@@ -303,6 +295,7 @@ function editor(code){
  form.onchange=e=>{
   const el=e.target;
   if(el.dataset.image)upload(el);
+  if(el.dataset.batch)addPhotos(el);
   if(/^posts[.]\d+[.](?:category|subcategory)$/.test(el.dataset.field||''))updateCategoryFields();
   if(el.id==='brand-hex'&&el.hasAttribute('aria-invalid')){chooseColour(work.theme_color||'');el.value=(work.theme_color||originalColour||'#303450').toUpperCase()}
   if(postField(el)&&el.value){
@@ -326,7 +319,7 @@ function editor(code){
   for(const n of keys)src=src[n];
   if(postField(el))verifyPosts.add(src);
   src[last]=e.target.value;markEdited(k);
-  if(last==='category'){
+  if(last==='category'&&k.startsWith('posts.')){
    const child=el.closest('.category-pair').querySelector('[data-field$=".subcategory"]');
    child.disabled=!el.value.trim();
    if(child.disabled&&src.subcategory){
@@ -337,6 +330,7 @@ function editor(code){
   e.target.classList.remove('example');liveText(k,e.target.value);changed()
  };
  refreshCard();
+ editAt('sections');
  loadColour();
  const current=work;
  fetch(new URL('artwork/'+work.theme,base)).then(async r=>{
@@ -365,7 +359,8 @@ function editAt(tab,path='',index=null){
 function showFields(){
  const biz=active.plan==='business', group=groups[section];
  document.querySelectorAll('.rail button').forEach(b=>b.classList.toggle('on',b.dataset.go==='tab:'+section));
- $('#panel-title').textContent=section==='posts'?(biz?'Products':'Showcase'):group[0];
+ if(extended.includes(section))return drawBuilder();
+ $('#panel-title').textContent=section==='posts'?'Social posts':group[0];
  const full=section==='colour'||section==='photo'||section==='posts'||section==='articles';
  let items=full?[]:fields[section].filter(a=>!focusPath||a[0]===focusPath.split('.').pop());
  let content=section==='colour'?colourTools():section==='photo'?photos():full?entries():items.map(a=>section==='social'?input(a,work.social,'social.'+a[0]):input(a)).join('');
@@ -545,6 +540,12 @@ function prepareCanvas(frame,scroll){
  doc.head.append(style);
  doc.addEventListener('click',e=>{
   if(e.target.closest('.in-place,.tools,.jump'))return;
+  const goods=e.target.closest('.kc-item');
+  if(goods){
+   e.preventDefault();e.stopImmediatePropagation();
+   const n=work.products.findIndex(x=>x.sku.toUpperCase()===goods.dataset.sku);
+   return editAt('products','',n<0?null:n)
+  }
   // The background layer sits behind the identity, so hit-test its actual bounds.
   const el=e.target.closest(hot);
   if(!el&&!e.target.closest('header'))return;
@@ -591,7 +592,7 @@ function refreshCard(){
  const url=new URL('draft/'+active.code,base);
  url.searchParams.set('r',active.revision);
  const selected=new URLSearchParams(frame.contentWindow.location.search);
- for(const key of ['category','subcategory'])if(selected.get(key))url.searchParams.set(key,selected.get(key));
+ for(const key of ['category','subcategory','collection','group'])if(selected.get(key))url.searchParams.set(key,selected.get(key));
  frame.src=url.href
 }
 
@@ -639,6 +640,10 @@ function confirmRelease(){
 }
 async function handle(action){
  const [a,id]=action.split(':');
+ if(a==='inbox')return inbox(id,action.split(':')[2]);
+ if(a==='callbackSettings'){closeSheet();editor(id);return editAt('callback')}
+ if(a==='poster')return poster(id);
+ if(['toggleCallback','weekSwitch','dayOff','copyWeek','seeThemes','startPlan','task','size','shift','visibility','goods','newGoods','finishGoods','hideGoods','clearGoods','variant','deleteVariant','newBlock','deleteBlock'].includes(a))return builderAction(action);
  if(currentScreen==='editor'&&['home','themes','preview','release','save','logout'].includes(a))await save();
  if(a==='colour')return chooseColour(id);
  if(a==='resetColour')return chooseColour('');
@@ -693,11 +698,11 @@ async function handle(action){
   return
  }
  if(a==='plan'){
-  checkout.plan=id;
-  if(!checkout.explicitDesign)checkout.theme=id==='business'?'t001':'t007';
+  checkout.plan=id;checkout.years=plans[id].years;
+  if(!checkout.explicitDesign)checkout.theme=id==='connect'?'t007':'t001';
   offers();return
  }
- if(a==='years'){checkout.years=Number(id);offers();return}
+
  if(a==='setup')return keyForm();
  if(a==='kind'){
   const y=scrollY;kind=id;
@@ -745,5 +750,6 @@ document.addEventListener('click',async e=>{
  if(launch.screen==='mine'){history.replaceState(null,'',base);return editor(launch.code)}
  if(launch.screen!=='home')return access(launch.screen);
  if(me.logged)return dashboard();
- gallery()
+ gallery();
+ if(location.pathname.endsWith('/dashboard'))signIn()
 })().catch(e=>{stage.innerHTML='<div class="center"><div class="access"><h2>Couldn’t open the studio.</h2><a class="btn wide" href="./">Try again</a></div></div>';fail(e)})

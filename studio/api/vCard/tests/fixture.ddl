@@ -8,7 +8,7 @@ CREATE TABLE vc_cards (
     owner_id TEXT REFERENCES vc_accounts(owner_id), slug TEXT UNIQUE,
     draft TEXT, revision INTEGER NOT NULL DEFAULT 0, snapshot TEXT, published_revision INTEGER,
     first_publish INTEGER, expires INTEGER, created INTEGER NOT NULL,
-    CHECK (channel IN ('web', 'stand') AND plan IN ('business', 'individual') AND years IN (1, 3)),
+    CHECK (channel IN ('web', 'stand') AND ((plan IN ('business', 'individual') AND years IN (1, 3)) OR (plan='connect' AND years=2) OR (plan='showcase' AND years=1))),
     CHECK ((channel = 'stand' AND state IN ('stock', 'sold', 'void') AND key_mac IS NOT NULL AND owner_id IS NULL)
            OR (state = 'claimed' AND key_mac IS NULL AND owner_id IS NOT NULL)),
     CHECK ((first_publish IS NULL AND snapshot IS NULL AND expires IS NULL)
@@ -30,3 +30,12 @@ CREATE TABLE vc_releases (
     code TEXT REFERENCES vc_cards(code) NOT NULL, revision INTEGER NOT NULL,
     snapshot TEXT NOT NULL, released INTEGER NOT NULL, PRIMARY KEY (code, revision)
 );
+CREATE TABLE vc_activity (
+    code VARCHAR(6) PRIMARY KEY, opens BIGINT NOT NULL DEFAULT 0, calls BIGINT NOT NULL DEFAULT 0,
+    saves BIGINT NOT NULL DEFAULT 0, composers BIGINT NOT NULL DEFAULT 0
+);
+CREATE TABLE vc_callbacks (
+    ref VARCHAR(16) PRIMARY KEY, code VARCHAR(6) NOT NULL, created BIGINT NOT NULL, details TEXT NOT NULL
+);
+CREATE INDEX vc_callback_card ON vc_callbacks(code,created);
+CREATE INDEX vc_callback_expiry ON vc_callbacks(created);

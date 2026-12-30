@@ -10,7 +10,7 @@ from .store import Store
 
 
 def reserve(db, batch, plan, years, count, path, codes=None):
-    check(re.fullmatch('[A-Za-z0-9_-]{1,40}',batch) and plan in PRICES and years in (1,3)
+    check(re.fullmatch('[A-Za-z0-9_-]{1,40}',batch) and plan in PRICES and years in PRICES[plan]
           and 1<=count<=1000 and (codes is None or len(codes)==count))
     # An exclusive file and one DB transaction. Re-running cannot overwrite an existing batch.
     f=os.fdopen(os.open(path,os.O_WRONLY|os.O_CREAT|os.O_EXCL,0o600),'w',newline='')
@@ -52,7 +52,7 @@ def main():
     batch=sub.add_parser('reserve')
     batch.add_argument('batch')
     batch.add_argument('plan',choices=PRICES)
-    batch.add_argument('years',type=int,choices=(1,3))
+    batch.add_argument('years',type=int,choices=(1,2,3))
     batch.add_argument('count',type=int)
     for action in ('sell','void'):
         task=sub.add_parser(action)

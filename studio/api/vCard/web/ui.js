@@ -13,13 +13,14 @@ const theme=id=>catalogue.cards.find(c=>c.id===id);
 const money=n=>'₹'+(n/100).toLocaleString('en-IN',{minimumFractionDigits:n%100?2:0,maximumFractionDigits:2});
 const cap=x=>x.charAt(0).toUpperCase()+x.slice(1);
 const day=x=>new Date(x*1000).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric',timeZone:'Asia/Kolkata'});
-const label=c=>cap(c.plan)+' · '+c.years+' year'+(c.years===1?'':'s');
+const label=c=>planName(c.plan)+' · '+c.years+' year'+(c.years===1?'':'s');
 function expire(){if(Date.now()>=ends*1000){document.documentElement.replaceChildren();location.reload()}}
 addEventListener('pageshow',expire);setTimeout(expire,Math.max(0,ends*1000-Date.now()+300));
 function tell(msg){
  if(sheet.open){const a=sheet.querySelector('[role=alert]');if(a){a.textContent=msg;a.scrollIntoView({block:'nearest'});return}}
  const box=$('#notice');box.textContent=msg;box.hidden=false;clearTimeout(notifyTimer);notifyTimer=setTimeout(()=>box.hidden=true,4500)
 }
+Object.assign(errors,{PRODUCT_LIMIT:'Product limit reached for this plan.',SKU:'Use a unique code of up to 24 letters, numbers, _ or -.',PRODUCT_REQUIRED:'Add a product name and unique variant names.',PRICE:'Use a numeric price with up to two decimals.',MEDIA_LIMIT:'Product photo storage is full.'});
 function fail(e){tell(errors[e.message]||'Please try again. '+e.message)}
 async function api(action,data={}){
  const r=await fetch(new URL(action,base),{method:'POST',headers:{'X-VCard':'1','Content-Type':'application/json'},body:JSON.stringify(data)});
@@ -32,7 +33,7 @@ function header(){
  topbar.innerHTML='<nav class="bar">'+brand+'<div class="row">'+
  (currentScreen==='editor'?btn('Meta information','tab:meta','meta-button','news'): '')+
  (me.logged?(currentScreen==='dashboard'?btn('New card','purchase','primary','plus'):btn('My cards','home','plain','user'))+'<button aria-label="Sign out" title="Sign out" class="circle" data-go="logout">'+icon('out')+'</button>':
- btn('Sign in','login','plain')+btn('Purchase','purchase','primary'))+'</div></nav>';
+ btn('Sign in','login','plain')+btn('Get started','purchase','primary'))+'</div></nav>';
 }
 let y=0;window.addEventListener('scroll',()=>{topbar.classList.toggle('away',currentScreen==='gallery'&&scrollY>y&&scrollY>110);y=scrollY},{passive:true});
 function screen(name,html){
@@ -54,8 +55,8 @@ function gallery(code=''){
  themeFor=code;const change=Boolean(code);
  const list=['all','individual','business'];
  const hero=change?'<div class="between"><h1>Choose a design</h1>'+btn('Back','edit:'+code,'','back')+'</div><p style="margin-top:12px">'+esc(label(cardFor(code)))+' · Your edits stay with you. Photos and cropping are saved separately for each design.</p>':
- '<div class="intro"><div class="eyebrow">Digital visiting cards</div><h1>One scan. <em>All of you.</em></h1><p>Pick a design for your work, your business or your next big idea.</p><div class="fan" aria-hidden="true"><i></i><i></i><i><b>K.</b><svg viewBox="0 0 24 24"><path d="M0 0h10v10H0zM14 0h10v10H14zM0 14h10v10H0zM14 14h4v4h-4zM20 14h4v10h-4zM14 20h4v4h-4z"/><path fill="white" d="M2 2h6v6H2zM16 2h6v6h-6zM2 16h6v6H2z"/></svg></i></div></div>';
- screen('gallery','<div class="wrap">'+hero+'<div class="filter"><div class="pills">'+list.map(k=>btn(cap(k),'kind:'+k,k===kind?'on':'')).join('')+'</div><select aria-label="Show profession first" id="profession"><option value="">All professions</option>'+catalogue.jobs.filter(j=>j.id!=='other'&&(kind==='all'||j.type===kind||j.type==='all')).sort((a,b)=>a.label[0].localeCompare(b.label[0])).map(j=>'<option value="'+esc(j.id)+'" '+(j.id===job?'selected':'')+'>'+esc(j.label[0])+'</option>').join('')+'<option value="other" '+(job==='other'?'selected':'')+'>Other</option></select></div><div class="labels"></div><div class="gallery"></div></div>');
+ welcome();
+ screen('gallery','<div class="wrap">'+hero+'<div class="filter"><div class="pills">'+list.map(k=>btn(cap(k),'kind:'+k,k===kind?'on':'')).join('')+'</div><select aria-label="Show profession first" id="profession"><option value="">All professions</option>'+catalogue.jobs.filter(j=>j.id!=='other'&&(kind==='all'||j.type===kind||j.type==='all')).sort((a,b)=>a.label[0].localeCompare(b.label[0])).map(j=>'<option value="'+esc(j.id)+'" '+(j.id===job?'selected':'')+'>'+esc(j.label[0])+'</option>').join('')+'<option value="other" '+(job==='other'?'selected':'')+'>Other</option></select></div><div class="labels"></div><div class="gallery"></div>'+(change?'':guide())+'</div>');
  $('#profession').onchange=e=>{job=e.target.value;tiles()};tiles()
 }
 function tiles(){
@@ -112,8 +113,8 @@ function signIn(mode='login',claim=null){
 function mobile(){return me.logged?'':'<label>Mobile number · India (+91)<input name="mobile" inputmode="numeric" autocomplete="tel-national" required pattern="[6-9][0-9]{9}" maxlength="10" placeholder="10-digit mobile number"></label>'}
 function purchase(id='',alias=''){
  const pre=alias?cardFor(alias):null;
- const plan=pre?.plan||theme(id)?.type||(kind==='business'?'business':'individual');
- checkout={explicitDesign:!!id||!!alias,purpose:alias?'alias':'purchase',plan,years:pre?.years||1,theme:id||pre?.data.theme||(plan==='business'?'t001':'t007'),code:alias};
+ const plan=pre?.plan||((theme(id)?.type||kind)==='business'?'business':'connect');
+ checkout={explicitDesign:!!id||!!alias,purpose:alias?'alias':'purchase',plan,years:pre?.years||plans[plan].years,theme:id||pre?.data.theme||(plan==='business'?'t001':'t007'),code:alias};
  modal(alias?'Choose your link':'Choose your plan','<form class="stack" data-form="start"><div id="offers" class="stack"></div>'+
  (!alias?'<label class="check"><input id="custom" type="checkbox">Add a custom link · ₹100 once</label>':'')+
  '<div id="slugBox" '+(!alias?'hidden':'')+'><label>vcard.kallah.in/<input placeholder="mani-baskar" name="slug" maxlength="40"></label><div class="between"><small id="status">Your printed QR stays valid.</small>'+btn('Check','check','link')+'</div></div>'+
@@ -121,15 +122,10 @@ function purchase(id='',alias=''){
  if($('#custom'))$('#custom').onchange=()=>{$('#slugBox').hidden=!$('#custom').checked;totals()};
  $('[name=slug]').oninput=()=>$('#status').textContent='Your printed QR stays valid.';offers()
 }
-function offers(){
- const o=checkout,t=theme(o.theme),isBiz=o.plan==='business',prices=isBiz?[1199,499,1250]:[599,365,949];
- $('#offers').innerHTML='<div class="feature">'+avatar(t)+'<div><h3>'+esc(t.title[0])+'</h3><small>'+esc(t.name[0])+' · Change anytime</small></div></div>'+
- (o.purpose==='alias'?'<p>One-time add-on for '+esc(o.code)+'</p>':
- '<div class="pills">'+['individual','business'].map(k=>btn(cap(k),'plan:'+k,k===o.plan?'on':'')).join('')+'</div><small>'+(isBiz?'Everything in Individual, plus product search, a cart and quotes by WhatsApp or email.':'Contact, QR, social posts, articles and all 21 designs.')+'</small><div class="two">'+[1,3].map((n,i)=>'<button type="button" class="sale '+(o.years===n?'on':'')+'" data-go="years:'+n+'">'+n+' year'+(i?'s':'')+'<strong class="amount">₹'+prices[i+1]+'</strong><small>'+(i?'Save ₹'+(3*prices[1]-prices[2]):'<s>₹'+prices[0]+'</s> per year')+'</small></button>').join('')+'</div>');totals()
-}
+function offers(){planChoices()}
 function totals(){
- const o=checkout;const term=o.purpose==='alias'?0:100*(o.plan==='business'?(o.years===1?499:1250):(o.years===1?365:949));
- const extra=$('#slugBox').hidden?0:10000,tax=Math.round((term+extra)*me.prices/10000);
+ const o=checkout;const term=o.purpose==='alias'?0:Math.round(plans[o.plan].price*1000000/(10000+me.prices));
+ const extra=$('#slugBox').hidden?0:10000,tax=(term?plans[o.plan].price*100-term:0)+Math.round(extra*me.prices/10000);
  $('#total').innerHTML=(term?line(cap(o.plan)+' · '+o.years+' yr',term):'')+(extra?line('Custom link · once',extra):'')+line('GST · '+me.prices/100+'% (DEV)',tax)+line('Total',term+extra+tax,true);
  $('[name=slug]').required=Boolean(extra)
 }

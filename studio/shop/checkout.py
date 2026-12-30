@@ -122,7 +122,7 @@ def calculate(body, tax_bps, items):
     threshold = rule["freeFromRupees"] * 100
     fee = rule["flatRupees"] * 100 if lines and products_total < threshold else 0
     subtotal = products_total + bill["term"]
-    tax = ((subtotal + fee) * tax_bps + 5000) // 10000
+    tax = bill.get("tax",0) + ((products_total + fee) * tax_bps + 5000) // 10000
     bill.update(items=lines, goods=products_total, subtotal=subtotal, delivery=fee,
                 free_from=threshold, tax=tax, total=subtotal + fee + tax)
     # Leave headroom for the encrypted delivery and OTP envelope in a TEXT column.

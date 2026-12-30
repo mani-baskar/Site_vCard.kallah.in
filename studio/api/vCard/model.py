@@ -10,7 +10,8 @@ from urllib.parse import urlsplit, parse_qs, urlencode
 
 ALPHABET = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ'
 THEMES = {f't{i:03}' for i in range(1, 22)}
-PRICES = {'individual': [599, 365, 949], 'business': [1199, 499, 1250]}
+# Gross introductory DEV prices in rupees. Keep earlier terms valid for existing cards.
+PRICES = {'connect': {2:199}, 'showcase': {1:399}, 'business': {1:699, 3:1250}, 'individual': {1:365, 3:949}}
 SOCIAL = 'instagram facebook youtube linkedin github whatsapp telegram snapchat x threads pinterest sharechat behance spotify whatsapp_channel'.split()
 RESERVED = set('admin app api assets static card cards templates themes account home checkout pricing order cart pay paynow plans settings purchase register login logout setup activate otp owner share support help privacy terms preview edit editor publish dashboard auth verify public index www kallah dnatechy studio dev tst prd vcard web webhooks billing media contact robots sitemap health unlock link profile'.split())
 
@@ -54,10 +55,14 @@ def slug_of(raw):
 
 
 def quote(plan, years, alias, tax_bps, only_alias=False):
-    check(isinstance(plan, str) and plan in PRICES and type(years) is int and years in (1, 3))
-    term = 0 if only_alias else PRICES[plan][1 if years == 1 else 2] * 100
+    check(isinstance(plan, str) and plan in PRICES and type(years) is int and years in PRICES[plan])
+    term = 0 if only_alias else PRICES[plan][years] * 100
     extra = 10000 if alias else 0
     tax = ((term + extra) * tax_bps + 5000) // 10000
+    if plan in ('connect','showcase') or (plan == 'business' and years == 1):
+        gross = term
+        term = (gross * 10000 + (10000 + tax_bps)//2) // (10000 + tax_bps)
+        tax = gross - term + (extra * tax_bps + 5000) // 10000
     return dict(currency='INR', term=term, extra=extra, tax=tax, tax_bps=tax_bps,
                 total=term + extra + tax, plan=plan, years=years, slug=alias, mode='DEV_ADMIN_OTP')
 
@@ -204,10 +209,14 @@ def draft(src, plan):
                 entry.update(category=category, subcategory=subcategory if category else '', number=num,
                              details=text(row, 'details', 700) if plan == 'business' else '')
             out[group].append(entry)
+    from .catalogue import extras
+    out.update(extras(src, plan))
     return out
 
 
 def ready(data, plan):
+    from .catalogue import validate_release
+    validate_release(data, plan)
     check(data['name'] and (data['phone'] or data['email'] or data['whatsapp']), 'CONTACT_REQUIRED')
     check(all(r['url'] for r in data['articles']), 'ARTICLE_URL')
     for item in data['posts']:
@@ -225,6 +234,8 @@ def ready(data, plan):
 
 def render_record(code, plan, data, address):
     """Project allowlisted public fields only. No owner, OTP, price or stock secrets."""
+    from .catalogue import visible
+    data = visible(data, plan)
     common = {k: v for k, v in data.items() if k not in ('posts', 'articles', 'theme', 'collection', 'all_title', 'social', 'company','defaults','favicon','_artwork')}
     common['starter_banner']='banner_url' in data.get('defaults',[]) and not data.get('banner_url')
     common['starter_logo']='logo_url' in data.get('defaults',[]) and not data.get('logo_url')

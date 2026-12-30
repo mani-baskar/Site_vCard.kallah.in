@@ -1,0 +1,145 @@
+/* Keep each artwork's own colours, type and focal points. */
+#card {--sheet:color-mix(in srgb,var(--paper) 48%,white);--border:color-mix(in srgb,var(--ink) 14%,transparent);--round:clamp(15px,1.5vw,26px)}
+body:has(#card){background:color-mix(in srgb,var(--paper) 93%,var(--green))}
+#card header{border-radius:0 0 clamp(22px,3vw,52px) clamp(22px,3vw,52px);overflow:hidden}
+#card .connect .quick .btn,#card .tools .tool{border-radius:100px}
+#card .connect .quick .save-contact{box-shadow:0 6px 20px #0001}
+#card .networks .social{border:1px solid color-mix(in srgb,currentColor 18%,transparent);border-radius:100%;width:40px;height:40px}
+#card .networks .social svg{width:21px;height:21px}
+#card .networks{gap:8px;margin:17px 0 0}
+#card main{display:flex;flex-direction:column;gap:clamp(16px,2vw,28px);padding-block:18px 10px;width:100%;max-width:none;margin:0}
+#card main>section,#card main>nav.profile-links{width:var(--measure);max-width:1320px;margin:0 auto;min-width:0;box-sizing:border-box;border-radius:var(--round);padding:clamp(18px,2.2vw,34px);background:var(--sheet);border:1px solid var(--border);box-shadow:0 5px 20px #14150e05;scroll-margin-top:18px}
+#card main>section:empty{display:none}
+#card main .kc-nav{margin:0 auto;display:flex;align-items:center;width:var(--measure);gap:8px;overflow:auto;scrollbar-width:none;padding:3px 0}
+#card .kc-nav button,#card .kc-chip,#card .kc-link,#card .view-choice,#card .view-step,#card .kc-share{white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:42px;border-radius:60px;padding:8px 17px;background:transparent;border:1px solid var(--border);color:var(--ink);font:600 14px/1.3 var(--font)}
+#card .kc-nav button{border-color:transparent;background:var(--sheet)}
+#card .kc-nav button:hover,#card .kc-chip[aria-pressed=true],#card .view-choice[aria-pressed=true]{background:var(--green);color:var(--cream)}
+#card .kc-nav button:last-child{margin-inline-start:auto}
+#card main h2:not(.menu-title),#card .menu .menu-title{font:700 clamp(26px,2.3vw,40px)/1.13 var(--display);letter-spacing:-.035em}
+#card .menu .wall-top{gap:10px;margin:15px 0 10px}
+#card .wall-top .tabs{min-width:0;max-width:100%;margin:0}
+#card .wall-top .tabs .tab{padding:8px 12px 10px;min-width:0}
+#card .wall-top .source,#card .lookup-bar,#card .sub-tab{border-radius:30px}
+#card .view-line,#card .view-picker,#card .view-nav,#card .kc-heading,#card .kc-chips,#card .kc-cost{display:flex;align-items:center;gap:8px}
+#card .view-line{justify-content:space-between;margin:10px 0 15px}
+#card .view-picker{gap:2px;background:color-mix(in srgb,var(--green) 7%,transparent);border-radius:60px;padding:3px}
+#card .view-choice{border:none;padding:7px 13px;min-height:36px}
+#card .view-step,#card .kc-share{padding:0;width:40px;min-height:40px}
+#card .view-step:disabled{opacity:.35}
+#card .view-count{font:600 14px var(--font);font-variant-numeric:tabular-nums}
+#card .view-line svg,#card .kc-nav svg,#card .kc-store svg{width:17px;height:17px}
+#card .view-nav[hidden],#card .kc-chips[hidden]{display:none}
+#card main .grid-posts.motion-wall{width:100%;margin:auto;border-radius:14px;gap:5px;background:transparent}
+#card .motion-wall .tile{border-radius:10px}
+#card main .grid-posts.motion-wall.swipe-view{display:flex;align-items:stretch;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;gap:16px;max-width:100%;overscroll-behavior-x:contain}
+#card main .swipe-view .tile{scroll-snap-align:start;scroll-snap-stop:always;flex:0 0 100%;width:100%;height:clamp(330px,65svh,720px);border-radius:16px}
+#card main .swipe-view .picture img,#card main .swipe-view video{object-fit:contain}
+#card .swipe-view .tile[data-shape=tall] .clip-name{font-size:15px}
+#card main .kc-offer{background:var(--green);color:var(--cream);display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding-block:18px}
+#card .kc-offer span{font-size:14px}
+#card .kc-heading{justify-content:space-between;flex-wrap:wrap;gap:15px}
+#card .kc-heading input,#card .kc-body select{max-width:100%;min-width:0;background:transparent;color:inherit;border:1px solid var(--border);font:inherit;padding:10px 16px;border-radius:12px}
+#card .kc-heading input{width:min(100%,360px);border-radius:40px}
+#card .kc-chips{margin-top:14px;overflow:auto;scrollbar-width:none;padding-bottom:2px}
+#card .kc-link{margin-inline-start:auto}
+#card .kc-shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,245px),1fr));gap:18px;margin-top:20px}
+#card .kc-item{display:flex;flex-direction:column;border:1px solid var(--border);background:var(--paper);overflow:hidden;border-radius:18px;text-align:start}
+#card .kc-picture{position:relative;aspect-ratio:1.42;overflow:hidden;isolation:isolate;display:grid;place-items:center;color:var(--fg);background:var(--bg)}
+#card .kc-monogram{font:700 68px var(--display);opacity:.76}
+#card .kc-picture img{position:absolute;inset:0;background:var(--bg);width:100%;height:100%;object-fit:cover}
+#card .kc-share,#card .kc-badge{position:absolute;top:10px;inset-inline-end:10px;background:var(--sheet);box-shadow:0 2px 12px #0001}
+#card .kc-badge{inset-inline-start:10px;inset-inline-end:auto;padding:6px 12px;border-radius:40px;background:var(--green);color:var(--cream);font-size:13px}
+#card .kc-body{display:flex;flex-direction:column;align-items:stretch;gap:9px;flex:1;padding:18px}
+#card .kc-body h3,#card .kc-services h3{font:700 21px/1.2 var(--font);letter-spacing:-.025em;margin:0}
+#card .kc-body small{font:600 13px/1.4 var(--font);opacity:.8}
+#card .kc-body p,#card .kc-services p,#card .kc-faq p{font:400 16px/1.5 var(--font);white-space:pre-line}
+#card .kc-cost{flex-wrap:wrap;margin-top:auto;padding-top:7px}
+#card .kc-cost s{opacity:.65}
+#card .kc-buy:empty{display:none}
+#card .kc-buy .step,#card .kc-buy .btn{width:100%;justify-content:center;margin:0}
+#card .kc-buy .step:has(.inc){display:flex;justify-content:space-between;align-items:center;border:1px solid var(--rule);border-radius:30px}
+#card .kc-buy .step button{min-width:42px;min-height:42px}
+#card .kc-end:not(:empty){margin-top:18px;text-align:center}
+#card .kc-faq details,#card .kc-services article{margin-top:16px;border-top:1px solid var(--border);padding-top:15px}
+#card .kc-faq summary{font-weight:700;cursor:pointer}
+#card .kc-faq p,#card .kc-services p{margin-top:8px}
+#card .kc-services{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px}
+#card .kc-services h2{grid-column:1/-1}
+#card .profile-story .about{white-space:pre-line}
+#card footer{border-radius:var(--round) var(--round) 0 0;overflow:hidden}
+@media(max-width:720px){
+ #card main{gap:12px;padding-top:9px}
+ #card main>section,#card main>nav.profile-links{width:calc(100% - 18px);padding:17px 13px;border-radius:19px}
+ #card main .kc-nav{width:calc(100% - 24px);gap:6px}
+ #card .kc-nav button,#card .kc-chip{padding:8px 14px}
+ #card main .grid-posts.motion-wall.swipe-view{width:calc(100% + 12px);max-width:none;margin-inline:-6px;gap:10px}
+ #card main .swipe-view .tile{height:clamp(310px, min(141vw,68svh),640px)}
+ #card main .swipe-view:has(.tile[data-shape=wide]):not(:has(.tile[data-shape=tall])) .tile{height:clamp(250px,85vw,410px)}
+ #card .view-step{min-height:36px;width:36px}
+ #card .view-choice{font-size:13px;padding:7px 10px}
+ #card .view-nav{gap:4px}
+ #card .wall-top .tabs{overflow-x:auto;flex-wrap:nowrap!important;scrollbar-width:none}
+ #card .wall-top .tabs .tab{padding:6px 12px 10px;white-space:nowrap;flex:none}
+ #card .menu .wall-top{margin:12px 0;gap:8px}
+ #card .kc-shelf{gap:12px}
+ #card .kc-item{flex-direction:row;align-items:start;border-radius:15px}
+ #card .kc-picture{width:29%;margin:10px 0 10px 10px;aspect-ratio:.86;border-radius:12px}
+ #card .kc-body{padding:13px;min-width:0}
+ #card .kc-body h3{font-size:18px}
+ #card .kc-badge{font-size:11px;top:auto;bottom:0;inset-inline-start:0;border-radius:0 9px 0 0;padding:4px 7px}
+ #card .kc-share{width:32px;min-height:32px;top:3px;inset-inline-end:3px}
+ #card .kc-body p{font-size:14px}
+ #card .kc-body select{padding:9px}
+ #card .networks .social{height:38px;width:38px}
+}
+@media(max-width:365px){#card .view-choice svg{display:none}#card .view-line{gap:2px}}
+/* The sticky list of sections stays in the card's own palette. */
+#card main>.kc-nav{position:sticky;top:0;z-index:16;padding:7px;border-radius:26px;background:color-mix(in srgb,var(--paper) 92%,transparent);backdrop-filter:blur(14px);box-sizing:border-box}
+#card main>section[class],#card main>nav.profile-links{padding:clamp(18px,2.2vw,34px);scroll-margin-top:68px}
+#card main .kc-nav button[aria-current=true]{background:var(--green);color:var(--cream)}
+#card .lookup-bar{overflow:hidden}
+#card .lookup-bar .lookup-go{border-radius:50%}
+#card .kc-item,#card .kc-services,#card .kc-faq,#card .kc-offer{overflow-wrap:anywhere}
+#card .kc-picture{background:color-mix(in srgb,var(--green) 16%,var(--paper));color:var(--green)}
+#card .kc-picture img{background:var(--paper)}
+#card .kc-body h3{word-break:normal}
+#card .kc-body p,#card .kc-services p,#card .kc-faq p{margin:0}
+#card .kc-offer strong{max-width:100%}
+#card .swipe-view+.more-posts{display:none}
+#card .menu:has(.swipe-view) .count{display:none}
+@media(max-width:720px){
+ #card main>.kc-nav{padding:4px;width:calc(100% - 16px)}
+ #card main>section[class],#card main>nav.profile-links{padding:16px 13px}
+ #card .menu .feed-heading:has(.lookup){display:flex;flex-direction:column;align-items:stretch;gap:12px}
+ #card .menu .feed-heading .lookup{width:100%;max-width:none;flex:auto}
+ #card .menu .feed-heading .menu-title{font-size:25px;flex:auto}
+ #card .kc-picture{flex-shrink:0}
+ #card .kc-body{flex:1}
+ #card .view-line{flex-wrap:wrap}
+}
+#card .kc-hours>div{display:flex;justify-content:space-between;gap:6px;border-bottom:1px solid var(--border);padding:12px 0}
+#card .kc-hours .today{font-weight:bold;color:var(--green)}
+#card .kc-hours small{display:block;margin-top:14px}
+#card .kc-hours .is-open{background:#e0f7e5;color:#0f5030;padding:8px 15px;border-radius:28px}
+#card .kc-contact-form{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin-top:18px}
+#card .kc-contact-form label{display:grid;gap:8px;min-width:0}
+#card .kc-contact-form label:nth-child(n+3){grid-column:1/-1}
+#card .kc-contact-form input:not([type=checkbox]),#card .kc-contact-form textarea{width:100%;min-width:0;color:inherit;background:var(--paper);border:1px solid var(--border);padding:12px;font-size:16px;border-radius:10px}
+#card .kc-contact-form .kc-consent{display:flex;gap:12px;align-items:start;font-size:14px;line-height:1.5}
+#card .kc-contact-form input[type=checkbox]{width:20px;height:20px;accent-color:var(--green);flex-shrink:0}
+#card .kc-contact-form button{justify-self:start}
+@media(max-width:600px){#card .kc-contact-form{grid-template-columns:1fr}}
+#card main .kc-nav button,#card .kc-chips button{flex:0 0 auto;width:max-content;min-width:max-content}
+#card .kc-nav{overscroll-behavior-inline:contain}
+#card .kc-body select{width:100%}
+#card .kc-picture:has(img){cursor:zoom-in}
+#card .kc-picture img:focus-visible{outline:3px solid var(--green);outline-offset:-4px}
+.kc-full{max-height:65svh;object-fit:contain;width:100%;display:block;border-radius:16px}
+@media(min-width:920px){
+ #card .kc-shelf:has(>:nth-child(2):last-child){grid-template-columns:1fr 1fr}
+ #card .kc-shelf:not(:has(>:nth-child(3))) .kc-item{align-items:stretch;flex-direction:row;min-height:212px}
+ #card .kc-shelf:not(:has(>:nth-child(3))) .kc-picture{width:37%;aspect-ratio:auto}
+ #card .kc-shelf:not(:has(>:nth-child(2))) .kc-item{max-width:660px;grid-column:1/-1}
+}
+#card .kc-quote{display:block;width:100%;min-height:38px;padding:8px;background:transparent;border:0;font-weight:700;color:var(--green);text-align:center}
+#card .kc-quote:hover{text-decoration:underline}
