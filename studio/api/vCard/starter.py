@@ -24,6 +24,13 @@ def starter(assets, theme, plan):
     role = next(r for r in source['roles'] if r['id']==source['primary_role_id'])
     hours = [' · '.join(filter(None,(h.get('days'),h.get('time')))) for h in common.get('hours',[]) if isinstance(h,dict)]
     social = {x['platform']:x['url'] for x in common.get('social_links',[]) if x['platform'] in SOCIAL}
+    if plan == 'connect':
+        from .catalogue import basic_fields
+        base = basic_fields(dict(common, theme=theme, company=role.get('company',''),
+                                 hours=' / '.join(hours)[:140], social=social))
+        data = draft(base, plan)
+        data['defaults'] = list(paths(data)) + list(ART) + ['social.new']
+        return data
     groups = source['categories']
     posts = []
     items = {x['id']:x for x in source['items']}

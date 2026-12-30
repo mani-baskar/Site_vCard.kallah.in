@@ -217,3 +217,33 @@ body:has(#card){background:color-mix(in srgb,var(--paper) 93%,var(--green))}
  #card header:not(.paired) .landscape:before{content:'';position:absolute;inset:68% 0 0;background:linear-gradient(transparent,var(--bg));z-index:1}
  .press #card header:not(.custom-cover) .landscape .hero-frame{width:24%}
 }
+
+/* Connect is a visiting card. Only contact fields appear below the identity. */
+#card.basic-card{max-width:1200px;margin-inline:auto}
+#card.basic-card .basic-main{padding:16px 0 0}
+#card.basic-card .basic-main:empty{display:none}
+#card.basic-card .basic-details{width:94%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;border:1px solid var(--border);border-radius:22px;overflow:hidden;background:var(--border);margin:auto}
+#card .basic-line{display:flex;align-items:center;text-align:start;gap:14px;padding:20px clamp(14px,2vw,30px);background:var(--sheet);color:var(--ink);text-decoration:none;min-width:0}
+#card .basic-line:last-child:nth-child(odd){grid-column:1/-1}
+#card .basic-line span{display:grid;gap:4px;min-width:0}
+#card .basic-line small{font:500 13px/1.35 var(--font);opacity:.8}
+#card .basic-line strong{font:600 clamp(16px,1.3vw,20px)/1.35 var(--font);overflow-wrap:anywhere}
+#card a.basic-line:hover strong{text-decoration:underline}
+#card .basic-line>svg{width:22px;height:22px;flex:none}
+#card .basic-line>svg:first-child{background:color-mix(in srgb,var(--green) 9%,transparent);width:44px;height:44px;padding:11px;border-radius:50%;color:var(--green)}
+#card .basic-line>svg:last-child{margin-inline-start:auto;width:17px;opacity:.7}
+#card.basic-card .basic-footer{margin:14px auto 0;background:none;color:var(--ink)}
+#card.basic-card .credit{border:none;opacity:.74;color:inherit;font-size:13px}
+#card.basic-card .direct-message{text-decoration:none}
+.kc-demo-toggle{border:1px solid #bad6cd;background:#fff;color:#0c3833;padding:10px 12px;border-radius:12px;font:600 14px/1.4 system-ui;white-space:nowrap}
+.kc-demo-toggle.kc-return{position:fixed;z-index:50;right:12px;bottom:max(14px,env(safe-area-inset-bottom));box-shadow:0 4px 14px #062e2e21}
+.kc-demo[hidden],.kc-benefits[hidden],.kc-demo-toggle[hidden]{display:none}
+.kc-demo select{margin-inline-start:auto}
+@media(max-width:760px){
+ #card.basic-card .basic-details{grid-template-columns:minmax(0,1fr);width:calc(100% - 22px);border-radius:18px}
+ #card .basic-line{padding:14px;gap:12px}
+ #card .basic-line>svg:first-child{width:38px;height:38px;padding:9px}
+ .kc-demo strong{display:none}
+ .kc-demo{gap:6px;padding-inline:10px}
+ .kc-demo select{min-width:0;margin:0;flex:auto}
+}

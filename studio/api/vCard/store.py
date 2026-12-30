@@ -116,7 +116,10 @@ class Store:
                 else:
                     new[key]=value
                     new['defaults']=[k for k in new['defaults'] if k!=key and not k.startswith(key+'.')]
-            return new
+            data = new
+        if row['plan'] == 'connect':
+            from .catalogue import basic_fields
+            return basic_fields(data)
         return data
 
     def address(self, row):
@@ -288,6 +291,15 @@ class Store:
                     original = selection
                 if original.get('_artwork'):
                     data['_artwork'] = original['_artwork']
+            if row['plan'] == 'connect':
+                # Retain grandfathered draft content privately when editing basic details.
+                from .catalogue import CONNECT_EMPTY
+                previous = json.loads(row['draft'])
+                for key in CONNECT_EMPTY:
+                    if key in previous:
+                        data[key] = previous[key]
+                data['defaults'] = [x for x in data['defaults'] if x.split('.')[0] not in CONNECT_EMPTY]
+                data['defaults'].extend(x for x in previous.get('defaults', []) if x.split('.')[0] in CONNECT_EMPTY)
             check(len(dump(data).encode()) < 15000000, 'SIZE', 413)
             if dump(data) != row['draft']:
                 q.execute('UPDATE vc_cards SET revision=?,draft=? WHERE code=?',rev+1,dump(data),row['code'])

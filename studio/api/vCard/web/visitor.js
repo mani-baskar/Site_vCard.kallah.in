@@ -229,6 +229,48 @@ function mapSection(){
   frame.src='https://www.google.com/maps?q='+q+'&z=15&output=embed';
   section.append(head,frame,el('p','',address||query));return section
 }
+// Render Connect before constructing any post, article, map or quote controls.
+function basicShortcut(quick){
+  const wa=destination('whatsapp'),href=wa||destination('email');
+  if(!href)return;
+  const link=el('a','btn direct-message');
+  link.href=href;link.dataset.contact=wa?'whatsapp':'email';
+  link.append(icon(wa?'whatsapp':'envelope'),el('span','',wa?'WhatsApp':tr('Email','மின்னஞ்சல்')));
+  if(wa){link.target='_blank';link.rel='noopener noreferrer'}
+  quick.append(link)
+}
+function renderBasicCard(){
+  const main=el('main','basic-main'),panel=el('div','basic-details'),foot=el('footer','basic-footer');
+  panel.setAttribute('aria-label',tr('Contact','தொடர்பு'));
+  function line(key,glyph,label,value,href){
+    if(!value)return;
+    const row=el(href?'a':'div','basic-line'),text=el('span');
+    row.dataset.contact=key;
+    if(href){
+      row.href=href;
+      if(href.startsWith('https://')){row.target='_blank';row.rel='noopener noreferrer'}
+    }
+    text.append(el('small','',label),el('strong','',value));
+    row.append(icon(glyph),text);
+    if(href)row.append(icon('arrow'));
+    panel.append(row)
+  }
+  const place=common.address||field('location'),map=destination('map_url')||
+    (place?'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(place):'');
+  const hours=(common.hours||[]).map(h=>[h.days,h.time].filter(Boolean).join(' · ')).filter(Boolean).join(' / ');
+  line('phone','call',tr('Call','அழைக்க'),field('phone'),destination('phone'));
+  if(field('email'))line('email','envelope',tr('Email','மின்னஞ்சல்'),field('email'),destination('email'));
+  if(destination('whatsapp')&&field('whatsapp')!==field('phone'))
+    line('whatsapp','whatsapp','WhatsApp',field('whatsapp'),destination('whatsapp'));
+  if(destination('website'))line('website','globe',tr('Website','இணையதளம்'),field('website').replace(/^https:\/\//,'').replace(/\/$/,''),destination('website'));
+  if(map)line(common.address?'address':place?'location':'map_url','pin',tr('Directions','வழி காண்க'),place||tr('Get directions','வழி காண்க'),map);
+  line('hours','clock',tr('Hours','நேரம்'),hours);
+  if(panel.childElementCount)main.append(panel);
+  foot.append(el('p','credit','Powered by DnA Techy Solutions','footer'));
+  root.classList.add('basic-card');
+  root.replaceChildren(header(),main,foot);
+  if(parent!==window&&location.pathname.includes('/draft/'))parent.postMessage('vcard:ready',location.origin)
+}
 function samplePlan(){
   if(!source.demo_plans||parent!==window)return;
   const bar=el('div','kc-demo'),select=el('select'),info=el('div','kc-benefits');
@@ -237,8 +279,15 @@ function samplePlan(){
     select.append(new Option(id[0].toUpperCase()+id.slice(1)+' · '+priceTag(p.price)+(p.years===2?' / 2 years':' / year'),id,false,id===plan));
   select.onchange=()=>{const u=new URL(location.href);u.searchParams.set('previewPlan',select.value);location.replace(u)};
   const close=button('×','',()=>info.remove());close.ariaLabel='Dismiss plan details';
-  bar.append(el('strong','','KALLAH VCard'),select);
-  info.append(el('span','',source.demo_plans[plan].copy),close);root.before(bar,info)
+  const hide=button('Hide header','kc-demo-toggle',()=>toggle(true));
+  const restore=button('Show header','kc-demo-toggle kc-return',()=>toggle(false));
+  function toggle(off){
+    bar.hidden=info.hidden=off;restore.hidden=!off;
+    (off?restore:hide).focus({preventScroll:true})
+  }
+  restore.hidden=true;
+  bar.append(el('strong','','KALLAH VCard'),select,hide);
+  info.append(el('span','',source.demo_plans[plan].copy),close);root.before(bar,info,restore)
 }
 samplePlan();
 function composeSections(main){
@@ -323,7 +372,7 @@ async function visitAction(action,data){
  return r.json()
 }
 function recordTap(event){
- if(isPublished())visitAction('count',{event}).catch(()=>{})
+ if(plan!=='connect'&&isPublished())visitAction('count',{event}).catch(()=>{})
 }
 function requests(){
  const section=el('section','kc-callback'),form=el('form','kc-contact-form');

@@ -14,6 +14,24 @@ BADGES = ('', 'New', 'Bestseller', 'Limited', 'Offer', 'Sold out')
 IMAGE = re.compile(r'[a-f0-9]{40}')
 
 
+# Connect keeps contact links (including social profiles) and plain hours.
+# Older records may contain paid features from an earlier DEV version.
+CONNECT_EMPTY = {
+    'posts': [], 'articles': [], 'products': [], 'services': [], 'faq': [], 'week': [],
+    'collection': '', 'all_title': '', 'store_title': '', 'offer': '', 'offer_end': '',
+    'brochure': '', 'booking': '', 'callback': False, 'sections': [], 'hidden': [],
+    'about': '', 'review_url': '', 'google_business_url': '',
+}
+
+
+def basic_fields(data):
+    result = {**data, **{key: [] if isinstance(value, list) else value
+                         for key, value in CONNECT_EMPTY.items()}}
+    if 'defaults' in data:
+        result['defaults'] = [key for key in data['defaults'] if key.split('.')[0] not in CONNECT_EMPTY]
+    return result
+
+
 def rows(src, name, limit):
     entries = src.get(name, [])
     check(isinstance(entries, list) and len(entries) <= limit and
@@ -88,6 +106,8 @@ def validate_release(data, plan):
 
 def visible(data, plan):
     """Strip owner-hidden material before any HTML or metadata is emitted."""
+    if plan == 'connect':
+        return basic_fields(data)
     doc = dict(data)
     for key in doc.get('hidden', []):
         if key == 'links':

@@ -290,7 +290,12 @@ const pendingClips=new Map()""")
         changes = {
             '</head>': '<style>'+(web/'visitor.css').read_text()+'</style></head>',
             "const requestPlan=null;":"const requestPlan=source.demo_plans?new URLSearchParams(location.search).get('previewPlan')||'business':null;",
-            "const plan=['showcase','business']":"const plan=['connect','showcase','business']",
+            "const plan=['showcase','business'].includes(requestPlan)?requestPlan:source.outbound?.default_plan==='showcase'?'showcase':'business';":
+                "const plan=requestPlan&&Object.hasOwn(source.demo_plans,requestPlan)?requestPlan:source.outbound?.default_plan||'business';",
+            "if(art.browse&&":"if(plan!=='connect'&&art.browse&&",
+            "const posts=allows('collection')?items():[];":"const posts=plan!=='connect'&&allows('collection')?items():[];",
+            "if(channels().length)quick.append(contactButton('btn'));":
+                "if(plan==='connect')basicShortcut(quick);else if(channels().length)quick.append(contactButton('btn'));",
             "if(art.mark){title.prepend":"if(inventory().length&&common.store_title)title.textContent=common.store_title; if(art.mark){title.prepend",
             "function clearGrid(){":"function clearGrid(){photoWatcher?.disconnect();",
             "if(tile.entry&&(platform(tile.entry)!=='youtube'))":"if(tile.entry&&!tile.entry.manual&&(platform(tile.entry)!=='youtube'))",
@@ -300,7 +305,9 @@ const pendingClips=new Map()""")
             "if(old)old.replaceWith(menu());": "if(old){old.querySelector('.motion-wall')?.releasePicker?.();old.replaceWith(menu())}",
             '  translate();': """  root.querySelector('.motion-wall')?.releasePicker?.();
   root.querySelector('.kc-nav')?.dispose?.();
-  translate();prepareGoods();""",
+  translate();
+  if(plan==='connect'){renderBasicCard();return}
+  prepareGoods();""",
             'finishArt(main,foot);': 'finishArt(main,foot);composeSections(main);',
             'function productNumber(item){': "function productNumber(item){if(item.sku)return '#'+item.sku;",
             'id=>all.find(x=>x.id===id)': 'id=>goods.get(id)||all.find(x=>x.id===id)',

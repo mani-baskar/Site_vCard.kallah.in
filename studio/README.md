@@ -19,11 +19,13 @@ Maintain the website for [vcard.kallah.in](https://vcard.kallah.in/) in this dir
 
 The gallery and [owner dashboard](https://vcard.kallah.in/dashboard) share the private DEV gate. **My cards** shows drafts, published revisions, a setup checklist, visitor actions, enquiries and sharing. **Share & QR** downloads a permanent visiting ID as SVG or a high-resolution PNG poster. Counters measure page opens and button taps. They cannot confirm a phone call, contact import or message delivery.
 
-| DEV plan | Term | Price including configured tax | Catalogue | Quote cart |
-|---|---|---|---|---|
-| Connect | 2 years | ₹199 | None | No |
-| Showcase | 1 year | ₹399 | 150 products | No |
-| Business | 1 year | ₹699 | 500 products | WhatsApp and email |
+| DEV plan | Term | Price including configured tax | Social posts and articles | Catalogue | Quote cart |
+|---|---|---|---|---|---|
+| Connect | 2 years | ₹199 | No | None | No |
+| Showcase | 1 year | ₹399 | Yes | 150 products | No |
+| Business | 1 year | ₹699 | Yes | 500 products | WhatsApp and email |
+
+Connect is a basic visiting card. It includes identity, cover and logo, contact and social profile links, hours, directions, contact download and QR sharing. Showcase and Business also include embedded posts, articles, map, services, FAQs, callbacks and visitor activity. Existing Connect drafts keep older paid content privately. Published responses omit those fields. The plan picker operates only in demos.
 
 Legacy Individual and three-year terms remain valid. DEV checkout simulates the payment. QR accessories and the optional custom address have separate charges. Website plan limits come from the purchased card on every save and image upload.
 

@@ -56,7 +56,8 @@ async function editor(plan){
     category,number:'00'+(i+1),title:'Product '+i,url:'',...(category?{subcategory:'Chocolate'}:{})
   }))};
   const card={code:'ABC123',revision:1,plan,data};
-  const launch={plans:{business:{cap:500}},screen:'mine',code:card.code,gallery:{cards:[]}};
+  const launch={plans:{business:{cap:500,price:699,copy:'Quotes'},connect:{cap:0,price:199,copy:'Basic card'}},
+    screen:'mine',code:card.code,gallery:{cards:[{id:'t002',name:['Bakery']}]}};
   const markup=read('index.html').replace('@@BASE@@',origin).replace('@@DATA@@',JSON.stringify(launch))
     .replace('@@ENDS@@',String(Math.ceil(Date.now()/1000)+1800))
     .replace(/<script src="(posts|ui|builder|studio).js"><\/script>/g,(_,name)=>'<script>'+read(name+'.js')+'</script>');
@@ -79,6 +80,19 @@ async function editor(plan){
   const $=q=>dom.window.document.querySelector(q), tick=()=>new Promise(r=>setImmediate(r));
   try{
     await tick();
+    if(plan==='connect'){
+      assert.equal($('.rail [data-go="tab:posts"],.rail [data-go="tab:collection"],.rail [data-go="tab:articles"]'),null);
+      assert.ok($('.rail [data-go="tab:social"]'));
+      dom.window.fullView('t002');
+      assert.ok($('#previewPlan'));
+      $('[data-go="hide"]').click();
+      assert.ok($('.viewbar').hidden);
+      assert.ok($('#stage').classList.contains('immersive'));
+      $('[data-go="showbar"]').click();
+      assert.equal($('.viewbar').hidden,false);
+      assert.ok(!$('#stage').classList.contains('immersive'));
+      return;
+    }
     $('[data-go="tab:posts"]').click();
     const child=$('[data-field="posts.3.subcategory"]');
     assert.equal(child.disabled,true);
@@ -117,7 +131,7 @@ async function editor(plan){
 }
 
 async function main(){
-  for(const plan of ['individual','business'])await editor(plan);
+  for(const plan of ['connect','individual','business'])await editor(plan);
   for(let i=1;i<=21;i++){
     const r=sample('t'+String(i).padStart(3,'0'));
     const g=r.categories.find(g=>g.subcategories?.length),c=g.subcategories[0];
@@ -204,19 +218,27 @@ async function main(){
     assert.deepEqual(tiles(),['product:BA01']);
   });
   await check(mixed,'?previewPlan=connect',({$})=>{
-    assert.equal($('.kc-product'),null);assert.equal($('.quick-add'),null);
-    assert.ok($('.menu .tile'));
+    assert.ok($('.basic-details'));assert.ok($('.save-contact'));
+    assert.equal($('.menu,.tile,.reading,.kc-product,.quick-add,.kc-nav,.kc-map,.kc-callback,.kc-services,.kc-offer'),null);
+    assert.equal($('.networks button'),null);
+    $('.kc-demo-toggle').click();assert.equal($('.kc-demo').hidden,true);
+    $('.kc-return').click();assert.equal($('.kc-demo').hidden,false);
   });
   await check(mixed,'?previewPlan=showcase&collection=Cakes&group=Chocolate',({$})=>{
     assert.equal($('.tabs [aria-pressed=true]').dataset.title,'Cakes');
     $('.kc-open').click();assert.equal($('.kc-quote'),null);
   });
   delete mixed.demo_plans;
+  mixed.outbound.default_plan='connect';
+  await check(mixed,'?previewPlan=business&product=BA01',({$})=>{
+    assert.ok($('.basic-details'));
+    assert.equal($('.menu,.reading,dialog[open],.kc-demo'),null);
+  });
   mixed.outbound.default_plan='showcase';
   await check(mixed,'?previewPlan=business',({$})=>{
     assert.equal($('.kc-demo'),null);assert.equal($('.quick-add'),null);
     $('.kc-open').click();assert.equal($('.kc-quote'),null);
   });
-  console.log('Both editors, 21 themes, nested filters, load more, sibling isolation, clean share links and older cards passed');
+  console.log('Connect limits, preview controls, rich editors, 21 themes, nested filters, load more, sibling isolation, clean share links and older cards passed');
 }
 main().catch(e=>{console.error(e);process.exitCode=1});

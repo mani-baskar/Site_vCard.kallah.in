@@ -3,9 +3,21 @@
 const photoPreviews=new WeakMap();
 const plans=launch.plans,planName=k=>k==='individual'?'Individual (legacy)':cap(k);
 function planCards(){
- const labels=['All 21 themes, logo & banner','QR, contact, hours & map','Social embeds & articles','Callbacks & activity','Manual products','Category filters for products','Variants & product search','WhatsApp & email quote cart'];
  const yes='<i class="included" aria-label="Included">'+icon('check')+'</i>',no='<span aria-label="Unavailable">—</span>';
  const row=(name,values)=>'<tr><th scope="row">'+name+'</th>'+values.map(v=>'<td>'+v+'</td>').join('')+'</tr>';
+ const all=[yes,yes,yes],showcase=[no,yes,yes];
+ const rows=[
+  ['All 21 themes, logo & banner',all],
+  ['Save contact, calls & QR sharing',all],
+  ['Profile links, hours & directions',all],
+  ['Social embeds & articles',showcase],
+  ['Services, FAQs & embedded map',showcase],
+  ['Callbacks & activity',showcase],
+  ['Manual products',[no,plans.showcase.cap,plans.business.cap]],
+  ['Category filters for products',showcase],
+  ['Variants & product search',showcase],
+  ['WhatsApp & email quote cart',[no,no,yes]]
+ ];
  const entries=Object.entries(plans);
  const header=entries.map(([k,v],i)=>{
    const id=['t007','t001','t021'][i];
@@ -13,7 +25,7 @@ function planCards(){
     '<span>'+cap(k)+'</span><s>₹'+v.regular+'</s> <strong>₹'+v.price+'</strong><small>/ '+(v.years===2?'2 years':'year')+'</small><b>Preview '+icon('preview')+'</b></button></th>'
  }).join('');
  return '<div class="prices"><table><thead><tr><th scope="col"><div class="overline">COMPARE PLANS</div><h3>What’s included</h3><p>Tap a plan to see it on a card.</p></th>'+header+'</tr></thead><tbody>'+
- labels.map((l,i)=>row(l,i<4?[yes,yes,yes]:i===4?[no,plans.showcase.cap,plans.business.cap]:i===7?[no,no,yes]:[no,yes,yes])).join('')+
+ rows.map(([label,values])=>row(label,values)).join('')+
  '</tbody><tfoot><tr><th>Choose your plan</th>'+entries.map(([key,v])=>'<td>'+btn('Choose','startPlan:'+key,'primary','next')+'</td>').join('')+'</tr></tfoot></table></div>'
 }
 document.addEventListener('click',event=>{
@@ -57,12 +69,13 @@ Object.assign(paths,{
 });
 function boardMenu(){
  const c=me.cards.find(x=>x.code===chosenCard)||me.cards[0];
+ const basic=c?.plan==='connect';
  const picker=me.cards.length>1?'<select id="owner-select" aria-label="Manage card">'+me.cards.map(x=>'<option value="'+esc(x.code)+'" '+(x===c?'selected':'')+'>'+esc(x.data.name||x.code)+'</option>').join('')+'</select>':'';
  const title=s=>'<small class="nav-label">'+s+'</small>';
  return '<nav class="workspace-nav" aria-label="Workspace menu">'+btn('Menu','menu','nav-trigger','menu')+
    '<div class="nav-list">'+title('Workspace')+btn('My cards','home','on','cards')+btn('Browse designs','browse','','theme')+
-   (c?title('Manage card')+picker+btn('Edit card','edit:'+c.code,'','edit')+btn('Collection','task:'+c.code+':collection','','box')+
-    btn('Share & QR','share:'+c.code,'','qr')+title('Customers')+btn('Enquiries','inbox:'+c.code,'','mail')+btn('Activity','activity:'+c.code,'','chart'):'')+
+   (c?title('Manage card')+picker+btn('Edit card','edit:'+c.code,'','edit')+ (basic?'':btn('Collection','task:'+c.code+':collection','','box'))+
+    btn('Share & QR','share:'+c.code,'','qr')+(basic?'':title('Customers')+btn('Enquiries','inbox:'+c.code,'','mail')+btn('Activity','activity:'+c.code,'','chart')):'')+
     title('More')+(document.getElementById('ks-data')?btn('QR shop','qrshop','','box'):'')+btn('New card','purchase','','plus')+'</div></nav>'
 }
 async function seeActivity(code){
@@ -97,8 +110,8 @@ function homeBoard(){
   return '<article class="owner"><div class="snapshot">'+avatar(theme(d.theme))+'<small>Design · '+esc(d.theme.toUpperCase())+'</small></div>'+
   '<div class="owner-body"><div class="between"><small>'+esc(label(c))+' · '+(c.channel==='stand'?'Stand':'Online')+'</small><span class="tag '+(on?'live':'')+'">'+status+'</span></div>'+
   '<h2>'+esc(d.name||'Untitled card')+'</h2><p>/'+esc(c.slug||c.code)+' &nbsp; · &nbsp; '+(c.expires?'Ends '+day(c.expires):'Term starts at publication')+'</p>'+
-  '<div class="card-counts"><span><b>'+d.posts.length+'</b> Posts</span><span><b>'+d.articles.length+'</b> Articles</span>'+(plans[c.plan]?.cap?'<span><b>'+(d.products?.length||0)+'</b> Products</span>':'')+'</div>'+
-  (c.first_publish?'<div class="owner-stats" data-stats="'+esc(c.code)+'"></div>':'')+
+  (c.plan==='connect'?'<p>Basic visiting card · Contact details, social links and QR</p>':'<div class="card-counts"><span><b>'+d.posts.length+'</b> Posts</span><span><b>'+d.articles.length+'</b> Articles</span>'+(plans[c.plan]?.cap?'<span><b>'+(d.products?.length||0)+'</b> Products</span>':'')+'</div>')+
+  (c.first_publish&&c.plan!=='connect'?'<div class="owner-stats" data-stats="'+esc(c.code)+'"></div>':'')+
   '<details class="steps-board" '+(!on?'open':'')+'><summary>Setup checklist · '+done+'/4</summary><div>'+steps.map(([s,k,v])=>btn(s,'task:'+c.code+':'+k,v?'checked':'',v?'check':'next')).join('')+'</div></details>'+
   '<div class="cta">'+btn('Edit card','edit:'+c.code,'primary','edit')+(on?'<a class="btn" target="_blank" rel="noopener" href="'+esc(c.address)+'">See card '+icon('arrow')+'</a>':btn('Preview','task:'+c.code+':view','','preview'))+btn('Share & QR','share:'+c.code,'','link')+btn('Themes','themes:'+c.code,'plain','theme')+'</div></div></article>'
  }).join('')+(me.cards.length?'':'<button class="new-card" data-go="purchase">'+icon('plus')+' Create a new card</button>')+'</div></div></div>');
@@ -124,6 +137,7 @@ const sectionInfo={
 const extended=['sections',...Object.keys(sectionInfo).filter(k=>!['about','posts','articles'].includes(k))];
 const capFor=()=>plans[active.plan]?.cap||0;
 function initBuilder(){
+ if(active.plan==='connect')return;
  const order=Object.keys(sectionInfo).filter(k=>k!=='collection');
  if(active.plan!=='business')order.splice(2,2,'about','posts');
  work.sections=[...new Set([...(work.sections||[]),...order].map(k=>k==='products'?'posts':k))];
@@ -148,6 +162,7 @@ function setting(path,label,value,len=120,kind='text',attrs=''){
 }
 function goodsForm(){
  const cap=capFor();
+ if(active.plan==='connect')return '';
  if(!cap)return '<div class="upgrade"><h3>'+esc(planName(active.plan))+'</h3><p>This card includes social posts and articles. Use Showcase for a catalogue or Business for quote requests.</p>'+btn('Edit social posts','tab:posts','wide')+'</div>';
  const rows=work.products;
  if(entryIndex===null)return setting('collection','Section heading',work.collection||work.store_title,65)+
@@ -274,7 +289,7 @@ async function builderAction(action){
 }
 
 async function loadStats(){
- if(!me?.logged||!me.cards.length)return;
+ if(!me?.logged||!me.cards.some(c=>c.plan!=='connect'))return;
  try{
   const stats=(await api('activity')).cards;
   if(currentScreen!=='dashboard')return;

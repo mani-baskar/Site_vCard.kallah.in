@@ -155,6 +155,10 @@ def photo(src, key):
 
 def draft(src, plan):
     check(isinstance(src, dict))
+    if plan == 'connect':
+        from .catalogue import CONNECT_EMPTY
+        check(not src.get('products'), 'PRODUCT_LIMIT')
+        check(not any(src.get(k) for k in CONNECT_EMPTY), 'CONNECT_ONLY')
     theme = text(src, 'theme')
     check(theme in THEMES, 'THEME')
     from .appearance import colour
@@ -246,7 +250,8 @@ def render_record(code, plan, data, address):
     common['hours'] = [{'time':data['hours']}] if data.get('hours') else []
     role = dict(id='main', profile_type='BUSINESS' if plan == 'business' else 'PROFESSIONAL',
                 title=data['headline'], company=data['company'], field_ids=[], highlights=[],
-                actions='save call whatsapp collection directions email share qr_download website review'.split(),
+                actions=('save call whatsapp directions email share qr_download website' if plan == 'connect' else
+                         'save call whatsapp collection directions email share qr_download website review').split(),
                 collection_label={'en': data['collection'] or ('Products' if plan == 'business' else 'My work')})
     groups, children, items = {}, {}, []
     for p in data['posts']:
@@ -270,6 +275,6 @@ def render_record(code, plan, data, address):
     return dict(schema_version='2.2.0', card_id=code, template_id=data['theme'], default_locale='en',
                 common=common, favicon=data.get('favicon',''), roles=[role], primary_role_id='main', answers={}, field_meta={},
                 categories=categories, items=items, articles=data['articles'], translations=[], custom_sections=[],
-                outbound=dict(default_plan='business' if plan == 'business' else 'showcase',
+                outbound=dict(default_plan=plan if plan in ('connect','business') else 'showcase',
                               allow_unaddressed_preview=bool(set(data.get("defaults",[])) & {"whatsapp","email"}), card_url=address, share_platforms=SOCIAL))
 

@@ -41,12 +41,57 @@ class Catalogue(unittest.TestCase):
         code=self.buy('connect')
         with self.assertRaisesRegex(Denied,'PRODUCT_LIMIT'):
             self.call('save',code=code,plan='business',revision=0,data=dict(theme='t001',products=[{}]))
+        for extra in ({'posts':[dict(title='Post')]}, {'articles':[dict(title='Story')]},
+                      {'services':[dict(title='Visit')]}, {'callback':True}, {'offer':'Banner'}):
+            with self.assertRaisesRegex(Denied, 'CONNECT_ONLY'):
+                self.call('save',code=code,plan='business',revision=0,data=dict(theme='t001',**extra))
         self.call('save',code=code,revision=0,data=dict(theme='t001',name='Shop',phone='9876543210',
-                  articles=[dict(title='Update',url='https://example.org/update')]))
+                  social={'instagram':'https://www.instagram.com/shop/'}))
         self.call('publish',code=code,revision=1)
         public=self.db.record(self.guest,code,False)
-        self.assertEqual(public['articles'][0]['title'],'Update')
+        self.assertEqual(public['outbound']['default_plan'],'connect')
+        self.assertEqual(public['articles'],[])
+        self.assertEqual(public['items'],[])
         self.assertEqual(public['common']['products'],[])
+        self.assertEqual(public['common']['social_links'][0]['platform'],'instagram')
+        self.assertNotIn('collection',public['roles'][0]['actions'])
+        self.assertNotIn(display(code),self.call('activity')['cards'])
+
+    def test_connect_legacy_content_is_private_and_retained(self):
+        code=self.buy('connect')
+        old=draft(dict(theme='t001',name='Shop',phone='9876543210',callback=True,
+                  posts=[dict(title='Private reel',url='https://www.instagram.com/reel/Abc123/',number='001')],
+                  articles=[dict(title='Private story',url='https://example.org/story')]),'showcase')
+        with self.db.transaction() as q:
+            q.execute('UPDATE vc_cards SET draft=?,snapshot=?,first_publish=?,expires=? WHERE code=?',
+                      json.dumps(old),json.dumps(old),self.db.now(),self.db.now()+86400,code)
+        for who,private in [(self.sid,True),(self.guest,False)]:
+            self.assertNotIn('Private',json.dumps(self.db.record(who,code,private)))
+        for action in ('count','callback'):
+            with self.assertRaises(Denied):
+                self.db.action(self.guest,action,dict(code=code,phone='9876543210',event='opens',consent=True),'test')
+        self.call('design',code=code,revision=0,theme='t007')
+        fresh=self.call('save',code=code,revision=1,data=dict(theme='t007',name='Shop',phone='9876543210'))
+        self.assertEqual(fresh['data']['posts'],[])
+        self.assertEqual(fresh['data']['articles'],[])
+        self.call('publish',code=code,revision=2)
+        with self.db.transaction() as q:
+            row=q.one('SELECT draft,snapshot FROM vc_cards WHERE code=?',code)
+        self.assertIn('Private reel',row['draft'])
+        self.assertIn('Private story',row['draft'])
+        self.assertNotIn('Private',row['snapshot'])
+
+    def test_rich_plans_include_posts_and_articles(self):
+        for plan in ('showcase','business'):
+            code=self.buy(plan)
+            data=dict(theme='t021',name='Shop',whatsapp='9876543210',
+                posts=[dict(title='Reel',url='https://www.instagram.com/reel/Abc123/',number='001')],
+                articles=[dict(title='Story',url='https://example.org/story')])
+            self.call('save',code=code,revision=0,data=data)
+            self.call('publish',code=code,revision=1)
+            public=self.db.record(self.guest,code,False)
+            self.assertEqual(public['items'][0]['title'],'Reel')
+            self.assertEqual(public['articles'][0]['title'],'Story')
 
     def test_catalogue_and_hidden(self):
         for plan in ('showcase','business'):
@@ -106,7 +151,7 @@ class Catalogue(unittest.TestCase):
             self.call('save',code=self.buy('showcase'),revision=0,data=doc)
 
     def test_owner_only_inbox(self):
-        code=self.buy('connect')
+        code=self.buy('showcase')
         request=dict(code=code,phone='9123456789',note='Sample callback',consent=True)
         def guest(action,**data):
             return self.db.action(self.guest,action,data,'test')

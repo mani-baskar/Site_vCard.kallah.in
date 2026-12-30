@@ -215,7 +215,7 @@ body.lock{background:radial-gradient(ellipse at 0 0,#125a51,transparent 55%),#06
  .plan-switch{font-size:0;gap:0}
 }
 @media(max-width:760px){
- .viewbar:has(.plan-switch){display:grid;grid-template-columns:auto 1fr auto;gap:6px;padding:7px 10px}
+ .viewbar:has(.plan-switch):not([hidden]){display:grid;grid-template-columns:auto 1fr auto;gap:6px;padding:7px 10px}
  .viewbar:has(.plan-switch) .row{display:contents}
  .viewbar:has(.plan-switch) .row .circle{display:inline-flex}
  .viewbar:has(.plan-switch) .hidebar{grid-column:3;grid-row:1}
@@ -303,3 +303,7 @@ body.lock{background:radial-gradient(ellipse at 0 0,#125a51,transparent 55%),#06
 .nav-list select{background:#f1faf4;color:var(--ink)}
 .workspace-nav .nav-trigger:hover,.workbench .rail .nav-trigger:hover,.workspace-nav.expanded .nav-trigger,.workbench .rail.expanded .nav-trigger{background:#21514c;color:white}
 .workspace-nav .nav-trigger:focus-visible,.workbench .rail .nav-trigger:focus-visible{outline:2px solid var(--mint)}
+
+/* Keep the mobile grid from reinstating hidden preview chrome. */
+#stage.immersive>.viewbar,#stage.immersive>.plan-info{display:none}
+#stage.immersive>.showbar{bottom:max(14px,env(safe-area-inset-bottom));right:max(12px,env(safe-area-inset-right))}

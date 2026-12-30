@@ -274,7 +274,10 @@ function editor(code){
  dirty=pendingRefresh=false;version++;problem='';guides={};focusPath='';entryIndex=null;
  const biz=active.plan==='business';
  const group=(name,items)=>'<div class="nav-set"><small class="nav-label">'+name+'</small>'+items.map(([k,title,img])=>btn(title,k==='themes'?'themes:'+code:'tab:'+k,'plain',img)).join('')+'</div>';
- const menu=group('Design',[['themes','Themes','theme'],['sections','Sections','cards'],['colour','Colours',''],['photo','Logo & cover','photo']])+
+ const basic=active.plan==='connect';
+ const menu=basic?group('Design',[['themes','Themes','theme'],['colour','Colours',''],['photo','Logo & cover','photo']])+
+  group('Visiting card',[['profile','Profile','user'],['contact','Contact','link'],['social','Profile links','social'],['meta','Page details','edit']]):
+  group('Design',[['themes','Themes','theme'],['sections','Sections','cards'],['colour','Colours',''],['photo','Logo & cover','photo']])+
   group('Business',[['profile','Profile','user'],['contact','Contact','link'],['map','Map','pin'],['social','Social links','social']])+
   group('Content',[['collection','Collection','box'],['posts','Social posts','social'],...(capFor()?[['products','Products','theme']]:[]),['articles','Articles','news'],['meta','Page details','edit']]);
  screen('editor','<div class="workbench">'+
@@ -282,7 +285,7 @@ function editor(code){
    '<b>'+esc(active.code)+'</b><span class="mode">'+esc(planName(active.plan))+'</span>'+
    '<div id="state" role="status">Saved</div>'+btn('Phone','size','desktop')+btn('Save','save','')+btn('Preview','preview','','preview')+btn('Publish','release','primary')+'</div>'+
    '<div class="editor"><nav class="rail" aria-label="Editing tools">'+btn('Menu','menu','nav-trigger','menu')+'<div class="nav-list">'+menu+'</div></nav>'+
-   '<div class="canvas"><div class="coach">'+icon('edit')+'<span>Tap a category to filter. Tap the selected name to rename it. Select a photo, link or '+(biz?'product':'post')+' to change it.</span></div>'+
+   '<div class="canvas"><div class="coach">'+icon('edit')+(basic?'<span>Select your name, contact details or logo to edit your visiting card.</span>':'<span>Tap a category to filter. Tap the selected name to rename it. Select a photo, link or '+(biz?'product':'post')+' to change it.</span>')+'</div>'+
    '<iframe id="design" title="Edit your card" allow="autoplay; fullscreen"></iframe></div>'+
    '<aside id="inspector" aria-label="Edit selection" hidden><div class="between panelbar"><h2 id="panel-title"></h2>'+btn('Done','done','primary')+'</div>'+
    '<div id="form"></div></aside></div><p id="problem" role="alert"></p></div>');
@@ -336,7 +339,7 @@ function editor(code){
   e.target.classList.remove('example');liveText(k,e.target.value);changed()
  };
  refreshCard();
- editAt('sections');
+ editAt(basic?'profile':'sections');
  loadColour();
  const current=work;
  fetch(new URL('artwork/'+work.theme,base)).then(async r=>{
@@ -356,6 +359,7 @@ function closeTools(){
  focusPath='';entryIndex=null;
 }
 function editAt(tab,path='',index=null){
+ if(active.plan==='connect'&&!['profile','contact','social','photo','meta','colour'].includes(tab))return;
  section=tab;focusPath=path;entryIndex=index;
  $('#inspector').hidden=false;
  showFields();
@@ -369,9 +373,13 @@ function showFields(){
  $('#panel-title').textContent=section==='posts'?'Social posts':group[0];
  const full=section==='colour'||section==='photo'||section==='posts'||section==='articles';
  let items=full?[]:fields[section].filter(a=>!focusPath||a[0]===focusPath.split('.').pop());
+ if(active.plan==='connect'){
+  items=items.filter(([k])=>!['about','google_business_url','review_url'].includes(k));
+  if(section==='social')$('#panel-title').textContent='Profile links'
+ }
  let content=section==='colour'?colourTools():section==='photo'?photos():full?entries():items.map(a=>section==='social'?input(a,work.social,'social.'+a[0]):input(a)).join('');
  if(section==='posts')content=btn('All items','tab:collection','link','back')+content;
- const hint=section==='posts'?(biz?'Choose or type a category and optional subcategory. Product numbers stay the same for quotes.':'Enter a category, optional subcategory and public post link. Visitors can share the selected group.'):group[2];
+ const hint=active.plan==='connect'&&section==='social'?'Link directly to your social profiles. Posts and articles are available from Showcase.':section==='posts'?(biz?'Choose or type a category and optional subcategory. Product numbers stay the same for quotes.':'Enter a category, optional subcategory and public post link. Visitors can share the selected group.'):group[2];
  $('#form').innerHTML='<div class="stack">'+(!focusPath&&section!=='photo'?'<p>'+esc(hint)+'</p>':'')+
   (section!=='photo'&&content.includes('class="example"')?exampleHint:'')+content+
   (focusPath||entryIndex!==null?btn('All '+$('#panel-title').textContent.toLowerCase(),'tab:'+section,'link','back'):'')+'</div>';
@@ -382,7 +390,8 @@ function photos(){
  const themeTag=work.theme_color?'<div class="palette-note"><i style="background:'+esc(work.theme_color)+'"></i>Prompt palette · '+esc(work.theme_color.toUpperCase())+'</div>':'';
  if(!focusPath||!slots[focusPath]){
   return themeTag+'<p>Only this design changes. Choose a position to replace its image or get the original and AI prompt.</p>'+
-   Object.keys(slots).map(k=>{
+   Object.keys(slots).filter(k=>active.plan!=='connect'||['banner_url','logo_url','profile_url'].includes(k)||
+    (k==='accent_url'&&['t002','t021'].includes(work.theme))).map(k=>{
     const g=guides[k],url=work[k]||(isExample(k)&&g?.original?g.src:'');
     const sample=url&&!work[k];
     return '<button class="part" data-go="image:'+k+'">'+(url?'<img alt="" src="'+esc(url)+'">':icon('plus'))+
@@ -547,6 +556,11 @@ function prepareCanvas(frame,scroll){
  doc.head.append(style);
  doc.addEventListener('click',e=>{
   if(e.target.closest('.in-place,.tools,.jump'))return;
+  const line=e.target.closest('[data-contact]');
+  if(line){
+   e.preventDefault();e.stopImmediatePropagation();
+   return editAt(line.dataset.contact==='location'?'profile':'contact',line.dataset.contact)
+  }
   const goods=e.target.closest('.kc-item,.kc-product');
   if(goods){
    e.preventDefault();e.stopImmediatePropagation();
@@ -688,14 +702,19 @@ async function handle(action){
  if(a==='compare'){
   const f=$('#stage iframe'),b=$('[data-go="compare:'+id+'"]');
   const sample=f.getAttribute('src').startsWith('sample/');
-  f.src=sample?'try/'+themeFor+'/'+id:'sample/'+id;
+  f.src=sample?'try/'+themeFor+'/'+id:'sample/'+id+'?previewPlan='+cardFor(themeFor).plan;
   b.textContent=sample?'Original':'My card';return
  }
  if((a==='clear'||a==='restore')&&slots[id]){
   if(photoWork)await photoWork;
   updateSlot(id,a==='restore');return
  }
- if(a==='hide'||a==='showbar'){stage.classList.toggle('immersive',a==='hide');return}
+ if(a==='hide'||a==='showbar'){
+  const hide=a==='hide';
+  stage.classList.toggle('immersive',hide);
+  $('.viewbar').hidden=hide;
+  $(hide?'.showbar':'.hidebar').focus({preventScroll:true});return
+ }
  if(a==='done'){await save();closeTools();return}
  if(a==='return'){history.replaceState(null,'',location.pathname);leaveView();return}
  if(a==='close')return closeSheet();
